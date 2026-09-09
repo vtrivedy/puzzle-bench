@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+build/
+dist/
+output/
+jobs/
+.env
+.env.*
+!.env.example
+runs/
+dataset/cache/
+dataset/bundles/
+validation/*-oracle.json
