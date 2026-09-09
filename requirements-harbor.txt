@@ -1,0 +1,2 @@
+# Tested task-schema loader; includes separate verifier support.
+harbor==0.22.0

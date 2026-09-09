@@ -1,0 +1,11 @@
+{
+  "status": "pass",
+  "tests": 57,
+  "passed": 57,
+  "skipped": 0,
+  "python": "3.12.14",
+  "pillow": "12.3.0",
+  "numpy": "2.3.5",
+  "harbor": "0.22.0",
+  "coverage": "Unit tests, real Harbor factory/adapter with local artifact transport, loopback HTTP, simulated native compaction; no live inference or Docker."
+}
