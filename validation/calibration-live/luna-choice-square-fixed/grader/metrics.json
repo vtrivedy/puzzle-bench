@@ -1,0 +1,8 @@
+{
+  "reward": 0,
+  "valid_submission": true,
+  "exact_completion": false,
+  "kind": "choice",
+  "candidate_correct": true,
+  "orientation_correct_given_candidate": false
+}
