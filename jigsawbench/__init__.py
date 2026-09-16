@@ -1,2 +1,2 @@
-"""JigsawBench: deterministic puzzle construction and exact evaluation."""
-__version__ = "0.5.0"
+"""Visual jigsaw tasks for Harbor."""
+__version__ = "1.0.0"

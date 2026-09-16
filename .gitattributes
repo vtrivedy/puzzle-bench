@@ -2,7 +2,5 @@
 *.png binary
 *.jpg binary
 *.jpeg binary
-# Keep task keys and rendered assets out of the default review diff.
-dataset/harbor/** linguist-generated=true
-previews/** linguist-generated=true
-MANIFEST.sha256 linguist-generated=true
+# Task assets are generated data.
+tasks/** linguist-generated=true

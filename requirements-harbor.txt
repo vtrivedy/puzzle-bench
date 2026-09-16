@@ -1,2 +1,6 @@
 # Tested task-schema loader; includes separate verifier support.
-harbor==0.22.0
+harbor[langsmith]==0.23.0
+langsmith[sandbox]==0.12.4
+harbor-langsmith==0.3.1
+numpy==2.3.5
+Pillow==12.3.0

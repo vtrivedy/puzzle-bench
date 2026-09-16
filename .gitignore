@@ -1,4 +1,5 @@
 __pycache__/
+.DS_Store
 *.pyc
 *.egg-info/
 .venv/
@@ -9,7 +10,8 @@ jobs/
 .env
 .env.*
 !.env.example
-runs/
-dataset/cache/
-dataset/bundles/
-validation/*-oracle.json
+*.pem
+*.key
+*.crt
+credentials.json
+node_modules/
