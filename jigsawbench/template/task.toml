@@ -2,7 +2,7 @@ schema_version = "1.4"
 
 [task]
 name = "jigsawbench/{task_id}"
-version = "3.0.0"
+version = "{task_version}"
 description = "Visual jigsaw {kind}"
 
 [environment]

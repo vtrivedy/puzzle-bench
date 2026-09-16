@@ -2,7 +2,7 @@ schema_version = "1.4"
 
 [task]
 name = "jigsawbench/contours-repair-064"
-version = "3.0.0"
+version = "4.0.0"
 description = "Visual jigsaw repair"
 
 [environment]
