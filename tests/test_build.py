@@ -47,6 +47,8 @@ class BuildTests(unittest.TestCase):
             if path.suffix == ".png" and path.parent.name == "pieces":
                 # PNG compression can differ between platform zlib builds.
                 with Image.open(exported / path) as got, Image.open(frozen / path) as want:
+                    got.load()
+                    want.load()
                     self.assertEqual((got.mode, got.size, got.info), (want.mode, want.size, want.info), str(path))
                     self.assertTrue(np.array_equal(np.asarray(got), np.asarray(want)), f"Piece pixels differ: {path}")
             elif path != Path("content.sha256.json"):
