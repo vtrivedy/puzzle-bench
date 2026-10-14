@@ -23,3 +23,28 @@ jobs:
       - run: sfw python -m pip install -e '.[harbor,mcp,study,video]' -r requirements-harbor.txt
       - run: python -m unittest discover -s tests -q
       - run: python -m jigsawbench check --tasks tasks
+  replay-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -e '.[video]'
+      - run: npm install --prefix /tmp/jigsaw-browser playwright@1.62.1
+      - run: node /tmp/jigsaw-browser/node_modules/playwright/cli.js install --with-deps chromium
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          from tests.test_replay import fixture
+          from jigsawbench.replay import build_replay
+          fixture(Path('output/browser-test/trial'))
+          build_replay('output/browser-test/trial', 'output/browser-test/viewer', video=True, fps=2)
+          PY
+      - run: NODE_PATH=/tmp/jigsaw-browser/node_modules node tests/replay_browser.cjs output/browser-test/viewer

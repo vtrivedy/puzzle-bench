@@ -1,0 +1,25 @@
+:root {
+  color-scheme: dark;
+  --color-paper: oklch(20% .018 250);
+  --color-panel: oklch(25% .022 250);
+  --color-hover: oklch(30% .025 250);
+  --color-ink: oklch(94% .012 250);
+  --color-muted: oklch(78% .023 250);
+  --color-rule: oklch(42% .028 250);
+  --color-accent: oklch(85% .075 250);
+  --color-accent-ink: oklch(20% .018 250);
+  --color-focus: oklch(90% .065 250);
+  --color-error: oklch(85% .095 30);
+  --color-success: oklch(87% .075 155);
+  --color-overlay: oklch(10% .01 250 / .8);
+  --font-body: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --radius: 6px;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --dur-micro: 120ms;
+}
