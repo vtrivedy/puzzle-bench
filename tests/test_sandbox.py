@@ -36,26 +36,22 @@ class SandboxTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(LangSmithEnvironment.start, HarborLangSmithEnvironment.start)
         self.assertIs(LangSmithEnvironment.stop, HarborLangSmithEnvironment.stop)
 
-    def test_run_files_select_adapter_and_owned_cleanup(self):
+    def test_run_files_select_modal_and_owned_cleanup(self):
         root = Path(__file__).resolve().parents[1]
         for name in ("native", "codex", "oracle"):
             config = EnvironmentConfig.model_validate(
                 yaml.safe_load((root / "evals" / f"{name}.yaml").read_text())["environment"])
-            self.assertEqual(config.import_path, "jigsawbench.sandbox:LangSmithEnvironment")
-            self.assertEqual(config.kwargs["idle_ttl_seconds"], 0)
+            self.assertIsNone(config.import_path)
+            self.assertEqual(config.type, EnvironmentType.MODAL)
             self.assertTrue(config.delete)
-            self.assertTrue(config.kwargs["delete_snapshot"])
-            # Harbor gives an explicit import path priority, including when a type is also set.
-            config.type = EnvironmentType.LANGSMITH
             with patch.object(EnvironmentFactory, "create_environment_from_import_path") as custom, \
                     patch.object(EnvironmentFactory, "create_environment") as stock:
                 EnvironmentFactory.create_environment_from_config(
                     config, environment_dir=root / "tasks" / "seattle-assembly-016" / "environment",
                     environment_name="test", session_id="test", trial_paths=None,
                     task_env_config=TaskEnvironmentConfig())
-                custom.assert_called_once()
-                self.assertEqual(custom.call_args.args[0], config.import_path)
-                stock.assert_not_called()
+                custom.assert_not_called()
+                stock.assert_called_once()
 
 
 if __name__ == "__main__":
