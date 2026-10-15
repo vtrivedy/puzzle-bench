@@ -8,7 +8,7 @@ import tempfile
 
 from PIL import Image
 
-from ..tasks import validate_task
+from jigsawbench.mcp.schema import validate_task
 
 
 STATIC = Path(__file__).parent / "static/tasks"

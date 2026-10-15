@@ -3,7 +3,7 @@
 from copy import deepcopy
 import unittest
 
-from jigsawbench.grader import grade
+from jigsawbench.benchmark.grader import grade
 
 
 def example(fixed=True):
