@@ -50,6 +50,7 @@ class Model:
         self.request_timeout_sec = request_timeout_sec
         self.max_output_tokens = max_output_tokens
         self.history = []
+        self.sent_items = 0
         self.api_requests = 0
         self.request_failures = []
         self.request_diagnostics = []
@@ -60,8 +61,9 @@ class Model:
     async def request(self, tools, instruction):
         clock = self.run_clock.snapshot() if self.run_clock else None
         if clock:
-            instruction += '\n\nRun clock: ' + json.dumps(clock)
+            self.append_clock('Run clock: ' + json.dumps(clock))
         payload = self.payload(tools, instruction)
+        self.sent_items = len(self.history)
         info = {'input_items': len(self.history), 'image_sha256': image_hashes(self.history), 'clock': clock}
         for attempt in range(3):
             self.api_requests += 1
@@ -125,6 +127,10 @@ class OpenAI(Model):
 
     def start(self, instruction):
         self.history = [{'role': 'user', 'content': instruction}]
+        self.sent_items = 0
+
+    def append_clock(self, clock):
+        self.history.append({'role': 'user', 'content': clock})
 
     def payload(self, tools, instruction):
         return {'model': self.model, 'instructions': instruction, 'input': self.history,
@@ -168,13 +174,23 @@ class Anthropic(Model):
         return {'x-api-key': key, 'anthropic-version': '2023-06-01'}
 
     def start(self, instruction):
-        self.history = [{'role': 'user', 'content': instruction}]
+        self.history = [{'role': 'user', 'content': [{'type': 'text', 'text': instruction}]}]
+        self.sent_items = 0
+
+    def append_clock(self, clock):
+        if len(self.history) <= self.sent_items or self.history[-1]['role'] != 'user':
+            self.history.append({'role': 'user', 'content': []})
+        parts = self.history[-1]['content']
+        # Only extend a new tool result. Earlier messages and thinking signatures stay intact.
+        if parts and parts[-1]['type'] == 'tool_result':
+            parts = parts[-1]['content']
+        parts.append({'type': 'text', 'text': clock})
 
     def payload(self, tools, instruction):
         return {'model': self.model, 'system': instruction, 'messages': self.history,
                 'tools': [{'name': t['name'], 'description': t['description'],
                            'input_schema': t['inputSchema']} for t in tools],
-                'max_tokens': self.max_output_tokens,
+                'max_tokens': self.max_output_tokens, 'cache_control': {'type': 'ephemeral'},
                 'thinking': {'type': 'adaptive', 'display': 'summarized'},
                 'output_config': {'effort': self.reasoning_effort},
                 'tool_choice': {'type': 'auto', 'disable_parallel_tool_use': True}}
@@ -221,6 +237,12 @@ class Google(Model):
 
     def start(self, instruction):
         self.history = [{'role': 'user', 'parts': [{'text': instruction}]}]
+        self.sent_items = 0
+
+    def append_clock(self, clock):
+        if len(self.history) <= self.sent_items or self.history[-1]['role'] != 'user':
+            self.history.append({'role': 'user', 'parts': []})
+        self.history[-1]['parts'].append({'text': clock})
 
     def payload(self, tools, instruction):
         return {'systemInstruction': {'parts': [{'text': instruction}]}, 'contents': self.history,
