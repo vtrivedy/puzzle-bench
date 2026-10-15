@@ -4,5 +4,5 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jigsawbench-server"
-version = "4.3.0"
+version = "4.4.0"
 dependencies = ["mcp==2.3.0", "uvicorn==0.54.0", "Pillow==12.3.0"]
