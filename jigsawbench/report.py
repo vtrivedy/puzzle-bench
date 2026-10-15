@@ -6,7 +6,7 @@ import tempfile
 
 from .build import write_json
 from .cli import check
-from .replay import build_replay
+from .viz.replay import build_replay
 from .results import summarize
 
 

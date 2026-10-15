@@ -98,7 +98,7 @@ def create_app(episode, *, host='0.0.0.0'):
 
 @asynccontextmanager
 async def serve_local(episode):
-    """Use the same HTTP service for local controls and provider training workers."""
+    """Start the puzzle service for local tool use."""
     import socket
     sock = socket.socket()
     sock.bind(('127.0.0.1', 0))

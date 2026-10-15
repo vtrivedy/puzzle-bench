@@ -1,4 +1,0 @@
-# Install from the repository root. These versions reproduce the frozen images.
--e .[harbor]
-numpy==2.3.5
-Pillow==12.3.0

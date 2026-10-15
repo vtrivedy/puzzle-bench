@@ -1,4 +1,4 @@
-"""MCP client shared by the visual loop, controls, and training adapters."""
+"""MCP client for the visual loop and custom harnesses."""
 
 import os
 import time
