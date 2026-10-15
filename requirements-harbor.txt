@@ -1,8 +1,4 @@
-# Tested task-schema loader; includes separate verifier support.
-harbor[langsmith,modal]==0.23.0
-modal==1.6.1
-dockerfile-parse==2.0.1
-langsmith[sandbox]==0.12.4
-harbor-langsmith==0.3.1
+# Install from the repository root. These versions reproduce the frozen images.
+-e .[harbor]
 numpy==2.3.5
 Pillow==12.3.0

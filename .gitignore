@@ -7,6 +7,7 @@ build/
 dist/
 output/
 jobs/
+.hallmark/
 .env
 .env.*
 !.env.example

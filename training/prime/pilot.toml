@@ -1,0 +1,113 @@
+# Real Jigsaw learning pilot. See docs/prime-pilot.md.
+# LAUNCH BLOCKED: a supported hosted runtime must first include the encoder-cache fix.
+# Runtime: prime-rl commit-4487ef3d7; no LoRA; full visual encoder updates.
+# FP32 stored parameters with BF16 FSDP computation and gradient reductions.
+# Private environment ref verified by authenticated download/install.
+# Keep the resolved config and package hash with the run.
+max_steps = 50
+seq_len = 32768
+
+[run]
+name = "jigsaw-qwen38-visual-pilot-v1"
+
+[ckpt]
+interval = 10
+keep_last = 2
+
+[model]
+name = "Qwen/Qwen3.8-27B"
+
+[model.vlm]
+vision_encoder_attr = "model.visual"
+language_model_attr = "model.language_model"
+freeze_vision_encoder = false
+
+[deployment]
+type = "single_node"
+num_train_gpus = 4
+num_infer_gpus = 2
+
+[trainer.model]
+optimization_dtype = "float32"
+reduce_dtype = "bfloat16"
+offload = "optimizer"
+
+[trainer.optim]
+type = "adamw"
+lr = 1e-6
+weight_decay = 0.0
+
+# Prime's IPO token loss with GRPO group advantages below.
+[trainer.loss]
+type = "ipo"
+eps = 0.3
+max_importance_ratio = 10000.0
+adv_tau = 1.0
+
+[orchestrator]
+batch_size = 32
+constant_trainer_batch_size = true
+max_off_policy_steps = 0
+
+[orchestrator.concurrency]
+initial_inflight = 32
+min_inflight = 32
+max_inflight = 32
+
+[orchestrator.renderer]
+name = "qwen3.8"
+enable_thinking = true
+reasoning_effort = "medium"
+preserve_thinking = true
+
+[orchestrator.train]
+group_size = 4
+algo.type = "grpo"
+
+[orchestrator.train.sampling]
+temperature = 1.0
+top_p = 1.0
+max_completion_tokens = 2048
+
+[[orchestrator.train.source]]
+name = "jigsaw-train"
+select.shuffle = true
+select.seed = 17
+env.taskset.id = "langchain/jigsaw-prime@0.2.0"
+env.taskset.split = "train"
+env.taskset.task.time_budget_sec = 600
+env.taskset.task.reward_mode = "exact"
+env.agent.harness.id = "langchain/jigsaw-prime@0.2.0"
+env.agent.harness.max_turns = 24
+env.agent.harness.context_window = 32768
+env.agent.runtime.type = "subprocess"
+
+[orchestrator.eval]
+interval = 10
+skip_first_step = false
+group_size = 1
+
+[orchestrator.eval.sampling]
+temperature = 1.0
+top_p = 1.0
+max_completion_tokens = 2048
+
+[[orchestrator.eval.source]]
+name = "jigsaw-dev"
+# Source-major manifest order: first 16 scenes, all 4 variants each.
+select.limit = 64
+select.shuffle = false
+env.taskset.id = "langchain/jigsaw-prime@0.2.0"
+env.taskset.split = "dev"
+env.taskset.task.time_budget_sec = 600
+env.taskset.task.reward_mode = "exact"
+env.agent.harness.id = "langchain/jigsaw-prime@0.2.0"
+env.agent.harness.max_turns = 24
+env.agent.harness.context_window = 32768
+env.agent.runtime.type = "subprocess"
+
+[inference.vllm]
+tensor_parallel_size = 2
+dtype = "bfloat16"
+
+[monitors.file]

@@ -161,6 +161,8 @@ def _atif(path, root, stage):
                'message': step.get('message') or '', 'reasoning_content': step.get('reasoning_content') or '',
                'metrics': step.get('metrics') or {}, 'request': request,
                'duration_sec': extra.get('request_duration_sec'),
+               'requested_tools': [{'name': call.get('function_name', ''), 'arguments': call.get('arguments') or {}}
+                                   for call in step.get('tool_calls') or []],
                'source': 'ATIF', 'source_ref': path.relative_to(root).as_posix() + ':' + str(step.get('step_id')),
                'observations': [], 'text': [], 'warnings': []}
         rows.append(row)
@@ -177,9 +179,9 @@ def _atif(path, root, stage):
                          'timestamp': step.get('timestamp'), 'source': 'ATIF', 'source_ref': row['source_ref'],
                          'observations': images, 'text': texts, 'warnings': warnings,
                          'event_ids': sorted(set(receipts(content)))})
-    return rows, {'format': trace.get('schema_version'), 'agent': trace.get('agent', {}),
-                  'metrics': trace.get('final_metrics', {}),
-                  'report': {k: trace.get('extra', {}).get(k) for k in
+    return rows, {'format': trace.get('schema_version'), 'agent': trace.get('agent') or {},
+                  'metrics': trace.get('final_metrics') or {},
+                  'report': {k: (trace.get('extra') or {}).get(k) for k in
                              ('stop_reason', 'model_calls', 'compactions', 'usage_complete', 'error')}}
 
 
@@ -276,15 +278,32 @@ def _codex(paths, root, stage):
                   'metrics': metrics, 'session_usage': usage}
 
 
+def _is_codex_session(path, root):
+    for line in read_file(root, path.relative_to(root)).decode().splitlines():
+        try:
+            record = json.loads(line)
+        except ValueError:
+            continue
+        if (isinstance(record, dict) and isinstance(record.get('payload'), dict)
+                and record.get('type') in ('session_meta', 'response_item', 'event_msg', 'compacted')):
+            return True
+    return False
+
+
 def import_harness(root, stage):
     """Prefer original Codex image-bearing sessions over Harbor's lossy conversion."""
     paths = sorted((root / 'agent/sessions').rglob('*.jsonl'))
     if not paths:
         paths = sorted((root / 'sessions').rglob('*.jsonl'))
-    if paths:
-        return _codex(paths, root, stage)
+    codex_paths = [path for path in paths if _is_codex_session(path, root)]
+    if codex_paths:
+        return _codex(codex_paths, root, stage)
     path = next((root / p for p in ('agent/trajectory.json', 'trajectory.json') if (root / p).is_file()), None)
-    return _atif(path, root, stage) if path else ([], {'format': None})
+    rows, metadata = _atif(path, root, stage) if path else ([], {'format': None})
+    if paths:
+        metadata['warnings'] = ['Original non-Codex sessions are not imported; using the ATIF trace.'
+                                if path else 'Saved sessions are not recognized as Codex, and no ATIF trace is available.']
+    return rows, metadata
 
 
 def title(event):
@@ -296,7 +315,9 @@ def title(event):
     if tool == 'view':
         target = args.get('target', 'image')
         if target == 'pieces':
-            return 'Inspect ' + str(len(args.get('ids', []))) + ' pieces'
+            if 'ids' in args:
+                return 'Inspect ' + str(len(args['ids'])) + ' pieces'
+            return 'Inspect inventory page ' + str(args.get('page', 0))
         return 'Inspect ' + target + (' crop' if 'crop' in args or 'cells' in args else '')
     if tool == 'edit_board':
         return 'Undo board edit' if args.get('undo') else 'Edit ' + str(event.get('piece_changes', 0)) + ' pieces'

@@ -45,3 +45,6 @@ dialog::backdrop { background: #16241bc4; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 [hidden] { display: none !important; }
 @media (max-width: 760px) { header { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px; } main { padding: 24px 16px 40px; } .navigation { width: 100%; flex-wrap: wrap; } select { flex: 1; min-width: 0; max-width: none; } #track-select { flex: 0 0 100%; } .surfaces { grid-template-columns: minmax(0, 1fr); gap: 0; } .pieces { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); } .piece-thumbnail { height: 125px; } }
+
+details { margin: 18px 0 24px; }
+summary { cursor: pointer; font-weight: 600; }
