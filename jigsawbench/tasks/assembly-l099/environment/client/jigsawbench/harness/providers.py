@@ -10,6 +10,12 @@ from urllib.parse import quote
 
 import httpx
 
+IMAGE_HISTORY_LIMIT = 12 * 1024 * 1024
+IMAGE_HISTORY_IMAGE_LIMIT = 20
+_IMAGE_HISTORY_KEEP = 4 * 1024 * 1024
+_IMAGE_HISTORY_KEEP_IMAGES = 8
+_EXPIRED_IMAGE = 'Earlier image removed from history. Use view to inspect it again.'
+
 
 @dataclass
 class Turn:
@@ -39,7 +45,7 @@ def image_hashes(value):
 
 class Model:
     def __init__(self, model, api_key, *, reasoning_effort='medium', compact_threshold=None,
-                 request_timeout_sec=600, max_output_tokens=32768, base_url=None, client=None):
+                 request_timeout_sec=1200, max_output_tokens=32768, base_url=None, client=None):
         if not model or not api_key:
             raise ValueError(f'Set a model and {self.provider.upper()}_API_KEY')
         if request_timeout_sec <= 0 or max_output_tokens <= 0:
@@ -54,17 +60,33 @@ class Model:
         self.api_requests = 0
         self.request_failures = []
         self.request_diagnostics = []
+        self.history_trims = []
         self.on_request_progress = self.run_clock = None
         self.client = client or httpx.AsyncClient(base_url=base_url or self.base_url,
             headers=self.headers(api_key), timeout=httpx.Timeout(request_timeout_sec, connect=30))
 
     async def request(self, tools, instruction):
+        self.trim_images()
         clock = self.run_clock.snapshot() if self.run_clock else None
         if clock:
             self.append_clock('Run clock: ' + json.dumps(clock))
         payload = self.payload(tools, instruction)
         self.sent_items = len(self.history)
         info = {'input_items': len(self.history), 'image_sha256': image_hashes(self.history), 'clock': clock}
+        first_request = self.api_requests
+        try:
+            turn = self.accept(await self.generate(payload))
+        except (ValueError, KeyError, TypeError) as exc:
+            error = f'{self.provider} returned an invalid response: {type(exc).__name__}'
+            self.request_diagnostics[-1]['outcome'] = 'failed'
+            self.request_failures.append({'api_request': self.api_requests, 'error': error, 'retrying': False})
+            raise RuntimeError(error) from None
+        requests = self.request_diagnostics[first_request:]
+        info['api_attempts'] = len(requests)
+        info['api_request_numbers'] = [r['api_request'] for r in requests]
+        return turn, info
+
+    async def generate(self, payload):
         for attempt in range(3):
             self.api_requests += 1
             started = time.monotonic()
@@ -79,17 +101,16 @@ class Model:
                 async with asyncio.timeout(self.request_timeout_sec):
                     async with self.client.stream('POST', self.endpoint, json=payload) as response:
                         diagnostic['http_status'] = response.status_code
-                        response.raise_for_status()
                         body = bytearray()
                         async for chunk in response.aiter_bytes():
                             body.extend(chunk)
                             diagnostic['body_bytes_received'] += len(chunk)
+                        if response.status_code == 400:
+                            diagnostic['rejection'] = body.decode('utf-8', errors='replace')[:1000]
+                        response.raise_for_status()
                         data = json.loads(body)
-                turn = self.accept(data)
                 diagnostic['outcome'] = 'completed'
-                info['api_attempts'] = attempt + 1
-                info['api_request_numbers'] = [r['api_request'] for r in self.request_diagnostics[-(attempt+1):]]
-                return turn, info
+                return data
             except httpx.HTTPStatusError as exc:
                 status = exc.response.status_code
                 error = f'{self.provider} returned HTTP {status}'
@@ -112,6 +133,58 @@ class Model:
             if not retry:
                 raise RuntimeError(error) from None
             await asyncio.sleep(2 ** attempt)
+
+    def trim_images(self):
+        """Expire old images, keeping every result not yet sent to the model."""
+        groups = []
+        for index, message in enumerate(self.history):
+            if self.provider == 'openai' and message.get('type') == 'function_call_output':
+                groups.append((index, message, 'output', 'input_image'))
+            elif self.provider == 'anthropic':
+                groups.extend((index, part, 'content', 'image') for part in message.get('content', [])
+                              if isinstance(part, dict) and part.get('type') == 'tool_result')
+            elif self.provider == 'google':
+                groups.extend((index, part['functionResponse'], 'parts', 'inlineData')
+                              for part in message.get('parts', []) if 'functionResponse' in part)
+        sizes = []
+        for index, group, field, kind in groups:
+            parts = group.get(field, [])
+            images = [part for part in parts if part.get('type') == kind or kind in part]
+            size = sum(len(part['image_url'].split(',', 1)[1]) * 3 // 4 if kind == 'input_image'
+                       else len(part['source']['data']) * 3 // 4 if kind == 'image'
+                       else len(part['inlineData']['data']) * 3 // 4
+                       for part in images)
+            if size:
+                sizes.append((index, group, field, kind, size, len(images)))
+        total = sum(row[4] for row in sizes)
+        count = sum(row[5] for row in sizes)
+        if len(sizes) <= 1 or (total <= IMAGE_HISTORY_LIMIT and count <= IMAGE_HISTORY_IMAGE_LIMIT):
+            return
+        old = [row for row in sizes if row[0] < self.sent_items]
+        if len(old) == len(sizes):
+            old = old[:-1]
+        removed = 0
+        for _, group, field, kind, size, images in old:
+            if total <= _IMAGE_HISTORY_KEEP and count <= _IMAGE_HISTORY_KEEP_IMAGES:
+                break
+            parts = group[field]
+            if kind == 'inlineData':
+                removed += len(parts)
+                group.pop(field)
+                for key in ('output', 'error'):
+                    if key in group['response']:
+                        group['response'][key] = [dict(text=_EXPIRED_IMAGE) if 'image_index' in part else part
+                                                  for part in group['response'][key]]
+            else:
+                removed += sum(part.get('type') == kind for part in parts)
+                group[field] = [dict(type='input_text' if kind == 'input_image' else 'text', text=_EXPIRED_IMAGE)
+                                if part.get('type') == kind else part for part in parts]
+            total -= size
+            count -= images
+        if removed:
+            self.history_trims.append({'before_model_call': self.api_requests + 1,
+                                       'removed_images': removed, 'retained_image_bytes': total,
+                                       'retained_images': count})
 
     async def close(self):
         await self.client.aclose()
@@ -155,6 +228,7 @@ class OpenAI(Model):
         compacted = [i for i,p in enumerate(self.history) if p.get('type') == 'compaction']
         if compacted:
             self.history = self.history[compacted[-1]:]
+            self.sent_items = len(self.history)
         return Turn(calls, text, reasoning, data.get('usage'), data,
                     sum(p['type'] == 'compaction' for p in items))
 
@@ -253,10 +327,40 @@ class Google(Model):
                                                          'includeThoughts': True},
                                      'maxOutputTokens': self.max_output_tokens}}
 
+    async def generate(self, payload):
+        # Each continuation sends the original prompt, including the same clock.
+        parts, usages = [], []
+        while True:
+            data = await super().generate(payload)
+            diagnostic = self.request_diagnostics[-1]
+            if not data.get('candidates'):
+                diagnostic['rejection'] = json.dumps(data, ensure_ascii=False)[:1000]
+                raise ValueError('Google response omitted candidates')
+            candidate = data['candidates'][0]
+            reason = candidate.get('finishReason')
+            diagnostic.update(finish_reason=reason, usage=data.get('usageMetadata'))
+            parts.extend((candidate.get('content') or {}).get('parts', []))
+            usages.append(data.get('usageMetadata'))
+            if reason != 'CONTINUATION':
+                break
+            token = candidate.get('continuationToken')
+            if not token:
+                raise ValueError('Google continuation token is missing')
+            diagnostic['outcome'] = 'continued'
+            payload['continuationToken'] = token
+        if len(usages) > 1:
+            data['candidates'][0]['content'] = {'role': 'model', 'parts': parts}
+            if all(usage is not None for usage in usages):
+                counts = {key for usage in usages for key, value in usage.items() if type(value) is int}
+                data['usageMetadata'] = {key: sum(usage.get(key, 0) for usage in usages) for key in counts}
+            else:
+                data.pop('usageMetadata', None)
+        return data
+
     def accept(self, data):
         candidate = data['candidates'][0]
         if candidate.get('finishReason') != 'STOP':
-            raise ValueError('Google response did not complete')
+            raise ValueError('Google response ended with ' + str(candidate.get('finishReason')))
         content = candidate['content']
         parts = content['parts']
         calls = []
@@ -270,7 +374,7 @@ class Google(Model):
         reasoning = '\n'.join(p['text'] for p in parts if 'text' in p and p.get('thought'))
         usage = data.get('usageMetadata')
         if usage is not None:
-            usage = {'input_tokens': usage.get('promptTokenCount', 0),
+            usage = {'input_tokens': usage.get('promptTokenCount', 0) + usage.get('toolUsePromptTokenCount', 0),
                      'output_tokens': usage.get('candidatesTokenCount', 0) + usage.get('thoughtsTokenCount', 0),
                      'input_tokens_details': {'cached_tokens': usage.get('cachedContentTokenCount', 0)}}
         # Preserve thought signatures and function calls exactly as returned.

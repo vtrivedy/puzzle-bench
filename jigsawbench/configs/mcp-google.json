@@ -18,7 +18,6 @@
       "kwargs": {
         "provider": "google",
         "reasoning_effort": "medium",
-        "request_timeout_sec": 1200,
         "max_output_tokens": 65536
       },
       "env": {

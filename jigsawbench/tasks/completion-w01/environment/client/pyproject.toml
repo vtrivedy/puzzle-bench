@@ -4,5 +4,5 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jigsawbench-client"
-version = "4.4.0"
+version = "5.0.0"
 dependencies = ["mcp==2.3.0", "httpx==0.28.1"]

@@ -1,1 +1,12 @@
-{}
+{
+  "source_size": [
+    3072,
+    3072
+  ],
+  "puzzle_size": [
+    1536,
+    1536
+  ],
+  "cell_pixels": 96,
+  "reference": "unchanged source master"
+}

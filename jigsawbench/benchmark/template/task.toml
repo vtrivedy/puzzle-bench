@@ -61,4 +61,4 @@ source = "/episode/puzzle"
 destination = "episode/puzzle"
 
 [metadata]
-harness_profile = "mcp-v3"
+harness_profile = "mcp-v4"

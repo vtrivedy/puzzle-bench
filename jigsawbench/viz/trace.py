@@ -130,6 +130,7 @@ def observations(content, root, stage, *, evidence='image_input', boundary=None)
             else:
                 warnings.append('Image output has no recorded bytes; remote image URLs are not fetched.')
                 continue
+            receipt = part.get('receipt', receipt)
             label = receipt.get('id') or receipt.get('target') or 'Image ' + str(len(images) + 1)
             if not isinstance(label, str):
                 label = 'Image ' + str(len(images) + 1)
