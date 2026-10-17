@@ -1,9 +1,11 @@
 :root { color-scheme: light; font: 15px/1.5 system-ui, sans-serif; color: #202b33; background: #fafaf8; }
 * { box-sizing: border-box; }
 body { margin: 0; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #dce0de; padding: 18px max(24px, calc((100vw - 1280px) / 2)); background: #fff; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #dce0de; padding: 18px max(24px, calc((100vw - 1280px) / 2)); background: #fff; }
 .brand { font-weight: 750; color: inherit; text-decoration: none; white-space: nowrap; }
 .navigation { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.resources { display: flex; gap: 16px; font-size: 13px; }
+a { color: #245d4c; }
 #track-select { min-width: 100px; }
 button, select { font: inherit; color: inherit; border: 1px solid #c7cfca; border-radius: 5px; background: #fff; padding: 7px 12px; }
 button { cursor: pointer; }
@@ -21,7 +23,8 @@ p { margin: 8px 0 0; }
 .muted { color: #5d6962; font-size: 13px; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.55 ui-monospace, monospace; margin: 0; padding: 18px 20px; background: #fff; border: 1px solid #dce0de; border-radius: 6px; }
 .surfaces { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 32px; align-items: start; }
-.surfaces:has(#reference-section[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.surfaces:not(.matching):has(#reference-section[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.surfaces.matching { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .board-frame { overflow: auto; background: #e9edeb; border: 1px solid #cbd3ce; width: fit-content; max-width: 100%; }
 #board { display: block; max-width: 100%; height: auto; cursor: pointer; }
 .reference-frame { min-height: 180px; padding: 16px; border: 1px solid #dce0de; border-radius: 6px; background: #fff; display: flex; justify-content: center; align-items: center; }
@@ -33,6 +36,12 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.55 ui-monospa
 .piece-label { display: block; padding: 8px 10px; font: 12px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
 .piece-label small { display: block; color: #5d6962; font: 11px/1.5 system-ui, sans-serif; }
 #pieces-caption { margin: -4px 0 14px; }
+.table-scroll { overflow-x: auto; margin-top: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; }
+td, th { padding: 10px 14px; text-align: left; border-bottom: 1px solid #dce0de; white-space: nowrap; }
+th { font-weight: 650; }
+#task-results { max-width: 650px; margin-top: 16px; }
+#baseline-results { border-top: 1px solid #dce0de; padding-top: 28px; }
 dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 22px; border: 1px solid #cbd3ce; border-radius: 8px; background: #fafaf8; color: inherit; }
 dialog::backdrop { background: #16241bc4; }
 .dialog-heading { display: flex; gap: 20px; justify-content: space-between; align-items: center; }
@@ -44,7 +53,7 @@ dialog::backdrop { background: #16241bc4; }
 #error { padding: 16px; background: #fff1ed; border: 1px solid #d78770; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 [hidden] { display: none !important; }
-@media (max-width: 760px) { header { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px; } main { padding: 24px 16px 40px; } .navigation { width: 100%; flex-wrap: wrap; } select { flex: 1; min-width: 0; max-width: none; } #track-select { flex: 0 0 100%; } .surfaces { grid-template-columns: minmax(0, 1fr); gap: 0; } .pieces { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); } .piece-thumbnail { height: 125px; } }
+@media (max-width: 760px) { header { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px; } main { padding: 24px 16px 40px; } .navigation { width: 100%; flex-wrap: wrap; } select { flex: 1; min-width: 0; max-width: none; } #track-select { flex: 0 0 100%; } .surfaces, .surfaces.matching { grid-template-columns: minmax(0, 1fr); gap: 0; } .pieces { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); } .piece-thumbnail { height: 125px; } }
 
 details { margin: 18px 0 24px; }
 summary { cursor: pointer; font-weight: 600; }
