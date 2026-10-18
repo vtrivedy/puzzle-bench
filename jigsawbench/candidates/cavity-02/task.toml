@@ -1,7 +1,7 @@
 schema_version = "1.4"
 
 [task]
-name = "jigsawbench/cavity-01"
+name = "jigsawbench/cavity-02"
 version = "3.0.0"
 description = "Visual jigsaw cavity"
 
