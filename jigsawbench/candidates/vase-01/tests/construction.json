@@ -25,6 +25,7 @@
     "F8": 4,
     "F9": 1
   },
+  "shape_only_exact_covers": 1,
   "seed": 63001,
   "attempt": 1,
   "shell_voxels": 277,
