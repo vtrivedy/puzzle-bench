@@ -5,6 +5,7 @@ import base64
 from copy import deepcopy
 from itertools import product
 import json
+import math
 from pathlib import Path
 import random
 import subprocess
@@ -77,7 +78,8 @@ def construction(seed):
         return len(seen)==len(cells)
     rejected={}
     def reject(reason):rejected[reason]=rejected.get(reason,0)+1
-    for attempt in range(20000):
+    best_deficit=15
+    for attempt in range(400):
         projections=[set(rng.sample(pixels,20)) for _ in range(3)]
         hull={v for v in workspace if all(tuple(v[i] for i in range(3) if i!=a) in projections[a] for a in range(3))}
         if not 63<=len(hull)<=75 or not connected(hull) or shadows(hull)!=projections:
@@ -85,70 +87,49 @@ def construction(seed):
         occupied=set(rng.sample(sorted(hull),60))
         if not connected(occupied) or shadows(occupied)!=projections:
             reject('occupancy');continue
-        # Each candidate fragment contains three entire occupied rays through
-        # one seed. Any exact partition by these fragments guarantees that
-        # every piece changes every silhouette when removed.
-        rays={}
-        for v in occupied:
-            for axis in range(3):
-                key=(axis,tuple(v[i] for i in range(3) if i!=axis))
-                rays.setdefault(key,set()).add(v)
-        ray_sets=[[rays[key] for key in sorted(rays) if key[0]==axis] for axis in range(3)]
-        cores=set()
-        for xray in ray_sets[0]:
-            for yray in ray_sets[1]:
-                xy=xray|yray
-                if len(xy)>12:continue
-                for zray in ray_sets[2]:
-                    core=xy|zray
-                    if len(core)<=12 and connected(core) and min(g.dimensions(core))>=2:
-                        cores.add(tuple(sorted(core)))
-        candidates=set()
-        for values in sorted(cores):
-            core=set(values)
-            for variant in range(6):
-                chunk=set(core)
+        parts=[];remaining=set(occupied)
+        for piece_index in range(4):
+            for trial in range(100):
+                chunk={rng.choice(sorted(remaining))}
                 while len(chunk)<12:
-                    fringe=sorted((set.union(*(neighbors[v] for v in chunk)) & occupied)-chunk)
+                    fringe=sorted((set.union(*(neighbors[v] for v in chunk)) & remaining)-chunk)
                     if not fringe:break
                     chunk.add(rng.choice(fringe))
-                if len(chunk)==12:candidates.add(tuple(sorted(chunk)))
-        if len(candidates)<5:
-            reject('fragment_candidates');continue
-        candidates=sorted(candidates)
-        if len(candidates)>6000:candidates=rng.sample(candidates,6000)
-        rng.shuffle(candidates)
-        voxel_indices={v:i for i,v in enumerate(sorted(occupied))}
-        row_masks=[sum(1<<voxel_indices[v] for v in chunk) for chunk in candidates]
-        columns=[0]*60
-        for index,chunk in enumerate(candidates):
-            for v in chunk:columns[voxel_indices[v]] |= 1<<index
-        blocked=[]
-        for chunk in candidates:
-            conflict=0
-            for v in chunk:conflict |= columns[voxel_indices[v]]
-            blocked.append(conflict)
-        nodes=0
-        def partition(covered,available):
-            nonlocal nodes
-            nodes+=1
-            if nodes>50000:return None  # Design budget only; never a certificate.
-            if covered==(1<<60)-1:return []
-            best=0;degree=len(candidates)+1
-            for v in range(60):
-                if covered>>v&1:continue
-                options=columns[v]&available;count=options.bit_count()
-                if count<degree:best=options;degree=count
-                if degree<=1:break
-            while best:
-                bit=best&-best;best-=bit;index=bit.bit_length()-1
-                tail=partition(covered|row_masks[index],available&~blocked[index])
-                if tail is not None:return [index]+tail
-            return None
-        selected=partition(0,(1<<len(candidates))-1)
-        if selected is None:
-            reject('partition_budget_or_no_sampled_partition');continue
-        parts=[set(candidates[index]) for index in selected]
+                if len(chunk)==12 and min(g.dimensions(chunk))>=2 and connected(remaining-chunk):
+                    parts.append(chunk);remaining-=chunk;break
+            else:break
+        if len(parts)!=4 or min(g.dimensions(remaining))<2:
+            reject('partition');continue
+        parts.append(remaining)
+        projected=[masks(p) for p in parts]
+        def deficit(footprints):
+            missing=[]
+            for i in range(5):
+                for axis in range(3):
+                    others=0
+                    for j in range(5):
+                        if j!=i:others |= footprints[j][axis]
+                    if not footprints[i][axis]&~others:missing.append((i,axis))
+            return missing
+        missing=deficit(projected)
+        for step in range(20000):
+            best_deficit=min(best_deficit,len(missing))
+            if not missing:break
+            i=rng.choice(missing)[0]
+            j=rng.choice([index for index in range(5) if index!=i])
+            forward=sorted(v for v in parts[i] if neighbors[v]&parts[j])
+            backward=sorted(v for v in parts[j] if neighbors[v]&parts[i])
+            if not forward or not backward:continue
+            v,w=rng.choice(forward),rng.choice(backward)
+            pi=(parts[i]-{v})|{w};pj=(parts[j]-{w})|{v}
+            if not connected(pi) or not connected(pj) or min(g.dimensions(pi))<2 or min(g.dimensions(pj))<2:continue
+            trial=list(projected);trial[i]=masks(pi);trial[j]=masks(pj)
+            new_missing=deficit(trial)
+            temperature=.05+.8*(1-(step%5000)/5000)
+            if len(new_missing)<=len(missing) or rng.random()<math.exp((len(missing)-len(new_missing))/temperature):
+                parts[i],parts[j]=pi,pj;projected=trial;missing=new_missing
+        if missing:
+            reject('ownership_anneal');continue
         assert len(parts)==5 and set.union(*parts)==occupied
         assert all(shadows(occupied-p)[a]!=projections[a] for p in parts for a in range(3))
         signatures=[min(tuple(sorted(g.transform(p,o))) for o in g.ROTATIONS) for p in parts]
@@ -162,8 +143,8 @@ def construction(seed):
             answer.append({'id':pid,'orient':list(g.inverse(orient)),'at':list(g.minimum(p))})
             assert set(g.transform(local,g.inverse(orient),g.minimum(p)))==p
         return pieces,{'placements':answer},occupied,{'seed':seed,'attempt':attempt,'hull_voxels':len(hull),
-              'rejected':rejected,'sampled_fragments':len(candidates),'partition_nodes':nodes,'constructor':'20-pixel silhouettes; 63..75-cell hull; connected 60-cell near-fill; sampled connected nonplanar twelve-cell cores from independent whole x/y/z rays; budgeted exact-cover partition with exclusive rays on every axis'}
-    raise RuntimeError('No suitable partition: '+json.dumps(rejected))
+              'rejected':rejected,'ownership_steps':step,'best_deficit':best_deficit,'constructor':'20-pixel silhouettes; 63..75-cell hull; connected 60-cell near-fill; five equal connected nonplanar twelve-cell parts; adjacency-preserving voxel swaps annealed for exclusive projected ownership on every axis'}
+    raise RuntimeError('No suitable partition: '+json.dumps({'rejected':rejected,'best_deficit':best_deficit}))
 
 
 
