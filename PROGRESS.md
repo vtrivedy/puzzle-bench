@@ -20,3 +20,4 @@
 - Decisions: Six-octacube seed exhausted design budget; almost all attempts could not pack. Add committed count/cell/hull parameters, try six heptacubes (42 cells, hull at most 46) and five larger pieces as needed. Contribution requirement and complete/policy validation unchanged.
 - Status: Concurrent vase-02 checkpoint c306c1ad is committed; shared source is now clean. Return to normal root pin.sh. Last fixture pin rejected stale untracked vase-01 left by archive overlay after that deletion; no measurement ran.
 - Last design result: six-heptacube seeds 53001..53003 each exhausted 20M construction attempts (no certificate). Next measured design: five octacubes/40 cells, same four-cell hull slack and all-axis ownership requirement.
+- Decisions: Five octacubes produced ownership-valid packings, all rejected by the arbitrary four-cell hull slack. Test up to eight-cell hull slack (40 cells in at most 48); complete counts and policies decide hardness.
