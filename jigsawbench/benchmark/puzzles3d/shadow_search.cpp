@@ -37,6 +37,7 @@ void construct() {
     mt19937_64 rng(goal[0]);
     uint64_t budget=goal[1], rejected[4]={0,0,0,0};
     unsigned hull_limit=goal[2];
+    int volume=0; for(auto &options:poses) volume+=__builtin_popcountll(options[0].cells);
     vector<const Pose*> selected(poses.size());
     vector<int> permutation(poses.size());
     for(int i=0;i<(int)permutation.size();++i) permutation[i]=i;
@@ -56,7 +57,7 @@ void construct() {
         }
         if(!packed) {++rejected[0];continue;}
         bool sizes=true;
-        for(int a=0;a<3;++a) {int n=__builtin_popcount(target[a]);if(n<10||n>14) sizes=false;}
+        for(int a=0;a<3;++a) {int n=__builtin_popcount(target[a]);if(n<13||n>15) sizes=false;}
         if(!sizes) {++rejected[1];continue;}
         bool contributes=true;
         for(int i=0;i<(int)selected.size();++i) for(int a=0;a<3;++a) {
@@ -68,7 +69,7 @@ void construct() {
         int hull=0;
         for(int z=0;z<4;++z) for(int y=0;y<4;++y) for(int x=0;x<4;++x)
             hull+=((target[0]>>(y+4*z)&1)&&(target[1]>>(x+4*z)&1)&&(target[2]>>(x+4*y)&1));
-        if(hull<32||hull>(int)hull_limit) {++rejected[3];continue;}
+        if(hull<=volume||hull>(int)hull_limit) {++rejected[3];continue;}
         cout<<"{\"found\":true,\"attempt\":"<<attempt<<",\"hull_voxels\":"<<hull<<",\"indices\":[";
         for(int i=0;i<(int)selected.size();++i) cout<<(i?",":"")<<selected[i]->index;
         cout<<"],\"rejected\":["<<rejected[0]<<","<<rejected[1]<<","<<rejected[2]<<","<<rejected[3]<<"]}"<<endl;
