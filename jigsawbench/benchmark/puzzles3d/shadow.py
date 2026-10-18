@@ -65,6 +65,9 @@ def construction(seed):
     """Grow interleaved connected pieces; reject planar pieces and separable shadows."""
     rng = random.Random(seed)
     workspace = list(product(range(SIZE), repeat=3))
+    directions = [g.vector(d) for d in g.DIRECTIONS]
+    neighbors = {v: {tuple(v[k]+d[k] for k in range(3)) for d in directions
+                     if all(0 <= v[k]+d[k] < SIZE for k in range(3))} for v in workspace}
     for attempt in range(200000):
         sizes = [5]*6
         parts = [{v} for v in rng.sample(workspace, len(sizes))]
@@ -74,8 +77,7 @@ def construction(seed):
             for i,p in enumerate(parts):
                 if len(p)==sizes[i]:
                     continue
-                fringe = {tuple(v[k]+d[k] for k in range(3)) for v in p for d in map(g.vector,g.DIRECTIONS)}
-                fringe = [v for v in sorted(fringe-used) if all(0<=x<SIZE for x in v)]
+                fringe = sorted(set.union(*(neighbors[v] for v in p))-used)
                 candidates.extend((i,v) for v in fringe)
             if not candidates:
                 break
