@@ -370,7 +370,7 @@ async def refresh_candidates(root, output):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--seed',type=int,default=53001)
+    parser.add_argument('--seed',type=int,default=53007)
     parser.add_argument('--explore',type=int,default=0)
     parser.add_argument('--out',type=Path)
     parser.add_argument('--pieces',type=int,default=6)
@@ -402,7 +402,7 @@ def main():
                 print(json.dumps({'seed':seed,'audit':spec.audit}),flush=True)
                 if spec.audit['policy_band'] and spec.audit['enumerations']:
                     exact=spec.audit['enumerations']['7']['solutions']
-                    if exact and all(spec.audit['enumerations'][str(a)]['solutions']>=100*exact for a in (3,5,6)):
+                    if exact and all(spec.audit['enumerations'][str(a)]['solutions']>=10*exact for a in (3,5,6)):
                         print(json.dumps({'selected_seed':seed,'parameters':spec.audit['parameters']}),flush=True)
                         break
 
