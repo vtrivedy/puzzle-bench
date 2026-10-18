@@ -2,16 +2,29 @@
 
 Guide for coding agents working on JigsawBench. Setup and commands are in [SETUP.md](SETUP.md). Check with `uv run --no-sync jigsawbench check`.
 
-## Branches and handoff
+## Rules for cloud agents
 
-- 1 task = 1 git worktree = 1 branch: `agent/<short-task>`. Push at every milestone; WIP commits are fine.
-- On first push, open a draft PR: `gh pr create --draft`.
-- Keep `PROGRESS.md` at the repo root on the branch, updated at each milestone, and mirror it in the PR description: `gh pr edit --body-file PROGRESS.md`.
-- Anyone (another agent, Riyu) must be able to resume from the branch + `PROGRESS.md` alone.
-- Each run appends one line to `results.jsonl` at the repo root; never rewrite old lines:
-  `{"date":"2026-10-17","task":"<task>","metric":"<name>","value":0.0,"model":"<tool>/<model>","commit":"<sha>","run":"<log or Modal link>"}`
-- Never merge to main or push main unless Vivek says so.
+These apply to every agent on an `agent/` branch. Your brief adds the task; it never overrides these.
+
+**Branch and handoff**
+- 1 task = 1 branch `agent/<task>` (1 worktree locally). Never merge or push to main; only Vivek merges.
+- Open a draft PR on the first push: `gh pr create --draft --body-file PROGRESS.md`. Push every meaningful step.
+- Every push carries its handoff in the same commit: `PROGRESS.md` (all fields current) and a `results.jsonl` row for each new measurement. Then run `gh pr edit --body-file PROGRESS.md`. A push with a stale handoff is incomplete.
+- Anyone must be able to resume from the branch and `PROGRESS.md` alone. When a choice is ambiguous and changes results, pick the more rigorous option, log it under Decisions with a one-line reason, and continue.
+
+**Measurements**
+- `.cursor/environment.json` preinstalls the locked, non-editable package (Harbor and Modal CLIs included). Run tools with `uv run --no-sync`.
+- Before each measurement, commit and then run `bash .cursor/pin.sh`. It reinstalls from the checkout, refuses on a dirty tree or a stale install, and prints the `commit` and `installed_digest` for your row.
+- Every number must come from a committed command. No /tmp scripts.
+- `results.jsonl` is append-only, one row per measurement. Put superseded or invalid results in a new row; never edit old ones:
+  `{"date":"2026-10-18","task":"<task>","metric":"<name>","value":0.9,"n":30,"ci":[0.83,0.97],"model":"<tool>/<model> or none/<baseline>","commit":"<sha>","installed_digest":"<from pin.sh>","run":"<exact committed command>","log":"<path or Modal URL>"}`
+  `ci` is a 95% interval (say which kind in PROGRESS.md), or `null` when it doesn't apply.
+
+**Limits**
+- No deadline or time pressure. Quality beats speed. Never trim a validation bar.
+- Don't run paid model sessions (Claude, Codex, API) on the VM. Model evals run as Harbor tasks on Modal under Vivek's subscriptions. Build the task, then put the exact command and a cost estimate in `PROGRESS.md`.
 - Tests: only minimal ones that guard important behavior. No filler tests.
+- Keep docs short. Delete what you replace.
 
 ```markdown
 # PROGRESS
@@ -22,4 +35,5 @@ Guide for coding agents working on JigsawBench. Setup and commands are in [SETUP
 - Repro command:
 - Blockers:
 - Next step:
+- Decisions:
 ```
