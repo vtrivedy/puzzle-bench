@@ -39,9 +39,3 @@ than prefer the constructed arrangement. A 16-piece prototype had one complete
 190,271-node certificate but lacked a used mirror pair. Mirror-pair 16-piece
 seeds that exhausted search budgets were rejected, never certified. The chosen
 14-piece seed needs more search than the easier unique seed 31082 (17,559 nodes).
-
-Shared follow-up (outside this agent's allowed edit scope): `tests/test_3d.py`
-still points at cavity-01 and expects seven chiral pieces/one solution. Point it
-at cavity-02, expect eleven chiral pieces/four fills and call
-`certify(..., require_unique=False)`. The shared README/build3d CLI defaults also
-still name cavity-01; the explicit generator commands above are current.
