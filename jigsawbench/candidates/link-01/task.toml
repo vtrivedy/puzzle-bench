@@ -61,6 +61,7 @@ source = "/episode/puzzle"
 destination = "episode/puzzle"
 
 [metadata]
+difficulty_tier = "3d-core"
 harness_profile = "mcp-3d-v1"
 
 [agent]
