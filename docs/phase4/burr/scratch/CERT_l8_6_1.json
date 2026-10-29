@@ -1,0 +1,202 @@
+{
+ "climb_levels": [
+  8,
+  6,
+  1,
+  0,
+  0
+ ],
+ "src": "climb_s7.jsonl",
+ "R8": {
+  "R": 8,
+  "sizes": {
+   "X0": 16,
+   "X1": 17,
+   "Y0": 15,
+   "Y1": 15,
+   "Z0": 15,
+   "Z1": 16
+  },
+  "target_cells": 94,
+  "n_covers": 1,
+  "escape": {
+   "X0": false,
+   "X1": false,
+   "Y0": false,
+   "Y1": false,
+   "Z0": false,
+   "Z1": false
+  },
+  "disassembly": {
+   "solvable": true,
+   "levels": [
+    8,
+    6,
+    1,
+    0,
+    0
+   ],
+   "states": 23
+  },
+  "witness_runs": [
+   "Y0+yx1",
+   "Z1+zx1",
+   "X1+zx1",
+   "Y1+zx1",
+   "Z1+zx1",
+   "X0-xx1",
+   "Y0-xx1",
+   "Y0-yx1",
+   "Y0-x PULLx1",
+   "X0+xx1",
+   "Y1-zx1",
+   "Z1-zx1",
+   "X1-zx1",
+   "Z1-zx1",
+   "Z1-xx1",
+   "Z1+y PULLx1",
+   "X0+yx1",
+   "X0-z PULLx1",
+   "Y1-z PULLx1",
+   "X1+y PULLx1"
+  ],
+  "solvable_without_x": false,
+  "solvable_without_y": false,
+  "solvable_without_z": false
+ },
+ "R12": {
+  "R": 12,
+  "sizes": {
+   "X0": 16,
+   "X1": 17,
+   "Y0": 15,
+   "Y1": 15,
+   "Z0": 15,
+   "Z1": 16
+  },
+  "target_cells": 94,
+  "n_covers": 1,
+  "escape": {
+   "X0": false,
+   "X1": false,
+   "Y0": false,
+   "Y1": false,
+   "Z0": false,
+   "Z1": false
+  },
+  "disassembly": {
+   "solvable": true,
+   "levels": [
+    8,
+    6,
+    1,
+    0,
+    0
+   ],
+   "states": 23
+  },
+  "witness_runs": [
+   "Y0+yx1",
+   "Z1+zx1",
+   "X1+zx1",
+   "Y1+zx1",
+   "Z1+zx1",
+   "X0-xx1",
+   "Y0-xx1",
+   "Y0-yx1",
+   "Y0-x PULLx1",
+   "X0+xx1",
+   "Y1-zx1",
+   "Z1-zx1",
+   "X1-zx1",
+   "Z1-zx1",
+   "Z1-xx1",
+   "Z1+y PULLx1",
+   "X0+yx1",
+   "X0-z PULLx1",
+   "Y1-z PULLx1",
+   "X1+y PULLx1"
+  ],
+  "solvable_without_x": false,
+  "solvable_without_y": false,
+  "solvable_without_z": false
+ },
+ "first_pull_min_depth": 8,
+ "earliest_pulls_at_min": [
+  [
+   8,
+   "Y0",
+   "-x"
+  ]
+ ],
+ "totals_by_first_piece": {
+  "Y0": {
+   "first_depth": 8,
+   "rem_levels": [
+    6,
+    1,
+    0,
+    0
+   ],
+   "total_prep": 15,
+   "solvable": true
+  },
+  "Z1": {
+   "first_depth": 15,
+   "rem_levels": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "total_prep": 16,
+   "solvable": true
+  },
+  "X0": {
+   "first_depth": 18,
+   "rem_levels": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "total_prep": 18,
+   "solvable": true
+  },
+  "X1": {
+   "first_depth": 19,
+   "rem_levels": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "total_prep": 19,
+   "solvable": true
+  },
+  "Z0": {
+   "first_depth": 19,
+   "rem_levels": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "total_prep": 19,
+   "solvable": true
+  },
+  "Y1": {
+   "first_depth": 20,
+   "rem_levels": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "total_prep": 20,
+   "solvable": true
+  }
+ },
+ "min_total_prep_over_first_choices": 15,
+ "notes": "disassembly_tree still first-extract greedy within remainder; totals_by_first_piece enumerates alternate FIRST pieces. Move model: single-piece unit slides. min first-pull=8 (only Y0). min total prep across first-piece choices=15 via Y0."
+}
