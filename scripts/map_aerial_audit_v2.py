@@ -604,7 +604,21 @@ def main():
         "empty_cells": [list(x) for x in empty],
         "verdict": verdict,
     }
-    (OUT / "audit_v2.json").write_text(json.dumps(report, indent=2))
+    def _jsonable(o):
+        if isinstance(o, dict):
+            return {k: _jsonable(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple)):
+            return [_jsonable(v) for v in o]
+        if isinstance(o, (np.bool_,)):
+            return bool(o)
+        if isinstance(o, (np.integer,)):
+            return int(o)
+        if isinstance(o, (np.floating,)):
+            return float(o)
+        if isinstance(o, np.ndarray):
+            return o.tolist()
+        return o
+    (OUT / "audit_v2.json").write_text(json.dumps(_jsonable(report), indent=2))
     # human summary
     (OUT / "decoy_reject_features_v2.md").write_text(
         "# Decoy reject features v2 (crop-scale, rendered cues only)\n\n"
