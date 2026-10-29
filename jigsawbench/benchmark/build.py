@@ -510,9 +510,12 @@ def materialize_runtime(task_dir, limits, *, schema_version=2):
         for module in modules:
             (package / module).parent.mkdir(parents=True, exist_ok=True)
             source = PACKAGE / module
-            if schema_version == 2 and module in ('mcp/session.py', 'mcp/episode.py', 'mcp/server.py'):
-                # These shared modules gained schema-3 hooks. Keep the published
-                # schema-2 exports byte-identical without modifying base tasks.
+            if schema_version == 2 and module in (
+                    'mcp/session.py', 'mcp/episode.py', 'mcp/server.py', 'mcp/schema.py',
+            ):
+                # Shared modules gained schema-3 / correspondence hooks. Keep the
+                # published schema-2 exports byte-identical without modifying base
+                # tasks. Correspondence candidates call _force_live_runtime.
                 source = PACKAGE / 'tasks/assembly-t06/environment/server/jigsawbench' / module
             shutil.copyfile(source, package / module)
         (package.parent / 'pyproject.toml').write_text(
