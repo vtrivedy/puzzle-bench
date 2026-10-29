@@ -8,7 +8,7 @@ description = "Free-placement control twin for motion-gate-02"
 [environment]
 network_mode = "public"
 cpus = 1
-memory_mb = 4096
+memory_mb = 8192
 storage_mb = 2048
 
 [[environment.mcp_servers]]
