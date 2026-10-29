@@ -7,7 +7,7 @@ No Modal. Local MCP oracle only. Writes:
     oracle.mp4
     intro.png mid.png end.png   (3D broadcast stills) OR poster.jpg (2D)
     events.jsonl + puzzle/task.json  (3D slim journal; optional for 2D)
-  jigsawbench/viz/static/oracle/index.html  (gallery)
+  jigsawbench/viz/oracle/index.html  (gallery)
 
 Sports-broadcast bar (3D): goal, reference, action-per-step, time.
 2D: classic MCP replay video with the same oracle answer path.
@@ -37,7 +37,7 @@ from jigsawbench.viz.side_by_side import load_trial, write_video
 TASKS_2D = ROOT / "jigsawbench/tasks"
 CANDIDATES = ROOT / "jigsawbench/candidates"
 OUT_ROOT = ROOT / "jigsawbench/viz/oracle"
-GALLERY = ROOT / "jigsawbench/viz/static/oracle"
+GALLERY = OUT_ROOT
 
 
 def _task_dirs() -> list[tuple[str, Path, str]]:
@@ -181,11 +181,11 @@ def _write_2d_viewer(task_id: str, task_dir: Path, episode_dir: Path, dest: Path
 
 def _gallery(rows: list[dict]) -> None:
     GALLERY.mkdir(parents=True, exist_ok=True)
-    # Relative URLs from static/oracle/ → ../../oracle/<id>/
+    # The gallery sits beside the task folders, so URLs are <id>/...
     cards = []
     for row in rows:
         tid = row["task_id"]
-        rel = f"../../oracle/{tid}"
+        rel = tid
         poster = f"{rel}/stills/intro.png" if row["schema"] == 3 else f"{rel}/poster.jpg"
         if row["schema"] == 2 and not row.get("poster"):
             poster = ""
