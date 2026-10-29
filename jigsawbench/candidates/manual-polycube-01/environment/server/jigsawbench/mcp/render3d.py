@@ -322,6 +322,42 @@ def _oblique_project(x, y, z):
     return (x - 0.5 * y, z + 0.5 * y)
 
 
+def line_art_frame(voxels, size=512):
+    """Return (scale, ox, oy) matching line_art's cabinet-oblique fit for these voxels."""
+    cells = {tuple(v) for v in voxels}
+    if not cells:
+        raise ValueError('line_art_frame needs voxels')
+    pts = []
+    for v in cells:
+        for normal in DIRECTIONS:
+            n = vector(normal)
+            nb = (v[0] + n[0], v[1] + n[1], v[2] + n[2])
+            if nb in cells:
+                continue
+            axis = 'xyz'.index(normal[1])
+            u = (axis + 1) % 3
+            w = (axis + 2) % 3
+            origin = list(v)
+            if normal[0] == '+':
+                origin[axis] += 1
+            for a, b in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                p = list(origin)
+                p[u] += a
+                p[w] += b
+                pts.append(_oblique_project(*p))
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    pad = 0.85
+    min_x, max_x = min(xs) - pad, max(xs) + pad
+    min_y, max_y = min(ys) - pad, max(ys) + pad
+    span = max(max_x - min_x, max_y - min_y, 1e-6)
+    margin = 56
+    scale = (size - 2 * margin) / span
+    ox = (size - (max_x - min_x) * scale) / 2 - min_x * scale
+    oy = (size - (max_y - min_y) * scale) / 2 + max_y * scale
+    return scale, ox, oy
+
+
 def line_art(voxels, size=512, title=None, letter=None):
     """Black-ink outline drawing of a polycube. No colour fill, no lattice ticks, no piece IDs.
 
