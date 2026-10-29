@@ -608,6 +608,7 @@
       5
     ]
   ],
+  "goal_cover_piece": "HEAVY",
   "foundation_max_x": 6,
   "fixed": []
 }
