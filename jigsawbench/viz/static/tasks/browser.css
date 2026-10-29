@@ -29,6 +29,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.55 ui-monospa
 #board { display: block; max-width: 100%; height: auto; cursor: pointer; }
 .reference-frame { min-height: 180px; padding: 16px; border: 1px solid #dce0de; border-radius: 6px; background: #fff; display: flex; justify-content: center; align-items: center; }
 #reference { display: block; max-width: 100%; height: auto; }
+@media (min-width: 761px) { #view3d { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+#goal-view, #board3d { display: block; width: 100%; max-width: 768px; height: auto; }
+.turntable { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; }
+.turntable input { flex: 1; accent-color: #245d4c; }
+.sheet { display: block; width: fit-content; max-width: 100%; border: 1px solid #dce0de; border-radius: 6px; background: #fff; }
+.sheet img { display: block; max-width: 100%; height: auto; }
+#oracle-video { display: block; width: 100%; max-width: 960px; border-radius: 6px; background: #000; }
 .pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 12px; }
 .piece { min-width: 0; padding: 0; overflow: hidden; text-align: left; border-color: #d4dad6; }
 .piece-thumbnail { height: 145px; display: flex; justify-content: center; align-items: center; background-color: #e9edeb; }
