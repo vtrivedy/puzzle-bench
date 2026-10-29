@@ -1,278 +1,281 @@
 {
- "fails_sample": [
-  {
-   "C": [
-    "X0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50001
-  },
-  {
-   "C": [
-    "X1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50001
-  },
-  {
-   "C": [
-    "Y0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50003
-  },
-  {
-   "C": [
-    "Y1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50002
-  },
-  {
-   "C": [
-    "Z0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50001
-  },
-  {
-   "C": [
-    "Z1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50004
-  },
-  {
-   "C": [
-    "X0",
-    "X1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50004
-  },
-  {
-   "C": [
-    "X0",
-    "Y0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50005
-  },
-  {
-   "C": [
-    "X0",
-    "Y1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50006
-  },
-  {
-   "C": [
-    "X0",
-    "Z0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50007
-  },
-  {
-   "C": [
-    "X0",
-    "Z1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50004
-  },
-  {
-   "C": [
-    "X1",
-    "Y0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50006
-  },
-  {
-   "C": [
-    "X1",
-    "Y1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50003
-  },
-  {
-   "C": [
-    "X1",
-    "Z0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50008
-  },
-  {
-   "C": [
-    "X1",
-    "Z1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50005
-  },
-  {
-   "C": [
-    "Y0",
-    "Y1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50007
-  },
-  {
-   "C": [
-    "Y0",
-    "Z0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50001
-  },
-  {
-   "C": [
-    "Y0",
-    "Z1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50002
-  },
-  {
-   "C": [
-    "Y1",
-    "Z0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50006
-  },
-  {
-   "C": [
-    "Y1",
-    "Z1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50005
-  },
-  {
-   "C": [
-    "Z0",
-    "Z1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50001
-  },
-  {
-   "C": [
-    "X0",
-    "X1",
-    "Y0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50001
-  },
-  {
-   "C": [
-    "X0",
-    "X1",
-    "Y1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50002
-  },
-  {
-   "C": [
-    "X0",
-    "X1",
-    "Z0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50004
-  },
-  {
-   "C": [
-    "X0",
-    "X1",
-    "Z1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50002
-  },
-  {
-   "C": [
-    "X0",
-    "Y0",
-    "Y1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50002
-  },
-  {
-   "C": [
-    "X0",
-    "Y0",
-    "Z0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50001
-  },
-  {
-   "C": [
-    "X0",
-    "Y0",
-    "Z1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50001
-  },
-  {
-   "C": [
-    "X0",
-    "Y1",
-    "Z0"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50002
-  },
-  {
-   "C": [
-    "X0",
-    "Y1",
-    "Z1"
-   ],
-   "start_legal": true,
-   "finish_with_frozen": false,
-   "states": 50002
-  }
- ],
- "recovery_k_ge2": []
+  "fails_sample": [
+    {
+      "C": [
+        "X0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50001
+    },
+    {
+      "C": [
+        "X1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50001
+    },
+    {
+      "C": [
+        "Y0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50003
+    },
+    {
+      "C": [
+        "Y1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50002
+    },
+    {
+      "C": [
+        "Z0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50001
+    },
+    {
+      "C": [
+        "Z1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50004
+    },
+    {
+      "C": [
+        "X0",
+        "X1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50004
+    },
+    {
+      "C": [
+        "X0",
+        "Y0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50005
+    },
+    {
+      "C": [
+        "X0",
+        "Y1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50006
+    },
+    {
+      "C": [
+        "X0",
+        "Z0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50007
+    },
+    {
+      "C": [
+        "X0",
+        "Z1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50004
+    },
+    {
+      "C": [
+        "X1",
+        "Y0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50006
+    },
+    {
+      "C": [
+        "X1",
+        "Y1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50003
+    },
+    {
+      "C": [
+        "X1",
+        "Z0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50008
+    },
+    {
+      "C": [
+        "X1",
+        "Z1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50005
+    },
+    {
+      "C": [
+        "Y0",
+        "Y1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50007
+    },
+    {
+      "C": [
+        "Y0",
+        "Z0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50001
+    },
+    {
+      "C": [
+        "Y0",
+        "Z1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50002
+    },
+    {
+      "C": [
+        "Y1",
+        "Z0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50006
+    },
+    {
+      "C": [
+        "Y1",
+        "Z1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50005
+    },
+    {
+      "C": [
+        "Z0",
+        "Z1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50001
+    },
+    {
+      "C": [
+        "X0",
+        "X1",
+        "Y0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50001
+    },
+    {
+      "C": [
+        "X0",
+        "X1",
+        "Y1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50002
+    },
+    {
+      "C": [
+        "X0",
+        "X1",
+        "Z0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50004
+    },
+    {
+      "C": [
+        "X0",
+        "X1",
+        "Z1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50002
+    },
+    {
+      "C": [
+        "X0",
+        "Y0",
+        "Y1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50002
+    },
+    {
+      "C": [
+        "X0",
+        "Y0",
+        "Z0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50001
+    },
+    {
+      "C": [
+        "X0",
+        "Y0",
+        "Z1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50001
+    },
+    {
+      "C": [
+        "X0",
+        "Y1",
+        "Z0"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50002
+    },
+    {
+      "C": [
+        "X0",
+        "Y1",
+        "Z1"
+      ],
+      "start_legal": true,
+      "finish_with_frozen": false,
+      "states": 50002
+    }
+  ],
+  "recovery_k_ge2": 0,
+  "status": "UNKNOWN (budget)",
+  "note": "Opus H2 must-fix 4: every sample hit 50k-state cap; NOT an H2c result. Do not cite as seating-commitment evidence.",
+  "cite_as_h2c": false
 }
