@@ -33,6 +33,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.55 ui-monospa
 #goal-view, #board3d { display: block; width: 100%; max-width: 768px; height: auto; }
 .turntable { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; }
 .turntable input { flex: 1; accent-color: #245d4c; }
+.explore-modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.explore-modes button[aria-pressed="true"] { background: #245d4c; border-color: #245d4c; color: #fff; }
+.explore-modes button[hidden] { display: none; }
+#explore { display: block; width: 100%; height: min(70vh, 640px); border: 1px solid #dce0de; border-radius: 6px; cursor: grab; touch-action: none; }
+#explore:active { cursor: grabbing; }
 .sheet { display: block; width: fit-content; max-width: 100%; border: 1px solid #dce0de; border-radius: 6px; background: #fff; }
 .sheet img { display: block; max-width: 100%; height: auto; }
 #oracle-video { display: block; width: 100%; max-width: 960px; border-radius: 6px; background: #000; }
