@@ -358,39 +358,60 @@ def line_art_frame(voxels, size=512):
     return scale, ox, oy
 
 
-def line_art(voxels, size=512, title=None, letter=None):
+# Cabinet-oblique view direction into the scene (front / above / left).
+# Camera sits near (-x, -y, +z); larger depth = farther from the camera.
+_LINE_ART_VIEW = (0.5, 1.0, -0.5)
+
+
+def _face_corners(v, normal):
+    """Four corners of the exposed unit face at voxel v with DIRECTIONS label."""
+    n = vector(normal)
+    axis = 'xyz'.index(normal[1])
+    u = (axis + 1) % 3
+    w = (axis + 2) % 3
+    origin = list(v)
+    if normal[0] == '+':
+        origin[axis] += 1
+    corners = []
+    for a, b in ((0, 0), (1, 0), (1, 1), (0, 1)):
+        p = list(origin)
+        p[u] += a
+        p[w] += b
+        corners.append(tuple(p))
+    return corners, n
+
+
+def line_art(voxels, size=512, title=None, letter=None, triad=False):
     """Black-ink outline drawing of a polycube. No colour fill, no lattice ticks, no piece IDs.
 
-    Uses cabinet-oblique projection of every exposed unit face. Face interiors stay white;
-    only edges are inked. Intended for instruction-manual pages.
+    Cabinet-oblique from the conventional above-front viewpoint. Back faces are culled;
+    remaining faces are painted far-to-near by true depth along the view direction so
+    nearer geometry occludes farther geometry (Opus R1 renderer fix).
     """
     cells = {tuple(v) for v in voxels}
     if not cells:
         raise ValueError('line_art needs voxels')
+    vx, vy, vz = _LINE_ART_VIEW
     faces = []
     for v in cells:
         for normal in DIRECTIONS:
-            n = vector(normal)
+            corners, n = _face_corners(v, normal)
             nb = (v[0] + n[0], v[1] + n[1], v[2] + n[2])
             if nb in cells:
                 continue
-            # Four corners of the exposed unit face, ordered for drawing.
-            axis = 'xyz'.index(normal[1])
-            u = (axis + 1) % 3
-            w = (axis + 2) % 3
-            origin = list(v)
-            if normal[0] == '+':
-                origin[axis] += 1
-            corners = []
-            for a, b in ((0, 0), (1, 0), (1, 1), (0, 1)):
-                p = list(origin)
-                p[u] += a
-                p[w] += b
-                corners.append(tuple(p))
-            depth = sum(v) + 0.5 * sum(n)
+            # Back-face cull: keep faces whose outward normal points toward the camera.
+            facing = n[0] * vx + n[1] * vy + n[2] * vz
+            if facing > 1e-9:
+                continue
+            # Depth of face centre along the view direction (farther = larger).
+            cx = v[0] + 0.5 + 0.5 * n[0]
+            cy = v[1] + 0.5 + 0.5 * n[1]
+            cz = v[2] + 0.5 + 0.5 * n[2]
+            depth = cx * vx + cy * vy + cz * vz
             faces.append((depth, corners))
+    if not faces:
+        raise ValueError('line_art produced no front faces')
     faces.sort()  # far to near
-    # Bounds in projected space.
     pts = [_oblique_project(*c) for _, corners in faces for c in corners]
     xs = [p[0] for p in pts]
     ys = [p[1] for p in pts]
@@ -398,7 +419,7 @@ def line_art(voxels, size=512, title=None, letter=None):
     min_x, max_x = min(xs) - pad, max(xs) + pad
     min_y, max_y = min(ys) - pad, max(ys) + pad
     span = max(max_x - min_x, max_y - min_y, 1e-6)
-    margin = 56 if title or letter else 28
+    margin = 56 if title or letter or triad else 28
     scale = (size - 2 * margin) / span
     ox = (size - (max_x - min_x) * scale) / 2 - min_x * scale
     oy = (size - (max_y - min_y) * scale) / 2 + max_y * scale  # y flips
@@ -413,8 +434,10 @@ def line_art(voxels, size=512, title=None, letter=None):
     for _, corners in faces:
         poly = [scr(c) for c in corners]
         d.polygon(poly, fill=(255, 255, 255), outline=INK)
-        # Reinforce edges for print clarity.
         d.line(poly + [poly[0]], fill=INK, width=2)
+    if triad:
+        # Convention caption only (no coordinates). Near face is toward the viewer.
+        d.text((12, size - 14), 'view: front / above', fill=INK, font=font(12), anchor='lb')
     if letter:
         d.text((size / 2, 18), str(letter), fill=INK, font=font(28), anchor='mt')
     if title:
