@@ -315,3 +315,171 @@ def render(objects, bounds, camera=None, *, size=768, axes=True, labels=True, cu
     if cut:
         d.text((12, 12), f"Cut: {cut['axis']} {cut['keep']} {cut['at']} (pale caps)", font=font(), fill=INK)
     return image
+
+
+def _oblique_project(x, y, z):
+    """Cabinet oblique: x right, z up, y into page at half scale / 45°."""
+    return (x - 0.5 * y, z + 0.5 * y)
+
+
+def line_art_frame(voxels, size=512):
+    """Return (scale, ox, oy) matching line_art's cabinet-oblique fit for these voxels."""
+    cells = {tuple(v) for v in voxels}
+    if not cells:
+        raise ValueError('line_art_frame needs voxels')
+    pts = []
+    for v in cells:
+        for normal in DIRECTIONS:
+            n = vector(normal)
+            nb = (v[0] + n[0], v[1] + n[1], v[2] + n[2])
+            if nb in cells:
+                continue
+            axis = 'xyz'.index(normal[1])
+            u = (axis + 1) % 3
+            w = (axis + 2) % 3
+            origin = list(v)
+            if normal[0] == '+':
+                origin[axis] += 1
+            for a, b in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                p = list(origin)
+                p[u] += a
+                p[w] += b
+                pts.append(_oblique_project(*p))
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    pad = 0.85
+    min_x, max_x = min(xs) - pad, max(xs) + pad
+    min_y, max_y = min(ys) - pad, max(ys) + pad
+    span = max(max_x - min_x, max_y - min_y, 1e-6)
+    margin = 56
+    scale = (size - 2 * margin) / span
+    ox = (size - (max_x - min_x) * scale) / 2 - min_x * scale
+    oy = (size - (max_y - min_y) * scale) / 2 + max_y * scale
+    return scale, ox, oy
+
+
+# Cabinet-oblique view direction into the scene (front / above / left).
+# Camera sits near (-x, -y, +z); larger depth = farther from the camera.
+_LINE_ART_VIEW = (0.5, 1.0, -0.5)
+
+
+def _face_corners(v, normal):
+    """Four corners of the exposed unit face at voxel v with DIRECTIONS label."""
+    n = vector(normal)
+    axis = 'xyz'.index(normal[1])
+    u = (axis + 1) % 3
+    w = (axis + 2) % 3
+    origin = list(v)
+    if normal[0] == '+':
+        origin[axis] += 1
+    corners = []
+    for a, b in ((0, 0), (1, 0), (1, 1), (0, 1)):
+        p = list(origin)
+        p[u] += a
+        p[w] += b
+        corners.append(tuple(p))
+    return corners, n
+
+
+def line_art(voxels, size=512, title=None, letter=None, triad=False):
+    """Black-ink outline drawing of a polycube. No colour fill, no lattice ticks, no piece IDs.
+
+    Cabinet-oblique from the conventional above-front viewpoint. Back faces are culled;
+    remaining faces are painted far-to-near by true depth along the view direction so
+    nearer geometry occludes farther geometry (Opus R1 renderer fix).
+    """
+    cells = {tuple(v) for v in voxels}
+    if not cells:
+        raise ValueError('line_art needs voxels')
+    vx, vy, vz = _LINE_ART_VIEW
+    faces = []
+    for v in cells:
+        for normal in DIRECTIONS:
+            corners, n = _face_corners(v, normal)
+            nb = (v[0] + n[0], v[1] + n[1], v[2] + n[2])
+            if nb in cells:
+                continue
+            # Back-face cull: keep faces whose outward normal points toward the camera.
+            facing = n[0] * vx + n[1] * vy + n[2] * vz
+            if facing > 1e-9:
+                continue
+            # Depth of face centre along the view direction (farther = larger).
+            cx = v[0] + 0.5 + 0.5 * n[0]
+            cy = v[1] + 0.5 + 0.5 * n[1]
+            cz = v[2] + 0.5 + 0.5 * n[2]
+            depth = cx * vx + cy * vy + cz * vz
+            faces.append((depth, corners))
+    if not faces:
+        raise ValueError('line_art produced no front faces')
+    faces.sort(reverse=True)  # far (large depth) first → near last (painter)
+    pts = [_oblique_project(*c) for _, corners in faces for c in corners]
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    pad = 0.85
+    min_x, max_x = min(xs) - pad, max(xs) + pad
+    min_y, max_y = min(ys) - pad, max(ys) + pad
+    span = max(max_x - min_x, max_y - min_y, 1e-6)
+    margin = 56 if title or letter or triad else 28
+    scale = (size - 2 * margin) / span
+    ox = (size - (max_x - min_x) * scale) / 2 - min_x * scale
+    oy = (size - (max_y - min_y) * scale) / 2 + max_y * scale  # y flips
+
+    image = Image.new('RGB', (size, size), (255, 255, 255))
+    d = ImageDraw.Draw(image)
+
+    def scr(p):
+        sx, sy = _oblique_project(*p)
+        return (ox + sx * scale, oy - sy * scale)
+
+    for _, corners in faces:
+        poly = [scr(c) for c in corners]
+        d.polygon(poly, fill=(255, 255, 255), outline=INK)
+        d.line(poly + [poly[0]], fill=INK, width=2)
+    if triad:
+        # Convention caption only (no coordinates). Near face is toward the viewer.
+        d.text((12, size - 14), 'view: front / above', fill=INK, font=font(12), anchor='lb')
+    if letter:
+        d.text((size / 2, 18), str(letter), fill=INK, font=font(28), anchor='mt')
+    if title:
+        d.text((size / 2, size - 18), title, fill=INK, font=font(16), anchor='mb')
+    return image
+
+
+def line_art_ortho(voxels, axis='z', size=320, letter=None):
+    """Orthographic outline along an axis (remaining axes increase right/up). No shading."""
+    ai = AXES.index(axis)
+    u, v = [i for i in range(3) if i != ai]
+    cells = {tuple(p) for p in voxels}
+    # Depth-aware: keep max depth per (u,v) so we draw the front silhouette + top edges.
+    front = {}
+    for p in cells:
+        key = (p[u], p[v])
+        front[key] = max(front.get(key, -10**9), p[ai])
+    if not front:
+        raise ValueError('line_art_ortho needs voxels')
+    us = [k[0] for k in front]
+    vs = [k[1] for k in front]
+    ul, uh = min(us), max(us) + 1
+    vl, vh = min(vs), max(vs) + 1
+    margin = 40
+    scale = (size - 2 * margin) / max(uh - ul, vh - vl, 1)
+    ox = (size - (uh - ul) * scale) / 2
+    oy = (size - (vh - vl) * scale) / 2
+    image = Image.new('RGB', (size, size), (255, 255, 255))
+    d = ImageDraw.Draw(image)
+    # Draw cells back-to-front by depth so outlines stack cleanly.
+    for (x, y), depth in sorted(front.items(), key=lambda kv: kv[1]):
+        left = ox + (x - ul) * scale
+        top = oy + (vh - y - 1) * scale
+        d.rectangle((left, top, left + scale, top + scale), fill=(255, 255, 255), outline=INK, width=2)
+    if letter:
+        d.text((size / 2, 10), str(letter), fill=INK, font=font(22), anchor='mt')
+    d.text((size / 2, size - 12), f'along {axis}', fill=INK, font=font(14), anchor='mb')
+    return image
+
+
+def manual_sheet(pages, titles, columns=2):
+    """Compose manual pages on a white sheet (instruction-manual reference view)."""
+    if not pages:
+        raise ValueError('manual_sheet needs pages')
+    return sheet(pages, titles, columns)
