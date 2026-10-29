@@ -183,6 +183,76 @@ class Inst:
         return out
 
 
+def ray_free(cells_by_piece, name, d):
+    """Exact straight pull: no other voxel lies ahead of `name` along direction d."""
+    i = [k for k in range(3) if d[k]][0]
+    sgn = d[i]
+    j, k = [a for a in range(3) if a != i]
+    back = {}  # rearmost own voxel per line; anything of others ahead of it blocks
+    for c in cells_by_piece[name]:
+        key = (c[j], c[k])
+        v = c[i] * sgn
+        back[key] = min(back.get(key, v), v)
+    for m, cs in cells_by_piece.items():
+        if m == name:
+            continue
+        for c in cs:
+            f = back.get((c[j], c[k]))
+            if f is not None and c[i] * sgn > f:
+                return False
+    return True
+
+
+def disassembly_tree(I: Inst, axes='xyz', limit=2_000_000):
+    """Burr-style disassembly: BFS (one piece, one unit slide per move) until some
+    piece has an exact straight pull along an allowed axis; remove it; recurse on
+    the rest from that state. Returns per-removal levels and the full witness."""
+    names = list(I.names)
+    offs = {n: (0, 0, 0) for n in names}
+    levels, witness, total_states = [], [], 0
+    while len(names) > 1:
+        sub = Inst({n: shift(I.cells[n], offs[n]) for n in names}, I.R)
+        s0 = tuple((0, 0, 0) for _ in sub.names)
+        prev = {s0: None}
+        q = deque([s0])
+        found = None
+        while q and found is None:
+            s = q.popleft()
+            pl = sub.placed(s)
+            for n in sub.names:
+                for dname, d in DIRS.items():
+                    if dname[1] in axes and ray_free(pl, n, d):
+                        found = (s, n, dname)
+                        break
+                if found:
+                    break
+            if found or len(prev) > limit:
+                break
+            for i, dn, ns in sub.neighbours(s, axes):
+                if ns not in prev:
+                    prev[ns] = (s, i, dn)
+                    q.append(ns)
+        total_states += len(prev)
+        if found is None:
+            return {'solvable': None if len(prev) > limit else False,
+                    'levels': levels, 'states': total_states,
+                    'stuck_with': sub.names}
+        s, n, dname = found
+        path = []
+        while prev[s] is not None:
+            ps, i, dn = prev[s]
+            path.append((sub.names[i], dn))
+            s = ps
+        path.reverse()
+        levels.append(len(path))
+        witness += path + [(n, dname + ' PULL')]
+        for (pn, dn) in path:
+            offs[pn] = add(offs[pn], DIRS[dn])
+        names.remove(n)
+    return {'solvable': True, 'levels': levels, 'states': total_states,
+            'witness': witness}
+
+
 def blocks_of(route):
     segs = []
     for n, d in route:
@@ -200,16 +270,15 @@ def report(pieces, R):
     cov = I.covers()
     out['n_covers'] = len(cov)
     out['escape'] = {n: I.escapes(n)[0] for n in I.names}
-    full = I.bfs_disassemble()
-    out['disassembly'] = {k: v for k, v in full.items() if k != 'route'}
-    if full.get('route'):
-        segs = blocks_of(full['route'])
-        out['route_runs'] = [f'{n}{d}x{k}' for n, d, k in segs]
+    full = disassembly_tree(I)
+    out['disassembly'] = {k: v for k, v in full.items() if k != 'witness'}
+    if full.get('witness'):
+        out['witness_runs'] = [f'{n}{d}x{k}' for n, d, k in blocks_of(full['witness'])]
     for ax in 'xyz':
         rest = ''.join(a for a in 'xyz' if a != ax)
-        r = I.bfs_disassemble(axes=rest)
-        out[f'solvable_without_{ax}'] = r['solvable']
-    out.update(I.min_blocks())
+        out[f'solvable_without_{ax}'] = disassembly_tree(I, axes=rest)['solvable']
+    if len(I.names) <= 3:
+        out.update(I.min_blocks())
     return out
 
 
