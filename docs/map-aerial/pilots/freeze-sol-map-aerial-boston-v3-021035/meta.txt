@@ -1,3 +1,0 @@
-commit=ddf193fa40dc28ad70bbe2df8db5fba66490727f
-job=sol-map-aerial-boston-v3-021035
-2026-10-29T02:10:56-04:00

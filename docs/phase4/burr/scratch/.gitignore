@@ -1,8 +1,0 @@
-*.err
-climb_*.jsonl
-b6_all.jsonl
-pick.jsonl
-pick_R10.jsonl
-top4.jsonl
-top4_R7.jsonl
-__pycache__/
