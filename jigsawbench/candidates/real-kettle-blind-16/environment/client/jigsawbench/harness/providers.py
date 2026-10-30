@@ -19,6 +19,7 @@ OUTPUT_LIMIT_RETRIES = 3
 OUTPUT_LIMIT_NOTE = ('Your previous reply reached the output-token limit before it called a tool, so it was '
                      'discarded. Reason more briefly and call a tool in this reply.')
 STALL_SEC = 120
+REQUEST_ATTEMPTS = 5
 # Gemini returns an opaque thought signature with each tool call and expects every one back, so
 # they pile up across a long episode. Past the limit, the oldest are swapped for the placeholder
 # Gemini documents for turns whose reasoning is no longer carried.
@@ -129,7 +130,7 @@ class Model:
         return turn, info
 
     async def generate(self, payload):
-        for attempt in range(3):
+        for attempt in range(REQUEST_ATTEMPTS):
             self.api_requests += 1
             started = time.monotonic()
             diagnostic = {'api_request': self.api_requests, 'attempt': attempt + 1,
@@ -161,7 +162,8 @@ class Model:
             except httpx.HTTPStatusError as exc:
                 status = exc.response.status_code
                 error = f'{self.provider} returned HTTP {status}'
-                retry = status in (429, 500, 502, 503, 504)
+                # Rate limits, server errors, proxy errors (52x) and Anthropic's 529 overload are transient.
+                retry = status in (429, 500, 502, 503, 504, 520, 521, 522, 523, 524, 529)
             except (TimeoutError, httpx.TransportError, StreamError) as exc:
                 error = f'{self.provider} request failed: {type(exc).__name__}'
                 retry = True
@@ -174,7 +176,7 @@ class Model:
                     diagnostic['outcome'] = 'interrupted'
                 if self.on_request_progress:
                     self.on_request_progress()
-            retry = retry and attempt < 2
+            retry = retry and attempt < REQUEST_ATTEMPTS - 1
             diagnostic['outcome'] = 'retrying' if retry else 'failed'
             self.request_failures.append({'api_request': self.api_requests, 'error': error, 'retrying': retry})
             if not retry:
@@ -394,12 +396,40 @@ class Google(Model):
     provider = 'google'
     base_url = 'https://generativelanguage.googleapis.com/v1beta/'
 
+    stall_sec = STALL_SEC
+
     @property
     def endpoint(self):
-        return f"models/{quote(self.model, safe='')}:generateContent"
+        return f"models/{quote(self.model, safe='')}:streamGenerateContent?alt=sse"
 
     def headers(self, key):
         return {'x-goog-api-key': key}
+
+    def decode(self, body):
+        """Merge the streamed chunks into the single response the unary endpoint returns. Text arrives
+        in pieces, so consecutive text of the same kind joins up; a signature closes its part."""
+        chunks = [json.loads(line[5:]) for line in body.decode().splitlines() if line.startswith('data:')]
+        if not chunks:
+            raise ValueError('Google stream carried no response')
+        response, candidate, parts = {}, {}, []
+        for chunk in chunks:
+            if 'error' in chunk:
+                raise StreamError(f"google stream error: {chunk['error'].get('status')}")
+            response.update((k, v) for k, v in chunk.items() if k != 'candidates')
+            for streamed in chunk.get('candidates') or []:
+                candidate.update((k, v) for k, v in streamed.items() if k != 'content')
+                for part in (streamed.get('content') or {}).get('parts', []):
+                    last = parts[-1] if parts else None
+                    if (last is not None and set(part) <= {'text', 'thought', 'thoughtSignature'} and 'text' in last
+                            and last.get('thought') == part.get('thought') and 'thoughtSignature' not in last):
+                        last['text'] += part.get('text', '')
+                        if 'thoughtSignature' in part:
+                            last['thoughtSignature'] = part['thoughtSignature']
+                    else:
+                        parts.append(dict(part))
+        if candidate or parts:
+            response['candidates'] = [{**candidate, 'content': {'role': 'model', 'parts': parts}}]
+        return response
 
     def trim_reasoning(self):
         """Swap the oldest thought signatures for the placeholder, always keeping the latest turn's."""

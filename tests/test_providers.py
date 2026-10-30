@@ -48,6 +48,27 @@ def anthropic_stream(message):
     return httpx.Response(200, content=body.encode())
 
 
+def google_stream(response):
+    """A reply as Gemini streams it: text split across chunks, a signature in a chunk of its own."""
+    chunks = []
+    for candidate in response.get('candidates', []):
+        for part in candidate['content']['parts']:
+            if 'text' in part:
+                text, kind = part['text'], ({'thought': True} if part.get('thought') else {})
+                pieces = [{'text': text[:len(text) // 2], **kind}, {'text': text[len(text) // 2:], **kind}]
+                if 'thoughtSignature' in part:
+                    pieces.append({'text': '', **kind, 'thoughtSignature': part['thoughtSignature']})
+            else:
+                pieces = [part]
+            chunks += [{'candidates': [{'content': {'role': 'model', 'parts': [piece]}}]} for piece in pieces]
+        last = {k: v for k, v in candidate.items() if k != 'content'}
+        chunks.append({'candidates': [{**last, 'content': {'role': 'model', 'parts': []}}]})
+    rest = {k: v for k, v in response.items() if k != 'candidates'}
+    chunks = chunks or [{}]
+    chunks[-1].update(rest)
+    return httpx.Response(200, content=''.join(f'data: {json.dumps(c)}\r\n\r\n' for c in chunks).encode())
+
+
 class ProviderTests(unittest.IsolatedAsyncioTestCase):
     async def test_google_continues_a_long_response(self):
         requests = []
@@ -59,7 +80,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
             payload = json.loads(request.content)
             requests.append(payload)
             if len(requests) == 3:
-                return httpx.Response(200, json={'promptFeedback': {'blockReason': 'OTHER'}})
+                return google_stream({'promptFeedback': {'blockReason': 'OTHER'}})
             if len(requests) == 1:
                 candidate = {'finishReason': 'CONTINUATION', 'continuationToken': 'opaque-token',
                              'content': {'role': 'model', 'parts': [thought]}}
@@ -69,7 +90,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(payload, requests[0])
                 candidate = {'finishReason': 'STOP', 'content': {'role': 'model', 'parts': [call]}}
                 usage = {'promptTokenCount': 32778, 'cachedContentTokenCount': 32770, 'candidatesTokenCount': 4}
-            return httpx.Response(200, json={'candidates': [candidate], 'usageMetadata': usage})
+            return google_stream({'candidates': [candidate], 'usageMetadata': usage})
 
         Client = PROVIDERS['google']
         http = httpx.AsyncClient(base_url=Client.base_url, transport=httpx.MockTransport(respond))
@@ -289,7 +310,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
                                  {'functionCall':{'id':cid,'name':name,'args':args},'thoughtSignature':'call-signature'}]
                         response = {'candidates':[{'finishReason':'STOP','content':{'role':'model','parts':parts}}]}
                     returned.append(parts)
-                    return anthropic_stream(response) if provider == 'anthropic' else httpx.Response(200,json=response)
+                    return {'anthropic': anthropic_stream, 'google': google_stream}.get(provider, lambda r: httpx.Response(200, json=r))(response)
 
                 http = httpx.AsyncClient(base_url=Client.base_url, transport=httpx.MockTransport(respond))
                 model = Client('fixture','unused',client=http)
