@@ -53,18 +53,9 @@ class BlindReferenceTests(unittest.TestCase):
                 self.assertNotIn("grey", low)
                 self.assertNotIn("gray-slice", low)
                 self.assertNotIn("camera, cut or slice", low)
-                self.assertIn("exterior", low)
-                self.assertTrue(
-                    "without a label" in low
-                    or "without face labels" in low
-                    or "no face labels" in low
-                )
-                self.assertIn("## Blind reference", text)
-                blind = text.split("## Blind reference", 1)[1].lower()
-                self.assertIn("slice", blind)
-                self.assertIn("cut", blind)
-                self.assertIn("projection", blind)
-                self.assertTrue("reject" in blind or "rejected" in blind)
+                self.assertIn("only look at the goal from outside", low)
+                self.assertIn("cut, slice and projection are refused on the\nreference", low)
+                self.assertIn("carries no labels", low)
 
     def test_blind_gate_rejects_blocked_views(self):
         forbidden_cases = [

@@ -29,13 +29,16 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.55 ui-monospa
 #board { display: block; max-width: 100%; height: auto; cursor: pointer; }
 .reference-frame { min-height: 180px; padding: 16px; border: 1px solid #dce0de; border-radius: 6px; background: #fff; display: flex; justify-content: center; align-items: center; }
 #reference { display: block; max-width: 100%; height: auto; }
-@media (min-width: 761px) { #view3d { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-#goal-view, #board3d { display: block; width: 100%; max-width: 768px; height: auto; }
-.turntable { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; }
-.turntable input { flex: 1; accent-color: #245d4c; }
-.sheet { display: block; width: fit-content; max-width: 100%; border: 1px solid #dce0de; border-radius: 6px; background: #fff; }
-.sheet img { display: block; max-width: 100%; height: auto; }
-#oracle-video { display: block; width: 100%; max-width: 960px; border-radius: 6px; background: #000; }
+.explore-modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.explore-modes button[aria-pressed="true"] { background: #245d4c; border-color: #245d4c; color: #fff; }
+.explore-modes button[hidden] { display: none; }
+.steps { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 13px; }
+.steps input { flex: 1; accent-color: #245d4c; }
+#step-label { min-width: 260px; }
+#explore { display: block; width: 100%; height: min(70vh, 640px); border: 1px solid #dce0de; border-radius: 6px; cursor: grab; touch-action: none; }
+#explore:active { cursor: grabbing; }
+#goal-figure { margin: 16px 0 0; }
+#goal-image { display: block; max-width: min(100%, 768px); height: auto; border: 1px solid #dce0de; border-radius: 6px; }
 .pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 12px; }
 .piece { min-width: 0; padding: 0; overflow: hidden; text-align: left; border-color: #d4dad6; }
 .piece-thumbnail { height: 145px; display: flex; justify-content: center; align-items: center; background-color: #e9edeb; }
@@ -66,3 +69,27 @@ details { margin: 18px 0 24px; }
 summary { cursor: pointer; font-weight: 600; }
 
 .brand{display:inline-flex;align-items:center;gap:8px}.brand img{flex:none}
+#attempts { margin-top: 36px; }
+.attempt-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.attempt-tabs button[aria-selected="true"] { background: #245d4c; border-color: #245d4c; color: #fff; }
+.attempt-tabs .chip { margin-left: 6px; font-size: 12px; opacity: .8; }
+.attempt-summary { font-size: 14px; }
+.attempt-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 12px; }
+.attempt-view { margin: 0; border: 1px solid #dce0de; border-radius: 6px; background: #fff; padding: 10px; min-width: 0; }
+.attempt-view figcaption { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.attempt-image { height: min(60vh, 560px); display: flex; align-items: center; justify-content: center; background: #f1f4f8; border-radius: 4px; }
+.attempt-image img { max-width: 100%; max-height: 100%; object-fit: contain; }
+#attempt-board { display: block; width: 100%; height: min(60vh, 560px); border-radius: 4px; cursor: grab; touch-action: none; }
+.attempt-controls { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.attempt-controls input { flex: 1; accent-color: #245d4c; }
+#attempt-count { min-width: 90px; font-size: 13px; color: #5d6962; }
+.attempt-detail { margin-top: 10px; padding: 12px 16px; background: #fff; border: 1px solid #dce0de; border-radius: 6px; }
+.attempt-detail p { white-space: pre-wrap; margin: 0 0 8px; }
+#attempt-call { font-size: 13px; overflow-wrap: anywhere; }
+.attempt-list { position: relative; max-height: 260px; overflow: auto; margin: 12px 0 0; padding: 0 0 0 36px; font-size: 13px; border: 1px solid #dce0de; border-radius: 6px; background: #fff; }
+.attempt-list li { padding: 4px 8px; cursor: pointer; overflow-wrap: anywhere; }
+.attempt-list li:hover { background: #edf2ee; }
+.attempt-list li.current { background: #dfeee8; font-weight: 600; }
+.attempt-list li.edit { color: #245d4c; }
+.attempt-list li.rejected { color: #b4412d; }
+@media (max-width: 760px) { .attempt-stage { grid-template-columns: minmax(0, 1fr); } }

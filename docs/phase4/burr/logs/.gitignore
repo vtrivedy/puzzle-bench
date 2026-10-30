@@ -1,7 +1,0 @@
-*.stderr
-*.nohup.out
-*.pid
-astra-r1.log
-opus-r1.log
-opus-r1.nohup.out
-*.stdout

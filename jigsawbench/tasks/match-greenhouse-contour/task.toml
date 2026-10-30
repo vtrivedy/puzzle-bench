@@ -64,4 +64,4 @@ destination = "episode/puzzle"
 harness_profile = "mcp-v4"
 
 [agent]
-timeout_sec = 7320.0
+timeout_sec = 3720.0
