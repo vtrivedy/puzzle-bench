@@ -38,7 +38,16 @@ class Explorer {
     this.view = {...HOME};
   }
 
-  show(objects, {labels = true, layout = false} = {}) {
+  frameOf(objects) {
+    const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+    for (const o of objects) for (const v of o.voxels) for (let a = 0; a < 3; a++) {
+      low[a] = Math.min(low[a], v[a]);
+      high[a] = Math.max(high[a], v[a] + 1);
+    }
+    return {centre: low.map((l, a) => (l + high[a]) / 2), radius: Math.max(1, Math.hypot(...high.map((h, a) => h - low[a])) / 2)};
+  }
+
+  show(objects, {labels = true, layout = false, frame = null} = {}) {
     const placed = layout ? this.layout(objects) : objects.map((o) => ({...o, offset: [0, 0, 0]}));
     const occupied = new Set();
     for (const o of placed) for (const v of o.voxels) occupied.add(key(add(v, o.offset)));
@@ -61,8 +70,8 @@ class Explorer {
       }
       if (labels && o.voxels.length) this.labels.push({text: o.id, at: [sum[0] / o.voxels.length, sum[1] / o.voxels.length, top]});
     }
-    this.centre = low.map((l, a) => (l + high[a]) / 2);
-    this.radius = Math.max(1, Math.hypot(...high.map((h, a) => h - low[a])) / 2);
+    this.centre = frame ? frame.centre : low.map((l, a) => (l + high[a]) / 2);
+    this.radius = frame ? frame.radius : Math.max(1, Math.hypot(...high.map((h, a) => h - low[a])) / 2);
     this.draw();
   }
 
@@ -87,7 +96,7 @@ class Explorer {
       context.fillStyle = "#5d6962";
       context.font = "15px system-ui";
       context.textAlign = "center";
-      context.fillText("Nothing here: the board starts empty.", width / 2, height / 2);
+      context.fillText(this.empty || "Nothing here: the board starts empty.", width / 2, height / 2);
       return;
     }
     const az = this.view.azimuth * Math.PI / 180, el = this.view.elevation * Math.PI / 180;

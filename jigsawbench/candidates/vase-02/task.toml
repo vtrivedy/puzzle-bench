@@ -65,4 +65,4 @@ difficulty_tier = "3d-core"
 harness_profile = "mcp-3d-v1"
 
 [agent]
-timeout_sec = 7320.0
+timeout_sec = 3720.0

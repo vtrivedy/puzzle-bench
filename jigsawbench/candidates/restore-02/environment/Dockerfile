@@ -1,4 +1,4 @@
-FROM python:3.12-slim-bookworm
+FROM mirror.gcr.io/library/python:3.12-slim-bookworm
 COPY client/ /opt/jigsaw/
 COPY bootstrap.py /tmp/jigsaw-build.py
 RUN python -I /tmp/jigsaw-build.py \
