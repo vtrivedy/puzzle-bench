@@ -31,16 +31,23 @@ def _api(path):
 
 
 def _tools(api, body):
+    """Tool names offered to the model. Codex sends its tools as an `additional_tools` input item,
+    grouped in namespaces; their tools are named namespace.tool here."""
     names = []
 
-    def walk(items):
+    def walk(items, space=None):
         for item in items or []:
-            if isinstance(item, dict):
-                names.extend(d['name'] for d in item.get('functionDeclarations', []))
-                if item.get('name') and 'functionDeclarations' not in item:
-                    names.append(item['name'])
+            if not isinstance(item, dict):
+                continue
+            names.extend(d['name'] for d in item.get('functionDeclarations', []))
+            if item.get('type') == 'namespace':
+                walk(item.get('tools'), None if item['name'] == 'functions' else item['name'])
+            elif item.get('name') and 'functionDeclarations' not in item:
+                names.append(f'{space}.{item["name"]}' if space else item['name'])
+            elif item.get('type') == 'additional_tools':
                 walk(item.get('tools'))
     walk(body.get('tools'))
+    walk([i for i in body.get('input') or [] if isinstance(i, dict) and i.get('type') == 'additional_tools'])
     return names
 
 
@@ -114,8 +121,9 @@ def _anthropic(model, n, name, args, stream):
 
 
 def _openai(model, n, name, args, stream):
-    item = ({'type': 'function_call', 'id': f'fc_mock{n}', 'call_id': f'call_mock{n}', 'name': name,
-             'arguments': json.dumps(args), 'status': 'completed'} if name
+    space, _, short = name.rpartition('.') if name else ('', '', '')
+    item = ({'type': 'function_call', 'id': f'fc_mock{n}', 'call_id': f'call_mock{n}', 'name': short,
+             'arguments': json.dumps(args), 'status': 'completed', **({'namespace': space} if space else {})} if name
             else {'type': 'message', 'id': f'msg_mock{n}', 'role': 'assistant', 'status': 'completed',
                   'content': [{'type': 'output_text', 'text': 'Done.', 'annotations': []}]})
     usage = {'input_tokens': 1, 'input_tokens_details': {'cached_tokens': 0}, 'output_tokens': 1,
