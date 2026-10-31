@@ -1,1 +1,1 @@
-"""Organizer-only generators for schema-3 candidate puzzles."""
+"""Organizer-only generators for the schema-3 (3D) puzzles."""
