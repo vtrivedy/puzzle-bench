@@ -201,6 +201,11 @@ class ClaudeCode(_SupervisedRun, HarborClaudeCode):
         await _install(self, environment, super().install,
                        self._installed_claude_satisfies_version)
 
+    def _resolved_model_name(self):
+        # Anthropic model IDs have no provider prefix. Harbor keeps the prefix when a base URL is
+        # set, which Anthropic-compatible endpoints reject.
+        return self.model_name.split('/')[-1] if self.model_name else super()._resolved_model_name()
+
 
 _ANTIGRAVITY_RUNNER = '/installed-agent/antigravity_runner.py'
 _ANTIGRAVITY_SDK = '0.1.22'
