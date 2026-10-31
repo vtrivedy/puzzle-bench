@@ -32,7 +32,11 @@ class MockClaudeCode(_MockModel, ClaudeCode):
 
 
 class MockCodex(_MockModel, Codex):
-    pass
+    async def exec_as_agent(self, environment, command, env=None, cwd=None, timeout_sec=None):
+        if 'codex exec ' in command:  # Record which MCP servers Codex loaded, and its MCP client log.
+            command = ('codex mcp list >/logs/agent/codex-mcp-list.txt 2>&1; '
+                       'export RUST_LOG=warn,codex_rmcp_client=debug,codex_core::mcp_connection_manager=debug; ' + command)
+        return await super().exec_as_agent(environment, command, env=env, cwd=cwd, timeout_sec=timeout_sec)
 
 
 class MockAntigravity(_MockModel, Antigravity):
