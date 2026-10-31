@@ -29,7 +29,7 @@ _STALE_SIGNATURE = 'skip_thought_signature_validator'
 
 
 class StreamError(Exception):
-    """A streamed reply broke off with an error event."""
+    """A streamed reply broke off: an error event, or an end before the reply finished."""
 
 
 class PromptRefused(Exception):
@@ -132,10 +132,10 @@ class Model:
     async def generate(self, payload):
         for attempt in range(REQUEST_ATTEMPTS):
             self.api_requests += 1
-            started = time.monotonic()
+            started = last_chunk = time.monotonic()
             diagnostic = {'api_request': self.api_requests, 'attempt': attempt + 1,
                           'started_at': datetime.now(timezone.utc).isoformat(),
-                          'outcome': 'pending', 'body_bytes_received': 0}
+                          'outcome': 'pending', 'body_bytes_received': 0, 'chunks': 0, 'max_chunk_gap_sec': 0}
             self.request_diagnostics.append(diagnostic)
             if self.on_request_progress:
                 self.on_request_progress()
@@ -151,7 +151,12 @@ class Model:
                                 chunk = await asyncio.wait_for(anext(chunks), self.stall_sec)
                             except StopAsyncIteration:
                                 break
+                            # Chunk timing shows how long a stream was quiet before it ended or broke.
+                            now = time.monotonic()
+                            diagnostic['max_chunk_gap_sec'] = round(max(diagnostic['max_chunk_gap_sec'], now - last_chunk), 3)
+                            last_chunk = now
                             body.extend(chunk)
+                            diagnostic['chunks'] += 1
                             diagnostic['body_bytes_received'] += len(chunk)
                         if response.status_code == 400:
                             diagnostic['rejection'] = body.decode('utf-8', errors='replace')[:1000]
@@ -172,6 +177,7 @@ class Model:
                 retry = False
             finally:
                 diagnostic['elapsed_sec'] = round(time.monotonic() - started, 3)
+                diagnostic['quiet_at_end_sec'] = round(time.monotonic() - last_chunk, 3)
                 if diagnostic['outcome'] == 'pending':
                     diagnostic['outcome'] = 'interrupted'
                 if self.on_request_progress:
@@ -428,6 +434,9 @@ class Google(Model):
                     else:
                         parts.append(dict(part))
         if candidate or parts:
+            # Every finished Gemini stream names a finish reason; without one the stream was cut short.
+            if 'finishReason' not in candidate:
+                raise StreamError('google stream ended without a finish reason')
             response['candidates'] = [{**candidate, 'content': {'role': 'model', 'parts': parts}}]
         return response
 
