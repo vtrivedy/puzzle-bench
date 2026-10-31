@@ -23,7 +23,7 @@
       },
       "env": {
         "ANTHROPIC_BASE_URL": "http://127.0.0.1:8790",
-        "ANTHROPIC_API_KEY": "mock"
+        "ANTHROPIC_API_KEY": "not-a-real-key"
       }
     },
     {
@@ -38,7 +38,7 @@
       },
       "env": {
         "OPENAI_BASE_URL": "http://127.0.0.1:8790/v1",
-        "OPENAI_API_KEY": "mock"
+        "OPENAI_API_KEY": "not-a-real-key"
       }
     },
     {
@@ -53,7 +53,7 @@
       "env": {
         "GOOGLE_GEMINI_BASE_URL": "http://127.0.0.1:8790",
         "HARBOR_ALLOW_INSECURE_MODEL_BASE_URL": "true",
-        "GEMINI_API_KEY": "mock"
+        "GEMINI_API_KEY": "not-a-real-key"
       }
     }
   ],

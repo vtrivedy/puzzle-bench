@@ -25,7 +25,7 @@ def _api(path):
         return 'anthropic'
     if path.split('?')[0].endswith('/responses'):
         return 'openai'
-    if 'generateContent' in path:
+    if 'enerateContent' in path:
         return 'google'
     return None
 
@@ -160,7 +160,11 @@ class Handler(BaseHTTPRequestHandler):
             return Handler.count
 
     def do_GET(self):
-        self._record({'method': 'GET', 'path': self.path.split('?')[0]})
+        # Codex first tries the Responses API over a WebSocket; refusing it makes Codex use HTTP.
+        path = self.path.split('?')[0]
+        self._record({'method': 'GET', 'path': path})
+        if path.endswith('/responses'):
+            return self._send(404, 'application/json', json.dumps({'error': {'message': 'no websocket'}}))
         self._send(200, 'application/json', json.dumps({'object': 'list', 'data': [], 'models': []}))
 
     def do_POST(self):
@@ -173,12 +177,15 @@ class Handler(BaseHTTPRequestHandler):
             self._record({'method': 'POST', 'path': path, 'unhandled': True})
             return self._send(404, 'application/json', json.dumps({'error': {'message': 'not mocked'}}))
         names = _tools(api, body)
+        shape = {'keys': sorted(body), 'tools': [{k: v for k, v in t.items() if k in ('type', 'name')} | (
+            {'tools': len(t['tools'])} if isinstance(t.get('tools'), list) else {})
+            for t in body.get('tools') or [] if isinstance(t, dict)]}
         results, images, last = _results(api, body)
         main = all(_match(names, p) for p in PUZZLE)
         name, args = _next_call(api, names, results) if main else (None, None)
         model = body.get('model') or path.split('/models/')[-1].split(':')[0]
         stream = bool(body.get('stream')) or 'streamGenerateContent' in path
-        n = self._record({'method': 'POST', 'path': path, 'api': api, 'model': model, 'tools': names,
+        n = self._record({'method': 'POST', 'path': path, 'api': api, 'model': model, 'tools': names, 'shape': shape,
                           'results': results, 'images': images, 'last_result': last,
                           'reply': name or 'text', 'arguments': args})
         self._send(200, *REPLIES[api](model, n, name, args or {}, stream))
