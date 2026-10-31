@@ -32,7 +32,10 @@ def config(environ):
                                  base_url=environ.get('GOOGLE_GEMINI_BASE_URL') or None)
     return LocalAgentConfig(
         model=ModelTarget(name=environ['MODEL_NAME'].split('/')[-1], endpoint=endpoint),
-        capabilities=types.CapabilitiesConfig(enabled_tools=types.BuiltinTools.none()),
+        # MCP outputs above mcp_max_output_bytes (4 KB by default) are written to a file the model
+        # cannot open, so allow the puzzle server's largest reply (an 8 MiB image plus text).
+        capabilities=types.CapabilitiesConfig(enabled_tools=types.BuiltinTools.none(),
+                                              mcp_max_output_bytes=16 * 1024 * 1024),
         mcp_servers=[server], policies=policy.allow(server), skills_paths=[])
 
 

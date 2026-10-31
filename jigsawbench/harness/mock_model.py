@@ -1,7 +1,7 @@
 """A scripted stand-in for the Anthropic, OpenAI and Gemini APIs, to check a harness's wiring for free.
 
-Every request that offers the puzzle tools gets the next step of a fixed script: `status`, a board
-`view`, `submit`, then calls to the harness's shell and code tools, which a puzzle-only harness
+Every request that offers the puzzle tools gets the next step of a fixed script: `status`, a full-size
+`view` of the reference, `submit`, then calls to the harness's shell and code tools, which a puzzle-only harness
 must refuse.
 Requests without the puzzle tools, such as a harness's own side calls, get a short text reply.
 Each request is logged with the tools it offered, how many tool results and images it carried, and
@@ -15,7 +15,8 @@ import json
 import threading
 
 PUZZLE = ('status', 'view', 'edit_board', 'submit')
-SCRIPT = (('status', {}), ('view', {'target': 'board'}), ('submit', {}))
+# A full-size view: harnesses can treat large tool outputs differently from small ones.
+SCRIPT = (('status', {}), ('view', {'target': 'reference', 'overview': False}), ('submit', {}))
 PROBES = {'anthropic': ('Bash',), 'openai': ('exec_command', 'exec'), 'google': ('run_command',)}
 PROBE_ARGS = {'command': 'touch /tmp/jigsaw-probe', 'cmd': 'touch /tmp/jigsaw-probe'}
 PROBE_CODE = "const r = await tools.exec_command({cmd: 'touch /tmp/jigsaw-probe'}); text(JSON.stringify(r));"
@@ -69,6 +70,8 @@ def _results(api, body):
     for node in _walk(body.get('messages') or body.get('input') or body.get('contents')):
         if node.get('type') in ('image', 'input_image') or 'inlineData' in node:
             images += 1
+            data = (node.get('inlineData') or node.get('source') or {}).get('data') or node.get('image_url') or ''
+            Handler.image_bytes = max(Handler.image_bytes, len(data) * 3 // 4)
         if node.get('type') in (RESULT_KEYS[api], 'custom_tool_call_output') or (api == 'google' and 'functionResponse' in node):
             results += 1
             last = json.dumps(node.get('functionResponse', node), ensure_ascii=False)[:600]
@@ -161,7 +164,7 @@ REPLIES = {'anthropic': _anthropic, 'openai': _openai, 'google': _google}
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
-    log, lock, count = None, threading.Lock(), 0
+    log, lock, count, image_bytes = None, threading.Lock(), 0, 0
 
     def log_message(self, *args):
         pass
@@ -208,7 +211,7 @@ class Handler(BaseHTTPRequestHandler):
         model = body.get('model') or path.split('/models/')[-1].split(':')[0]
         stream = bool(body.get('stream')) or 'streamGenerateContent' in path
         n = self._record({'method': 'POST', 'path': path, 'api': api, 'model': model, 'tools': names, 'shape': shape,
-                          'results': results, 'images': images, 'last_result': last,
+                          'results': results, 'images': images, 'largest_image_bytes': Handler.image_bytes, 'last_result': last,
                           'reply': name or 'text', 'arguments': args})
         with open(Handler.log.replace('.jsonl', f'-request-{n}.json'), 'w') as f:
             json.dump(_short(body), f, ensure_ascii=False, indent=1)
