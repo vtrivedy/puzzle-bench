@@ -123,15 +123,17 @@ _REMOTE_CODEX_CATALOG = '/tmp/codex-model-catalog.json'
 
 
 def codex_direct_catalog(model):
-    """Codex 0.163.0's own catalog entries, with `model` switched from code mode to direct tools.
+    """Codex 0.163.0's own catalog entries, with the tools the entry itself adds turned off for `model`.
 
-    The bundled catalog puts GPT-6 models in `code_mode_only`, which lists the JavaScript `exec`
-    and `wait` tools whatever the features say. Everything else in the entry is Codex's own."""
+    Feature flags cannot remove these: `code_mode_only` lists the JavaScript `exec` and `wait`
+    tools, `apply_patch_tool_type` adds a file-editing tool, and the `clock` entry adds a clock
+    tool. Everything else in the entry is Codex's own."""
     catalog = json.loads(CODEX_CATALOG.read_text())
     entry = next((m for m in catalog['models'] if m['slug'] == model), None)
     if entry is None:
         raise ValueError(f'No Codex 0.163.0 catalog entry for {model!r} in {CODEX_CATALOG.name}.')
-    entry['tool_mode'] = 'direct'
+    entry.update(tool_mode='direct', apply_patch_tool_type=None,
+                 experimental_supported_tools=[t for t in entry['experimental_supported_tools'] if t != 'clock'])
     return catalog
 
 

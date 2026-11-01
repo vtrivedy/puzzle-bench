@@ -24,8 +24,9 @@ class CodexMcpOnlyTests(unittest.TestCase):
 
     def test_catalog_turns_off_code_mode_for_the_run_model_only(self):
         catalog = codex_direct_catalog('gpt-6-luna')
-        modes = {m['slug']: m.get('tool_mode') for m in catalog['models']}
-        self.assertEqual(modes['gpt-6-luna'], 'direct')
+        luna = next(m for m in catalog['models'] if m['slug'] == 'gpt-6-luna')
+        self.assertEqual((luna['tool_mode'], luna['apply_patch_tool_type']), ('direct', None))
+        self.assertNotIn('clock', luna['experimental_supported_tools'])
         self.assertIn('model_catalog_json="/tmp/codex-model-catalog.json"', ' '.join(codex_mcp_only_flags()))
 
     def test_mcp_only_defaults_off(self):
