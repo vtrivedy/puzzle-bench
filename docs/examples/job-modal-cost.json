@@ -12,5 +12,5 @@
     }
   },
   "agents": [{ "name": "oracle" }],
-  "tasks": [{ "path": "jigsawbench/tasks/assembly-u02" }]
+  "tasks": [{ "path": "puzzlebench/tasks/assembly-u02" }]
 }
