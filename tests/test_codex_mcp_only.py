@@ -4,6 +4,7 @@ import unittest
 from jigsawbench.harness.installed import (
     CODEX_NON_MCP_FEATURES,
     CodexOptions,
+    codex_direct_catalog,
     codex_mcp_only_flags,
 )
 
@@ -20,6 +21,12 @@ class CodexMcpOnlyTests(unittest.TestCase):
             self.assertIn(feature, CODEX_NON_MCP_FEATURES)
             idx = flags.index(feature)
             self.assertEqual(flags[idx - 1], '--disable')
+
+    def test_catalog_turns_off_code_mode_for_the_run_model_only(self):
+        catalog = codex_direct_catalog('gpt-6-luna')
+        modes = {m['slug']: m.get('tool_mode') for m in catalog['models']}
+        self.assertEqual(modes['gpt-6-luna'], 'direct')
+        self.assertIn('model_catalog_json="/tmp/codex-model-catalog.json"', ' '.join(codex_mcp_only_flags()))
 
     def test_mcp_only_defaults_off(self):
         self.assertIs(CodexOptions().mcp_only, False)

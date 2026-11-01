@@ -118,14 +118,31 @@ CODEX_NON_MCP_FEATURES = (
     'collaboration_modes', 'code_mode_host', 'code_mode_interrupt')
 
 
+CODEX_CATALOG = Path(__file__).with_name('codex-0.163.0-models.json')
+_REMOTE_CODEX_CATALOG = '/tmp/codex-model-catalog.json'
+
+
+def codex_direct_catalog(model):
+    """Codex 0.163.0's own catalog entries, with `model` switched from code mode to direct tools.
+
+    The bundled catalog puts GPT-6 models in `code_mode_only`, which lists the JavaScript `exec`
+    and `wait` tools whatever the features say. Everything else in the entry is Codex's own."""
+    catalog = json.loads(CODEX_CATALOG.read_text())
+    entry = next((m for m in catalog['models'] if m['slug'] == model), None)
+    if entry is None:
+        raise ValueError(f'No Codex 0.163.0 catalog entry for {model!r} in {CODEX_CATALOG.name}.')
+    entry['tool_mode'] = 'direct'
+    return catalog
+
+
 def codex_mcp_only_flags():
-    # agents.enabled=false removes the subagent tools even where the model catalog turns them on.
-    # The catalog can also put a model in code mode; its `exec` and `wait` tools stay listed and
-    # fail closed with code_mode_host off.
+    # agents.enabled=false removes the subagent tools even where the model catalog turns them on;
+    # the uploaded catalog (codex_direct_catalog) removes code mode's `exec` and `wait`.
     flags = ['-c', 'web_search=disabled',
              '-c', 'features.code_mode.direct_only_tool_namespaces=["mcp__jigsaw"]',
              '-c', 'agents.enabled=false',
-             '-c', 'tools.experimental_request_user_input.enabled=false']
+             '-c', 'tools.experimental_request_user_input.enabled=false',
+             '-c', f'model_catalog_json="{_REMOTE_CODEX_CATALOG}"']
     for feature in CODEX_NON_MCP_FEATURES:
         flags += ['--disable', feature]
     return flags
@@ -143,6 +160,16 @@ class Codex(_SupervisedRun, HarborCodex):
     async def install(self, environment: BaseEnvironment) -> None:
         await _install(self, environment, super().install,
                        self._installed_codex_satisfies_version)
+
+    async def run(self, instruction, environment, context):
+        if self.options.mcp_only:
+            if self.version() != '0.163.0':
+                raise ValueError('mcp_only uses the Codex 0.163.0 catalog; set kwargs.version to 0.163.0.')
+            catalog = self.logs_dir / 'model-catalog.json'
+            catalog.write_text(json.dumps(codex_direct_catalog(self.model_name.split('/')[-1])))
+            await environment.upload_file(catalog, _REMOTE_CODEX_CATALOG)
+            catalog.unlink()
+        await super().run(instruction, environment, context)
 
     async def exec_as_agent(self, environment, command, env=None, cwd=None, timeout_sec=None):
         model = self._base_config.get('model')
