@@ -10,7 +10,7 @@ touched.
 
 Examples:
   python scripts/modal_orphan_cleanup.py \\
-      --jobs-dir /workspace/jigsaw-extend/jobs \\
+      --jobs-dir /workspace/puzzle-extend/jobs \\
       --jobs-dir /workspace/riyu-state/runs/kicklab/jobs
   python scripts/modal_orphan_cleanup.py --jobs-dir ... --apply
 """

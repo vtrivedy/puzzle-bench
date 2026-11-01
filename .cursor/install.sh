@@ -11,4 +11,4 @@ line='export PATH="$HOME/.local/bin:$PATH"'
 grep -qxF "$line" ~/.bashrc 2>/dev/null || echo "$line" >> ~/.bashrc
 
 PIN_ALLOW_DIRTY=1 bash .cursor/pin.sh # locked, non-editable install + provenance check
-uv run --no-sync jigsawbench check
+uv run --no-sync puzzlebench check
