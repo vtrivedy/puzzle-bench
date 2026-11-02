@@ -1,0 +1,4 @@
+{
+  "dependencies": ["./requirements.txt"],
+  "graphs": {"puzzle": "./graph.py:make_graph"}
+}
