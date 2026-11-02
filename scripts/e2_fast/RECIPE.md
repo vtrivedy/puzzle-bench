@@ -20,7 +20,7 @@
   - Colocate; sleep kept False after nosleep A/B (see RECIPE_SOURCE.md)
   - Server mode on 2nd GPU only if measured gen still dominates
 - DAPO: `loss_type="dapo"`, β=0, ε=0.2, ε_high=0.28 (native GRPOConfig)
-- Token IS level: `importance_sampling_level="token"` (science/DAPO). vLLM IS mode: TRL default `sequence_mask` clip_max 3.0 (see RECIPE_SOURCE.md)
+- Token IS level: `importance_sampling_level="token"` (science/DAPO). vLLM IS mode: `token_truncate` clip_max 3.0 (CONSENSUS/Launch18; not TRL default `sequence_mask` — see RECIPE_SOURCE.md)
 
 ## Hyperparameters
 | Knob | Value | Source |

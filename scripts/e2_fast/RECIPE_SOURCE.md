@@ -22,7 +22,7 @@ Pinned stack: `trl==1.17.1`, vLLM nightly `c215f148` (from c0 image).
 | `bf16` | `True` | GRPOConfig default when `fp16` unset; [grpo_visual_math.py](https://github.com/huggingface/trl/blob/v1.17.1/examples/grpo_visual_math/grpo_visual_math.py) `--dtype bfloat16` |
 | `padding_free` / packing | **N/A for GRPO** | [reducing_memory_usage.md](https://huggingface.co/docs/trl/v1.17.1/en/reducing_memory_usage) documents `padding_free` for SFT/DPO only; GRPOConfig has no `padding_free` |
 | `use_liger_kernel` / liger loss | **off / not used** | removed/deprecated for GRPO in recent TRL; not present as an active GRPOConfig knob in 1.17.1 |
-| `vllm_importance_sampling_mode` | `sequence_mask` | [GRPOConfig default](https://github.com/huggingface/trl/blob/v1.17.1/trl/trainer/grpo_config.py) |
+| `vllm_importance_sampling_mode` | `token_truncate` (**science**; not TRL default `sequence_mask`) | See science deviations — Launch18/CONSENSUS |
 | `vllm_importance_sampling_clip_max` | `3.0` | [GRPOConfig default](https://github.com/huggingface/trl/blob/v1.17.1/trl/trainer/grpo_config.py) |
 | `vllm_importance_sampling_correction` | `True` | GRPOConfig default (required with vLLM) |
 | `num_iterations` | `1` | [GRPOConfig default](https://github.com/huggingface/trl/blob/v1.17.1/trl/trainer/grpo_config.py) |

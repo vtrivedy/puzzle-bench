@@ -50,7 +50,7 @@
     "vllm_enable_sleep_mode": false,
     "vllm_gpu_memory_utilization": 0.3,
     "vllm_importance_sampling_correction": true,
-    "vllm_importance_sampling_mode": "sequence_mask",
+    "vllm_importance_sampling_mode": "token_truncate",
     "vllm_importance_sampling_clip_max": 3.0,
     "learning_rate": 1e-05,
     "lr_source": "CONSENSUS / LoRA Without Regret",
@@ -60,7 +60,8 @@
     "warmup_steps": 10,
     "max_grad_norm": 1.0,
     "disable_dropout": true,
-    "vllm_enable_sleep_mode_note": "False after nosleep A/B 2026-11-02 (ap-JaTxjsz7 vs ap-VhHDdf7). Perf knobs otherwise = TRL 1.17.1 GRPOConfig defaults; see results/RECIPE_SOURCE.md."
+    "vllm_enable_sleep_mode_note": "False after nosleep A/B 2026-11-02 (ap-JaTxjsz7 vs ap-VhHDdf7). Perf knobs otherwise = TRL 1.17.1 GRPOConfig defaults; see results/RECIPE_SOURCE.md.",
+    "vllm_importance_sampling_mode_note": "CONSENSUS AGREED token_truncate (Launch18 sequence_mask wiped grads on long tool episodes). TRL default sequence_mask is incompatible with eval-matched multi-turn lengths; science deviation."
   },
   "lora": {
     "r": 16,

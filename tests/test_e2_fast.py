@@ -318,5 +318,18 @@ class ProbeScoreFromTests(unittest.TestCase):
 
 
 
+class RecipeConsensusTests(unittest.TestCase):
+    def test_vllm_is_mode_token_truncate_per_consensus(self):
+        """Launch18 + CONSENSUS: sequence_mask zeros grads on long tool episodes (ap-UMmY)."""
+        cfg = json.loads((ROOT / 'scripts/e2_fast/tasks.json').read_text())
+        self.assertEqual(
+            cfg['trl']['vllm_importance_sampling_mode'],
+            'token_truncate',
+            'sequence_mask is TRL default but wiped learning on E2-fast; CONSENSUS requires token_truncate',
+        )
+        self.assertEqual(cfg['trl'].get('vllm_importance_sampling_clip_max', 3.0), 3.0)
+
+
+
 if __name__ == '__main__':
     unittest.main()
