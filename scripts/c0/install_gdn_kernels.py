@@ -23,28 +23,36 @@ def patch_torch_cuda_gate() -> None:
     CUDA 13.0 devel + torch 2.14 still trips _check_cuda_version (nvcc/torch
     mismatch and a bogus clang++ 0.0.0 detection). We only need kernels for
     H200 sm_90; the gate is not load-bearing for that.
+
+    Index-based rewrite (not regex): the real function body contains blank
+    lines, so a "indented-lines only" regex stops mid-function.
     """
     import torch.utils.cpp_extension as ext
 
     path = Path(ext.__file__)
     text = path.read_text()
     marker = 'def _check_cuda_version('
-    if marker not in text:
+    start = text.find(marker)
+    if start < 0:
         raise SystemExit(f'_check_cuda_version not found in {path}')
-    # Replace function with an immediate return, keeping the original def line
-    # so signatures/import side effects stay intact.
-    import re
-    # NOTE: no re.S — '.' must not swallow following defs.
-    pat = re.compile(
-        r'def _check_cuda_version\([^\n]*\):\n(?:[ \t]+[^\n]*\n)+',
-    )
+    # Find the next top-level def after this one (column-0 "def ").
+    # Walk line-by-line from start so nested indented defs are ignored.
+    rest = text[start:]
+    lines = rest.splitlines(True)
+    end_rel = None
+    for i, line in enumerate(lines):
+        if i == 0:
+            continue
+        if line.startswith('def ') or line.startswith('class '):
+            end_rel = sum(len(x) for x in lines[:i])
+            break
+    if end_rel is None:
+        raise SystemExit(f'could not find end of _check_cuda_version in {path}')
     repl = (
         'def _check_cuda_version(*_args, **_kwargs):\n'
         '    return  # puzzler: skip nvcc/torch/clang gate for causal-conv1d\n\n'
     )
-    text2, n = pat.subn(repl, text, count=1)
-    if n != 1:
-        raise SystemExit(f'failed to rewrite _check_cuda_version in {path}')
+    text2 = text[:start] + repl + text[start + end_rel:]
     path.write_text(text2)
     print(f'patched {path} (_check_cuda_version -> return)')
 
