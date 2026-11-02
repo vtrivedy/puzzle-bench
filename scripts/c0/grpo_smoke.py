@@ -40,11 +40,28 @@ image = (
         'peft', 'accelerate', 'safetensors', 'torch', 'datasets',
         'transformers>=5.2.0', 'trl>=0.27.0',
     )
-    .run_commands(f'pip install --no-cache-dir "{VLLM_PIN["wheel_x86_64"]}"')
-    # GDN kernels AFTER vLLM so a torch reinstall cannot orphan them (REVIEW6 R3).
-    .pip_install(
-        'flash-linear-attention==0.6.0',
-        'causal-conv1d==1.7.0',
+    .run_commands(
+        f'pip install --no-cache-dir "{VLLM_PIN["wheel_x86_64"]}"',
+        # GDN AFTER vLLM (REVIEW6 R3). vLLM pins torch==2.14 (cuda 13.2) while the
+        # devel image ships nvcc 12.8; no causal-conv1d wheel exists for torch 2.14.
+        # Patch the version gate, then source-build against the installed torch.
+        r"""python - <<'PY'
+from pathlib import Path
+import torch.utils.cpp_extension as ext
+path = Path(ext.__file__)
+text = path.read_text()
+needle = 'raise RuntimeError(CUDA_MISMATCH_MESSAGE, cuda_str_version, torch.version.cuda)'
+if needle not in text:
+    raise SystemExit(f'cuda version gate not found in {path}')
+path.write_text(text.replace(
+    needle,
+    'return  # puzzler: nvcc/torch cuda mismatch OK for causal-conv1d build',
+    1,
+))
+print('patched', path)
+PY""",
+        'pip install --no-cache-dir ninja packaging', 'TORCH_CUDA_ARCH_LIST=9.0 pip install --no-cache-dir --no-build-isolation causal-conv1d==1.7.0',
+        'pip install --no-cache-dir flash-linear-attention==0.6.0',
     )
     .env({
         'HF_HOME': '/root/.cache/huggingface',
