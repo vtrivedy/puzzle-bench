@@ -371,6 +371,7 @@ def smoke(
         max_completion_length=max_completion,
         max_tool_calling_iterations=max_turns,
         loss_type='dapo',
+        beta=0.0,  # pure DAPO; required by install_dynamic_sampling
         mask_truncated_completions=True,
         bf16=True,
         learning_rate=lm_lr,
@@ -405,121 +406,14 @@ def smoke(
         optimizers=(opt, None),
         callbacks=[cb],
     )
-    # Qwen3.5 multimodal RoPE crashes when a GRPO group has divergent
-    # completion lengths (launch10: 3189 vs 2805). Force per-sample
-    # FULL-WIDTH forwards (batch_size=1). Do NOT left-trim (launch11).
-    # Omit empty vision tensors (launch12: repeats.size(0)=0).
-    import types as _types
-    import torch as _torch
-    from jigsawbench.rl.rope_safe import (
-        slice_vision_for_sample as _slice_vision,
-        drop_vision_if_token_feature_mismatch as _drop_vision_mismatch,
-    )
-    _orig_logps = trainer._get_per_token_logps_and_entropies
-    # Ensure image-pad id is armed (TRL sets this for VLMs; belt-and-suspenders).
-    if getattr(trainer, '_image_pad_token_id', None) is None:
-        tok = getattr(processor, 'tokenizer', processor)
-        for cand in ('<|image_pad|>', '<|image|>'):
-            try:
-                tid = tok.convert_tokens_to_ids(cand)
-            except Exception:
-                continue
-            unk = getattr(tok, 'unk_token_id', None)
-            if tid is not None and tid != unk:
-                trainer._image_pad_token_id = int(tid)
-                break
-
-    def _rope_safe_logps(
-        self, model, input_ids, attention_mask, logits_to_keep,
-        batch_size=None, compute_entropy=False, compute_aux_loss=False,
-        pixel_values=None, image_grid_thw=None, num_images=None,
-        pixel_attention_mask=None, spatial_shapes=None, num_tiles=None,
-        image_sizes=None, token_type_ids=None, mm_token_type_ids=None,
-        image_position_ids=None, sampling_mask=None,
-    ):
-        """Per-sample full-width logps; never pass empty vision tensors."""
-        B = input_ids.size(0)
-        merge_length = 4
-        try:
-            merge_length = int(getattr(self.processing_class.image_processor, 'merge_size', 2)) ** 2
-        except Exception:
-            merge_length = 4
-        image_pad_id = getattr(self, '_image_pad_token_id', None)
-
-        def _one(ids_i, mask_i, local):
-            local = _drop_vision_mismatch(
-                local, ids_i, image_pad_id=image_pad_id, merge_length=merge_length,
-            )
-            return _orig_logps(
-                model, ids_i, mask_i, logits_to_keep,
-                batch_size=1, compute_entropy=compute_entropy,
-                compute_aux_loss=compute_aux_loss, **local,
-            )
-
-        if B <= 1:
-            from jigsawbench.rl.rope_safe import as_int_list
-            local = {}
-            has_vision = (
-                pixel_values is not None
-                and pixel_values.numel() > 0
-                and (image_grid_thw is None or image_grid_thw.shape[0] > 0)
-            )
-            if has_vision:
-                local['pixel_values'] = pixel_values
-                if image_grid_thw is not None:
-                    local['image_grid_thw'] = image_grid_thw
-                if num_images is not None:
-                    local['num_images'] = as_int_list(num_images)
-                if image_sizes is not None:
-                    local['image_sizes'] = image_sizes
-                if image_position_ids is not None:
-                    local['image_position_ids'] = image_position_ids
-            if pixel_attention_mask is not None:
-                local['pixel_attention_mask'] = pixel_attention_mask
-            if spatial_shapes is not None:
-                local['spatial_shapes'] = spatial_shapes
-            if num_tiles is not None:
-                local['num_tiles'] = num_tiles
-            if token_type_ids is not None:
-                local['token_type_ids'] = token_type_ids
-            if mm_token_type_ids is not None:
-                local['mm_token_type_ids'] = mm_token_type_ids
-            if sampling_mask is not None:
-                local['sampling_mask'] = sampling_mask
-            return _one(input_ids, attention_mask, local)
-
-        all_logps, all_ents, all_aux = [], [], []
-        for i in range(B):
-            ids_i = input_ids[i:i + 1]
-            mask_i = attention_mask[i:i + 1]
-            local = _slice_vision(
-                i, i + 1,
-                pixel_values=pixel_values,
-                image_grid_thw=image_grid_thw,
-                num_images=num_images,
-                pixel_attention_mask=pixel_attention_mask,
-                spatial_shapes=spatial_shapes,
-                num_tiles=num_tiles,
-                image_sizes=image_sizes,
-                token_type_ids=token_type_ids,
-                mm_token_type_ids=mm_token_type_ids,
-                image_position_ids=image_position_ids,
-                sampling_mask=sampling_mask,
-            )
-            logps_i, ent_i, aux_i = _one(ids_i, mask_i, local)
-            all_logps.append(logps_i)
-            if compute_entropy:
-                all_ents.append(ent_i)
-            if compute_aux_loss and aux_i is not None:
-                all_aux.append(aux_i)
-        logps = _torch.cat(all_logps, dim=0)
-        ents = _torch.cat(all_ents, dim=0) if compute_entropy else None
-        aux = _torch.stack(all_aux).mean() if all_aux else None
-        return logps, ents, aux
-
-    trainer._get_per_token_logps_and_entropies = _types.MethodType(_rope_safe_logps, trainer)
+    # Qwen3.5 multimodal RoPE: per-sample full-width logps (see rope_safe.py).
+    from jigsawbench.rl.rope_safe import install_rope_safe_logps
+    from jigsawbench.rl.dynamic_sampling import install_dynamic_sampling, summarize_reward_history
+    install_rope_safe_logps(trainer)
+    install_dynamic_sampling(trainer, max_resamples=3)
     report['rope_safe_logps'] = True
-    report['rope_safe_logps_version'] = 'launch13_omit_empty_vision'
+    report['rope_safe_logps_version'] = 'install_rope_safe_logps_v1'
+    report['dynamic_sampling'] = {'enabled': True, 'max_resamples': 3, 'beta': 0.0}
 
     train_out = trainer.train()
     step_time = (time.time() - t0) / max(1, steps)
@@ -606,7 +500,10 @@ def smoke(
             if k in d:
                 vision_delta_max_train = max(vision_delta_max_train, float(d[k]))
     report['vision_delta_max_after_train'] = vision_delta_max_train
-    report['frac_reward_zero_std'] = (report.get('train', {}).get('metrics') or {}).get('frac_reward_zero_std')
+    _reward_summary = summarize_reward_history(log_hist)
+    report['frac_reward_zero_std'] = _reward_summary['frac_reward_zero_std']
+    report['n_zero_std_groups'] = _reward_summary['n_zero_std_groups']
+    report['n_skipped_groups'] = _reward_summary['n_skipped_groups']
     # FINDINGS_v5 H2: Phase B gate is positive Δ, not merely nonzero std.
     _tm = (report.get('train', {}).get('metrics') or {})
     # TRL may log reward mean/std; also scan log_history for rewards/*/max
@@ -852,22 +749,23 @@ def smoke(
     # Learning-signal diagnostics for curriculum.
     # Meaningful ONLY after do-nothing floor proves frac_reward_zero_std==1 under
     # shared prefill + delta reward (see tests.test_curriculum_split).
-    fracs = []
+    _ls = summarize_reward_history(log_hist)
     rewards = []
     for row in log_hist:
-        if isinstance(row, dict):
-            if 'frac_reward_zero_std' in row:
-                fracs.append(row['frac_reward_zero_std'])
-            if 'reward' in row:
-                rewards.append(row['reward'])
+        if isinstance(row, dict) and 'reward' in row:
+            rewards.append(row['reward'])
     report['learning_signal'] = {
-        'frac_reward_zero_std_steps': fracs,
+        'frac_reward_zero_std': _ls['frac_reward_zero_std'],
+        'frac_reward_zero_std_steps': _ls['frac_reward_zero_std_steps'],
+        'n_zero_std_groups': _ls['n_zero_std_groups'],
+        'n_skipped_groups': _ls['n_skipped_groups'],
         'reward_steps': rewards,
         'any_nonzero_reward': any(isinstance(r, (int, float)) and r != 0 for r in rewards),
-        'any_nonzero_group_std': any(isinstance(f, (int, float)) and f < 1.0 for f in fracs),
+        'any_nonzero_group_std': _ls['any_nonzero_group_std'],
         'note': (
             'any_nonzero_group_std is policy signal only if do-nothing floor has '
-            'frac_reward_zero_std==1 under shared-prefill delta reward'
+            'frac_reward_zero_std==1 under shared-prefill delta reward; '
+            'frac_reward_zero_std here is the mean across steps (not last-row)'
         ),
     }
     # Opus H1 provenance: env reward key must appear when environment_factory is used.
