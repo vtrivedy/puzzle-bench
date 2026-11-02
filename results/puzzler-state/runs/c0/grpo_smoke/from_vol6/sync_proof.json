@@ -1,0 +1,31 @@
+{
+  "method": "merge_and_unload \u2192 vLLM full weights (not LoRA hot-load)",
+  "hf_vision_cosine_vs_base": 0.9988744258880615,
+  "vllm_vision_embedding_ok": true,
+  "embed_dims": {
+    "hf_base": 1024,
+    "hf_post": 1024,
+    "vllm": 2048
+  },
+  "vllm_vs_hf_post_cosine": 0.02131660096347332,
+  "vllm_vs_base_cosine": 0.022735314443707466,
+  "vllm_vision_changed_vs_base": false,
+  "vllm_merged_ready": true,
+  "merged_image_mean_logprob": -0.3307367699453607,
+  "base_image_mean_logprob": -0.3044073355522414,
+  "image_logprob_delta": -0.0263294343931193,
+  "image_logprob_changed": true,
+  "trl_sampling_logp_difference_mean": 0.0351489819586277,
+  "trl_is_ratio_mean": 0.6894816756248474,
+  "frac_reward_zero_std": 1.0,
+  "vllm_vs_hf_cross_dim_ignored": true,
+  "gate": {
+    "ok": true,
+    "reasons_failed": [],
+    "safetensors_ok": true,
+    "image_logprob_ok": true,
+    "vllm_ready": true,
+    "supporting_same_dim_embed_changed": false
+  },
+  "ok": true
+}

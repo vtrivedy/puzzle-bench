@@ -1,0 +1,9 @@
+test_accepts_full_proof (tests.test_sync_gate.TestSyncGate.test_accepts_full_proof) ... ok
+test_frozen_ok (tests.test_sync_gate.TestSyncGate.test_frozen_ok) ... ok
+test_rejects_unchanged_safetensors (tests.test_sync_gate.TestSyncGate.test_rejects_unchanged_safetensors) ... ok
+test_rejects_weight_delta_alone (tests.test_sync_gate.TestSyncGate.test_rejects_weight_delta_alone) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK

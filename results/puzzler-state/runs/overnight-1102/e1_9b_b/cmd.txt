@@ -1,0 +1,4 @@
+# E1 9B retry with gradient checkpointing (d992a3ea3)
+# namespaced out: /out/c0/e1_sft/Qwen_Qwen3.5-9B/
+modal run --detach scripts/c0/e1_sft_smoke.py \
+  --model Qwen/Qwen3.5-9B --epochs 2 --repeats 2 --max-seq-length 8192

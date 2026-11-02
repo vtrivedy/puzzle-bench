@@ -1,0 +1,190 @@
+2026-11-02 03:09:13-05:00 
+2026-11-02 03:09:13-05:00 ==========
+2026-11-02 03:09:13-05:00 == CUDA ==
+2026-11-02 03:09:13-05:00 ==========
+2026-11-02 03:09:13-05:00 
+2026-11-02 03:09:13-05:00 CUDA Version 12.8.1
+2026-11-02 03:09:13-05:00 
+2026-11-02 03:09:13-05:00 Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+2026-11-02 03:09:13-05:00 
+2026-11-02 03:09:13-05:00 This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+2026-11-02 03:09:13-05:00 By pulling and using the container, you accept the terms and conditions of this license:
+2026-11-02 03:09:13-05:00 https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+2026-11-02 03:09:13-05:00 
+2026-11-02 03:09:13-05:00 A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+2026-11-02 03:09:13-05:00 
+2026-11-02 03:09:32-05:00 /usr/local/lib/python3.12/site-packages/trl/generation/__init__.py:22: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+2026-11-02 03:09:32-05:00   if is_vllm_available():
+2026-11-02 03:09:32-05:00 /usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:42: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+2026-11-02 03:09:32-05:00   if is_vllm_available():
+2026-11-02 03:09:32-05:00 /usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:48: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+2026-11-02 03:09:32-05:00   _HAS_STATEFUL_TRAINER_ENGINE = is_vllm_available(min_version="0.28.0")
+2026-11-02 03:09:33-05:00 W1102 08:09:33.155000 2 site-packages/torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+2026-11-02 03:09:33-05:00 W1102 08:09:33.161000 2 site-packages/torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+2026-11-02 03:09:33-05:00 W1102 08:09:33.162000 2 site-packages/torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+2026-11-02 03:09:34-05:00 /usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:57: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+2026-11-02 03:09:34-05:00   _HAS_GENERATE_LOGPROBS = is_vllm_available(min_version="0.32.0")
+2026-11-02 03:09:34-05:00 /usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:61: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+2026-11-02 03:09:34-05:00   _HAS_RESET_PREFIX_CACHE_SUCCESS = is_vllm_available(min_version="0.26.0")
+2026-11-02 03:09:34-05:00 /usr/local/lib/python3.12/site-packages/trl/generation/vllm_generation.py:42: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+2026-11-02 03:09:34-05:00   if is_vllm_available():
+2026-11-02 03:09:39-05:00 /usr/local/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `snapshot_download`. Downloading to a local directory does not use symlinks anymore.
+2026-11-02 03:09:39-05:00   warnings.warn(
+2026-11-02 03:09:39-05:00 
+2026-11-02 03:09:39-05:00 [1AFetching 16 files:   0%|          | 0/16 [00:00<?, ?it/s]
+2026-11-02 03:09:40-05:00 
+2026-11-02 03:09:40-05:00 [1A2026-11-02 03:09:40-05:00 Fetching 16 files:   6%|▋         | 1/16 [00:00<00:02,  5.51it/s]
+2026-11-02 03:09:40-05:00 [1A2026-11-02 03:09:40-05:00 Fetching 16 files:  38%|███▊      | 6/16 [00:00<00:00, 22.96it/s]
+2026-11-02 03:09:40-05:00 [1A2026-11-02 03:09:40-05:00 Fetching 16 files:  56%|█████▋    | 9/16 [00:00<00:00, 21.39it/s]
+2026-11-02 03:09:40-05:00 [1AFetching 16 files:  75%|███████▌  | 12/16 [00:00<00:00, 11.08it/s]
+2026-11-02 03:09:59-05:00 
+2026-11-02 03:09:59-05:00 [1AFetching 16 files:  75%|███████▌  | 12/16 [00:20<00:00, 11.08it/s]
+2026-11-02 03:10:40-05:00 
+2026-11-02 03:10:40-05:00 [1AFetching 16 files:  81%|████████▏ | 13/16 [01:00<00:27,  9.24s/it]
+2026-11-02 03:11:02-05:00 
+2026-11-02 03:11:02-05:00 [1AFetching 16 files:  88%|████████▊ | 14/16 [01:22<00:22, 11.47s/it]
+2026-11-02 03:11:16-05:00 
+2026-11-02 03:11:16-05:00 [1AFetching 16 files:  94%|█████████▍| 15/16 [01:36<00:12, 12.06s/it]
+2026-11-02 03:11:17-05:00 
+2026-11-02 03:11:17-05:00 [1A2026-11-02 03:11:17-05:00 Fetching 16 files: 100%|██████████| 16/16 [01:37<00:00,  9.55s/it]2026-11-02 03:11:17-05:00 Fetching 16 files: 100%|██████████| 16/16 [01:37<00:00,  6.11s/it]
+2026-11-02 03:11:18-05:00 [transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+2026-11-02 03:11:18-05:00 
+2026-11-02 03:11:18-05:00 [1ALoading weights:   0%|          | 0/760 [00:00<?, ?it/s]
+2026-11-02 03:11:19-05:00 
+2026-11-02 03:11:19-05:00 [1A2026-11-02 03:11:19-05:00 Loading weights:   0%|          | 1/760 [00:00<01:32,  8.23it/s]
+2026-11-02 03:11:19-05:00 [1A2026-11-02 03:11:19-05:00 Loading weights:   0%|          | 2/760 [00:00<02:07,  5.94it/s]
+2026-11-02 03:11:19-05:00 [1A2026-11-02 03:11:19-05:00 Loading weights:   4%|▎         | 28/760 [00:00<00:08, 88.48it/s]
+2026-11-02 03:11:19-05:00 [1A2026-11-02 03:11:19-05:00 Loading weights:   7%|▋         | 53/760 [00:00<00:05, 139.41it/s]
+2026-11-02 03:11:19-05:00 [1A2026-11-02 03:11:19-05:00 Loading weights:  11%|█         | 82/760 [00:00<00:03, 183.60it/s]
+2026-11-02 03:11:19-05:00 [1A2026-11-02 03:11:19-05:00 Loading weights:  15%|█▌        | 115/760 [00:00<00:02, 227.21it/s]
+2026-11-02 03:11:19-05:00 [1A2026-11-02 03:11:19-05:00 Loading weights:  19%|█▉        | 146/760 [00:00<00:02, 251.13it/s]
+2026-11-02 03:11:19-05:00 [1A2026-11-02 03:11:19-05:00 Loading weights:  23%|██▎       | 173/760 [00:00<00:02, 242.96it/s]
+2026-11-02 03:11:19-05:00 [1ALoading weights:  26%|██▋       | 201/760 [00:01<00:02, 253.20it/s]
+2026-11-02 03:11:20-05:00 
+2026-11-02 03:11:20-05:00 [1A2026-11-02 03:11:20-05:00 Loading weights:  30%|███       | 228/760 [00:01<00:02, 250.36it/s]
+2026-11-02 03:11:20-05:00 [1A2026-11-02 03:11:20-05:00 Loading weights:  33%|███▎      | 254/760 [00:01<00:02, 246.55it/s]
+2026-11-02 03:11:20-05:00 [1A2026-11-02 03:11:20-05:00 Loading weights:  37%|███▋      | 280/760 [00:01<00:02, 238.35it/s]
+2026-11-02 03:11:20-05:00 [1A2026-11-02 03:11:20-05:00 Loading weights:  41%|████      | 311/760 [00:01<00:01, 254.01it/s]
+2026-11-02 03:11:20-05:00 [1A2026-11-02 03:11:20-05:00 Loading weights:  45%|████▌     | 345/760 [00:01<00:01, 275.57it/s]
+2026-11-02 03:11:20-05:00 [1A2026-11-02 03:11:20-05:00 Loading weights:  49%|████▉     | 373/760 [00:01<00:01, 256.50it/s]
+2026-11-02 03:11:20-05:00 [1A2026-11-02 03:11:20-05:00 Loading weights:  53%|█████▎    | 400/760 [00:01<00:01, 254.80it/s]
+2026-11-02 03:11:20-05:00 [1A2026-11-02 03:11:20-05:00 Loading weights:  56%|█████▌    | 426/760 [00:01<00:01, 255.40it/s]
+2026-11-02 03:11:20-05:00 [1ALoading weights:  85%|████████▌ | 648/760 [00:02<00:00, 809.68it/s]
+2026-11-02 03:11:21-05:00 
+2026-11-02 03:11:21-05:00 [1A2026-11-02 03:11:21-05:00 Loading weights: 100%|██████████| 760/760 [00:02<00:00, 362.80it/s]
+2026-11-02 03:11:25-05:00 trainable params: 25,632,512 || all params: 9,435,446,256 || trainable%: 0.2717
+2026-11-02 03:11:25-05:00 [RANK 0] Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+2026-11-02 03:11:25-05:00 /usr/local/lib/python3.12/site-packages/trl/generation/vllm_generation.py:303: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+2026-11-02 03:11:25-05:00   if not is_vllm_available():
+2026-11-02 03:12:04-05:00 2026-11-02 03:12:04-05:00 Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+2026-11-02 03:12:05-05:00 2026-11-02 03:12:05-05:00 Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:00<00:01,  1.78it/s]
+2026-11-02 03:12:05-05:00 2026-11-02 03:12:05-05:00 Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:01<00:01,  1.82it/s]
+2026-11-02 03:12:06-05:00 2026-11-02 03:12:06-05:00 Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:01<00:00,  1.81it/s]
+2026-11-02 03:12:06-05:00 2026-11-02 03:12:06-05:00 Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:02<00:00,  1.94it/s]
+2026-11-02 03:12:06-05:00 2026-11-02 03:12:06-05:00 Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:02<00:00,  1.89it/s]
+2026-11-02 03:12:06-05:00 
+2026-11-02 03:12:43-05:00 
+2026-11-02 03:12:43-05:00 [1ACapturing CUDA graphs (PIECEWISE):   0%|          | 0/4 [00:00<?, ?it/s]
+2026-11-02 03:12:44-05:00 
+2026-11-02 03:12:44-05:00 [1A2026-11-02 03:12:44-05:00 Capturing CUDA graphs (PIECEWISE):  25%|██▌       | 1/4 [00:00<00:02,  1.17it/s]
+2026-11-02 03:12:44-05:00 [1A2026-11-02 03:12:44-05:00 Capturing CUDA graphs (PIECEWISE):  50%|█████     | 2/4 [00:01<00:01,  1.64it/s]
+2026-11-02 03:12:44-05:00 [1A2026-11-02 03:12:44-05:00 Capturing CUDA graphs (PIECEWISE): 100%|██████████| 4/4 [00:01<00:00,  3.17it/s]2026-11-02 03:12:44-05:00 Capturing CUDA graphs (PIECEWISE): 100%|██████████| 4/4 [00:01<00:00,  2.54it/s]
+2026-11-02 03:12:44-05:00 
+2026-11-02 03:12:44-05:00 [1ACapturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]
+2026-11-02 03:12:45-05:00 
+2026-11-02 03:12:45-05:00 [1A2026-11-02 03:12:45-05:00 Capturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 16.74it/s]
+2026-11-02 03:12:45-05:00 [1A2026-11-02 03:12:45-05:00 Capturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 16.72it/s]
+2026-11-02 03:12:48-05:00 2026-11-02 08:12:48,593 - INFO - autotuner.py:1048 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+2026-11-02 03:12:48-05:00 2026-11-02 08:12:48,888 - INFO - autotune_cache.py:495 - flashinfer.jit: [Autotuner]: Managed autotune cache attached for this process: ManagedAutotuneCache(env_dir='/root/.cache/flashinfer/autotune/v2/de88b9240bbf129e', hits=0, misses=0)
+2026-11-02 03:12:49-05:00 2026-11-02 08:12:49,010 - INFO - autotuner.py:1071 - flashinfer.jit: [Autotuner]: Autotuning process ends
+2026-11-02 03:12:55-05:00 
+2026-11-02 03:12:55-05:00 [1A2026-11-02 03:12:55-05:00 Capturing CUDA graphs (PIECEWISE):   0%|          | 0/4 [00:00<?, ?it/s]
+2026-11-02 03:12:55-05:00 [1A2026-11-02 03:12:55-05:00 Capturing CUDA graphs (PIECEWISE):  25%|██▌       | 1/4 [00:00<00:00,  7.50it/s]
+2026-11-02 03:12:55-05:00 [1A2026-11-02 03:12:55-05:00 Capturing CUDA graphs (PIECEWISE):  75%|███████▌  | 3/4 [00:00<00:00, 12.42it/s]2026-11-02 03:12:55-05:00 Capturing CUDA graphs (PIECEWISE): 100%|██████████| 4/4 [00:00<00:00, 12.54it/s]
+2026-11-02 03:12:55-05:00 
+2026-11-02 03:12:55-05:00 [1A2026-11-02 03:12:55-05:00 Capturing CUDA graphs (FULL):   0%|          | 0/3 [00:00<?, ?it/s]
+2026-11-02 03:12:55-05:00 [1A2026-11-02 03:12:55-05:00 Capturing CUDA graphs (FULL):  67%|██████▋   | 2/3 [00:00<00:00, 16.80it/s]2026-11-02 03:12:55-05:00 Capturing CUDA graphs (FULL): 100%|██████████| 3/3 [00:00<00:00, 16.90it/s]
+2026-11-02 03:13:11-05:00 [transformers] Qwen3VL video processing does not apply the per-frame pixel cap the reference implementation (qwen-vl-utils) applies, so some videos cost far more tokens than they would there. In v5.22 the capped behavior will become the default and `cap_pixels_per_frame` will be removed. Pass `cap_pixels_per_frame=True` to adopt the reference behavior now, or `False` to keep the current behavior and silence this warning.
+2026-11-02 03:13:11-05:00 [transformers] The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': 248046}.
+2026-11-02 03:13:11-05:00 
+2026-11-02 03:13:11-05:00 [1A  0%|          | 0/12 [00:00<?, ?it/s]
+2026-11-02 03:14:31-05:00 [transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+2026-11-02 03:14:31-05:00 [transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+2026-11-02 03:15:28-05:00 
+2026-11-02 03:15:28-05:00 [1A2026-11-02 03:15:28-05:00   8%|▊         | 1/12 [02:16<25:01, 136.50s/it]
+2026-11-02 03:15:28-05:00 [1A2026-11-02 03:15:28-05:00                                                
+2026-11-02 03:15:28-05:00 {'loss': '1.558e-05', 'grad_norm': '1.93e-05', 'learning_rate': '5e-06', 'num_tokens': '1.587e+04', 'completions/mean_length': '2941', 'completions/min_length': '698', 'completions/max_length': '4330', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '1662', 'completions/min_terminated_length': '698', 'completions/max_terminated_length': '2626', 'tools/call_frequency': '9', 'tools/failure_frequency': '0.05556', 'rewards/PuzzleToolTRLEnv/mean': '0.08333', 'rewards/PuzzleToolTRLEnv/std': '0.09623', 'reward': '0.08333', 'reward_std': '0.09623', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.07099', 'sampling/sampling_logp_difference/max': '6.304', 'sampling/importance_sampling_ratio/min': '2.671e-28', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4554', 'clip_ratio/low_mean': '0.0003008', 'clip_ratio/high_mean': '0.001805', 'clip_ratio/region_mean': '0.002106', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0.002285', 'step_time': '134.2', 'epoch': '0.08333'}
+2026-11-02 03:15:28-05:00 [1A2026-11-02 03:15:28-05:00 
+2026-11-02 03:15:28-05:00 [1A  8%|▊         | 1/12 [02:16<25:01, 136.50s/it]
+2026-11-02 03:18:44-05:00 
+2026-11-02 03:18:44-05:00 [1A2026-11-02 03:18:44-05:00  17%|█▋        | 2/12 [05:32<28:36, 171.65s/it]
+2026-11-02 03:18:44-05:00 [1A2026-11-02 03:18:44-05:00                                                
+2026-11-02 03:18:44-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.583e-06', 'num_tokens': '3.599e+04', 'completions/mean_length': '4005', 'completions/min_length': '785', 'completions/max_length': '6006', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '2192', 'completions/min_terminated_length': '785', 'completions/max_terminated_length': '3600', 'tools/call_frequency': '7.25', 'tools/failure_frequency': '0.1379', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.06125', 'sampling/sampling_logp_difference/max': '3.633', 'sampling/importance_sampling_ratio/min': '5.034e-30', 'sampling/importance_sampling_ratio/mean': '0.5003', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.5366', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '193.8', 'epoch': '0.1667'}
+2026-11-02 03:18:44-05:00 [1A2026-11-02 03:18:44-05:00 
+2026-11-02 03:18:44-05:00 [1A 17%|█▋        | 2/12 [05:32<28:36, 171.65s/it]2026-11-02 03:21:17-05:00 
+2026-11-02 03:21:17-05:00 [1A2026-11-02 03:21:17-05:00  25%|██▌       | 3/12 [08:05<24:27, 163.06s/it]2026-11-02 03:21:17-05:00                                                
+2026-11-02 03:21:17-05:00 {'loss': '1.988e-29', 'grad_norm': '0', 'learning_rate': '4.167e-06', 'num_tokens': '5.744e+04', 'completions/mean_length': '4336', 'completions/min_length': '3385', 'completions/max_length': '5010', 'completions/clipped_ratio': '0.75', 'completions/mean_terminated_length': '3385', 'completions/min_terminated_length': '3385', 'completions/max_terminated_length': '3385', 'tools/call_frequency': '9.5', 'tools/failure_frequency': '0.02632', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.0663', 'sampling/sampling_logp_difference/max': '5.379', 'sampling/importance_sampling_ratio/min': '3.979e-29', 'sampling/importance_sampling_ratio/mean': '0.75', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.3766', 'clip_ratio/low_mean': '0.002363', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002363', 'clip_ratio/low_min': '0.002363', 'clip_ratio/high_max': '0', 'step_time': '150.6', 'epoch': '0.25'}
+2026-11-02 03:21:17-05:00 [1A2026-11-02 03:21:17-05:00 
+2026-11-02 03:21:17-05:00 [1A 25%|██▌       | 3/12 [08:05<24:27, 163.06s/it]2026-11-02 03:23:29-05:00 
+2026-11-02 03:23:29-05:00 [1A2026-11-02 03:23:29-05:00  33%|███▎      | 4/12 [10:18<20:07, 150.96s/it]2026-11-02 03:23:29-05:00                                                
+2026-11-02 03:23:29-05:00 {'loss': '1.231e-24', 'grad_norm': '0', 'learning_rate': '3.75e-06', 'num_tokens': '7.456e+04', 'completions/mean_length': '3255', 'completions/min_length': '1460', 'completions/max_length': '4610', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '2489', 'completions/min_terminated_length': '1460', 'completions/max_terminated_length': '3518', 'tools/call_frequency': '12.75', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.08333', 'rewards/PuzzleToolTRLEnv/std': '0.09623', 'reward': '0.08333', 'reward_std': '0.09623', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1019', 'sampling/sampling_logp_difference/max': '12.07', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.3819', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0.005625', 'clip_ratio/region_mean': '0.005625', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0.007959', 'step_time': '130.4', 'epoch': '0.3333'}
+2026-11-02 03:23:29-05:00 [1A2026-11-02 03:23:29-05:00 
+2026-11-02 03:23:29-05:00 [1A 33%|███▎      | 4/12 [10:18<20:07, 150.96s/it]2026-11-02 03:25:38-05:00 
+2026-11-02 03:25:38-05:00 [1A2026-11-02 03:25:38-05:00  42%|████▏     | 5/12 [12:26<16:39, 142.79s/it]
+2026-11-02 03:25:38-05:00 [1A2026-11-02 03:25:38-05:00                                                
+2026-11-02 03:25:38-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '3.333e-06', 'num_tokens': '9.095e+04', 'completions/mean_length': '3071', 'completions/min_length': '1866', 'completions/max_length': '5083', 'completions/clipped_ratio': '0.75', 'completions/mean_terminated_length': '5083', 'completions/min_terminated_length': '5083', 'completions/max_terminated_length': '5083', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0.08889', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.06037', 'sampling/sampling_logp_difference/max': '5.394', 'sampling/importance_sampling_ratio/min': '8.098e-39', 'sampling/importance_sampling_ratio/mean': '0.75', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4881', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '126.1', 'epoch': '0.4167'}
+2026-11-02 03:25:38-05:00 [1A2026-11-02 03:25:38-05:00 
+2026-11-02 03:25:38-05:00 [1A 42%|████▏     | 5/12 [12:26<16:39, 142.79s/it]2026-11-02 03:27:39-05:00 
+2026-11-02 03:27:39-05:00 [1A2026-11-02 03:27:39-05:00  50%|█████     | 6/12 [14:27<13:33, 135.52s/it]2026-11-02 03:27:39-05:00                                                
+2026-11-02 03:27:39-05:00 {'loss': '7.608e-32', 'grad_norm': '0', 'learning_rate': '2.917e-06', 'num_tokens': '1.066e+05', 'completions/mean_length': '2884', 'completions/min_length': '2287', 'completions/max_length': '4196', 'completions/clipped_ratio': '0.25', 'completions/mean_terminated_length': '2962', 'completions/min_terminated_length': '2287', 'completions/max_terminated_length': '4196', 'tools/call_frequency': '13.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.08333', 'rewards/PuzzleToolTRLEnv/std': '0.1667', 'reward': '0.08333', 'reward_std': '0.1667', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.0904', 'sampling/sampling_logp_difference/max': '7.915', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.25', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4164', 'clip_ratio/low_mean': '0.001238', 'clip_ratio/high_mean': '0.0007877', 'clip_ratio/region_mean': '0.002025', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0.002912', 'step_time': '118.9', 'epoch': '0.5'}
+2026-11-02 03:27:39-05:00 [1A2026-11-02 03:27:39-05:00 
+2026-11-02 03:27:39-05:00 [1A 50%|█████     | 6/12 [14:27<13:33, 135.52s/it]2026-11-02 03:30:45-05:00 
+2026-11-02 03:30:45-05:00 [1A2026-11-02 03:30:45-05:00  58%|█████▊    | 7/12 [17:33<12:40, 152.08s/it]
+2026-11-02 03:30:45-05:00 [1A2026-11-02 03:30:45-05:00                                                
+2026-11-02 03:30:45-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '2.5e-06', 'num_tokens': '1.288e+05', 'completions/mean_length': '4533', 'completions/min_length': '3140', 'completions/max_length': '5642', 'completions/clipped_ratio': '1', 'completions/mean_terminated_length': '0', 'completions/min_terminated_length': '0', 'completions/max_terminated_length': '0', 'tools/call_frequency': '10.5', 'tools/failure_frequency': '0.1429', 'rewards/PuzzleToolTRLEnv/mean': '0.2083', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.2083', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0', 'sampling/sampling_logp_difference/max': '0', 'sampling/importance_sampling_ratio/min': '1', 'sampling/importance_sampling_ratio/mean': '1', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': None, 'clip_ratio/high_max': None, 'step_time': '183.7', 'epoch': '0.5833'}
+2026-11-02 03:30:45-05:00 [1A2026-11-02 03:30:45-05:00 
+2026-11-02 03:30:45-05:00 [1A 58%|█████▊    | 7/12 [17:33<12:40, 152.08s/it]2026-11-02 03:33:36-05:00 
+2026-11-02 03:33:36-05:00 [1A2026-11-02 03:33:36-05:00  67%|██████▋   | 8/12 [20:24<10:31, 157.93s/it]2026-11-02 03:33:36-05:00                                                
+2026-11-02 03:33:36-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '2.083e-06', 'num_tokens': '1.434e+05', 'completions/mean_length': '2629', 'completions/min_length': '1124', 'completions/max_length': '4211', 'completions/clipped_ratio': '0.75', 'completions/mean_terminated_length': '1124', 'completions/min_terminated_length': '1124', 'completions/max_terminated_length': '1124', 'tools/call_frequency': '8.75', 'tools/failure_frequency': '0.02857', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.07277', 'sampling/sampling_logp_difference/max': '4.365', 'sampling/importance_sampling_ratio/min': '7.031e-17', 'sampling/importance_sampling_ratio/mean': '0.75', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4199', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '168.4', 'epoch': '0.6667'}
+2026-11-02 03:33:36-05:00 [1A2026-11-02 03:33:36-05:00 
+2026-11-02 03:33:36-05:00 [1A 67%|██████▋   | 8/12 [20:24<10:31, 157.93s/it]2026-11-02 03:35:56-05:00 
+2026-11-02 03:35:56-05:00 [1A2026-11-02 03:35:56-05:00  75%|███████▌  | 9/12 [22:44<07:37, 152.38s/it]2026-11-02 03:35:56-05:00                                                
+2026-11-02 03:35:56-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '1.667e-06', 'num_tokens': '1.6e+05', 'completions/mean_length': '3113', 'completions/min_length': '1350', 'completions/max_length': '4329', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '2011', 'completions/min_terminated_length': '1350', 'completions/max_terminated_length': '2672', 'tools/call_frequency': '10', 'tools/failure_frequency': '0.1', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.08984', 'sampling/sampling_logp_difference/max': '10.5', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4924', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '137.9', 'epoch': '0.75'}
+2026-11-02 03:35:56-05:00 [1A2026-11-02 03:35:56-05:00 
+2026-11-02 03:35:56-05:00 [1A 75%|███████▌  | 9/12 [22:44<07:37, 152.38s/it]2026-11-02 03:38:20-05:00 
+2026-11-02 03:38:20-05:00 [1A2026-11-02 03:38:20-05:00  83%|████████▎ | 10/12 [25:08<04:59, 149.87s/it]2026-11-02 03:38:20-05:00                                                 
+2026-11-02 03:38:20-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '1.25e-06', 'num_tokens': '1.781e+05', 'completions/mean_length': '3493', 'completions/min_length': '3086', 'completions/max_length': '4041', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3134', 'completions/min_terminated_length': '3086', 'completions/max_terminated_length': '3181', 'tools/call_frequency': '12.25', 'tools/failure_frequency': '0.06122', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1109', 'sampling/sampling_logp_difference/max': '8.894', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.5212', 'clip_ratio/low_mean': '0.002713', 'clip_ratio/high_mean': '0.001755', 'clip_ratio/region_mean': '0.004468', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0.003564', 'step_time': '142', 'epoch': '0.8333'}
+2026-11-02 03:38:20-05:00 [1A2026-11-02 03:38:20-05:00 
+2026-11-02 03:38:20-05:00 [1A 83%|████████▎ | 10/12 [25:08<04:59, 149.87s/it]2026-11-02 03:40:23-05:00 
+2026-11-02 03:40:23-05:00 ==========
+2026-11-02 03:40:23-05:00 == CUDA ==
+2026-11-02 03:40:23-05:00 ==========
+2026-11-02 03:40:23-05:00 
+2026-11-02 03:40:23-05:00 CUDA Version 12.8.1
+2026-11-02 03:40:23-05:00 
+2026-11-02 03:40:23-05:00 Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+2026-11-02 03:40:23-05:00 
+2026-11-02 03:40:23-05:00 This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+2026-11-02 03:40:23-05:00 By pulling and using the container, you accept the terms and conditions of this license:
+2026-11-02 03:40:23-05:00 https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+2026-11-02 03:40:23-05:00 
+2026-11-02 03:40:23-05:00 A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+2026-11-02 03:40:23-05:00 
+2026-11-02 03:40:55-05:00 
+2026-11-02 03:40:55-05:00 [1A2026-11-02 03:40:55-05:00  92%|█████████▏| 11/12 [27:43<02:31, 151.33s/it]2026-11-02 03:40:55-05:00                                                 
+2026-11-02 03:40:55-05:00 {'loss': '0.0008828', 'grad_norm': '0.001722', 'learning_rate': '8.333e-07', 'num_tokens': '1.945e+05', 'completions/mean_length': '3071', 'completions/min_length': '694', 'completions/max_length': '5221', 'completions/clipped_ratio': '0.75', 'completions/mean_terminated_length': '694', 'completions/min_terminated_length': '694', 'completions/max_terminated_length': '694', 'tools/call_frequency': '11', 'tools/failure_frequency': '0.09091', 'rewards/PuzzleToolTRLEnv/mean': '0.125', 'rewards/PuzzleToolTRLEnv/std': '0.1596', 'reward': '0.125', 'reward_std': '0.1596', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.05568', 'sampling/sampling_logp_difference/max': '1.716', 'sampling/importance_sampling_ratio/min': '0.001122', 'sampling/importance_sampling_ratio/mean': '0.7503', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.5421', 'clip_ratio/low_mean': '0.002882', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002882', 'clip_ratio/low_min': '0.002882', 'clip_ratio/high_max': '0', 'step_time': '152.1', 'epoch': '0.9167'}
+2026-11-02 03:40:55-05:00 [1A2026-11-02 03:40:55-05:00 
+2026-11-02 03:40:55-05:00 [1A 92%|█████████▏| 11/12 [27:43<02:31, 151.33s/it]2026-11-02 03:42:48-05:00 
+2026-11-02 03:42:48-05:00 [1A2026-11-02 03:42:48-05:00 100%|██████████| 12/12 [29:37<00:00, 139.86s/it]2026-11-02 03:42:48-05:00                                                 
+2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+2026-11-02 03:42:48-05:00 [1A2026-11-02 03:42:48-05:00 
+2026-11-02 03:42:48-05:00 [1A100%|██████████| 12/12 [29:37<00:00, 139.86s/it]
+2026-11-02 03:42:50-05:00 2026-11-02 03:42:50-05:00                                                 
+2026-11-02 03:42:50-05:00 {'train_runtime': '1779', 'train_samples_per_second': '0.027', 'train_steps_per_second': '0.007', 'train_loss': '7.486e-05', 'epoch': '1'}
+2026-11-02 03:42:50-05:00 [1A2026-11-02 03:42:50-05:00 
+2026-11-02 03:42:50-05:00 [1A2026-11-02 03:42:50-05:00 100%|██████████| 12/12 [29:38<00:00, 139.86s/it]
+2026-11-02 03:42:50-05:00 [1A2026-11-02 03:42:50-05:00 100%|██████████| 12/12 [29:38<00:00, 148.23s/it]
+2026-11-02 03:42:59-05:00 Saved trained adapter → /out/grpo_smoke/Qwen_Qwen3.5-9B/adapter_trained sha256=9300bb09b088854940554a49a1818d214ed0822051adea4bd89c682cfcfde204
+2026-11-02 03:42:59-05:00 
+2026-11-02 03:42:59-05:00 [1AWriting model shards:   0%|          | 0/1 [00:00<?, ?it/s]2026-11-02 03:43:41-05:00 
+2026-11-02 03:43:41-05:00 [1A2026-11-02 03:43:41-05:00 Writing model shards: 100%|██████████| 1/1 [00:42<00:00, 42.08s/it]2026-11-02 03:43:41-05:00 Writing model shards: 100%|██████████| 1/1 [00:42<00:00, 42.08s/it]

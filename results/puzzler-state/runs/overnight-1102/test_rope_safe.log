@@ -1,0 +1,15 @@
+test_list (tests.test_rope_safe.AsIntListTests.test_list) ... ok
+test_none (tests.test_rope_safe.AsIntListTests.test_none) ... ok
+test_tensor (tests.test_rope_safe.AsIntListTests.test_tensor) ... ok
+test_empty_grid_dropped (tests.test_rope_safe.DropMismatchTests.test_empty_grid_dropped) ... ok
+test_match_kept (tests.test_rope_safe.DropMismatchTests.test_match_kept) ... ok
+test_mismatch_dropped (tests.test_rope_safe.DropMismatchTests.test_mismatch_dropped) ... ok
+test_last_sample (tests.test_rope_safe.SliceVisionTests.test_last_sample) ... ok
+test_nonzero_sample_gets_vision (tests.test_rope_safe.SliceVisionTests.test_nonzero_sample_gets_vision) ... ok
+test_tensor_num_images (tests.test_rope_safe.SliceVisionTests.test_tensor_num_images) ... ok
+test_zero_image_sample_omits_vision (tests.test_rope_safe.SliceVisionTests.test_zero_image_sample_omits_vision) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.043s
+
+OK

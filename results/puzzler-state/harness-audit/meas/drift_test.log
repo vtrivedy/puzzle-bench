@@ -1,0 +1,25 @@
+A. hub template prefix-preserving: True
+A. TRL swaps in training template: True | starts with: {#- Training variant of the Qwen3.5 chat template, Think fla
+B. view_board               args=[{'target': 'board'}] hub_equal=True train_equal=True
+B. view_grid_bool           args=[{'target': 'board', 'cells': [0, 0, 2, 2], 'grid': True}] hub_equal=False train_equal=False
+   emitted   : '<tool_call>\n<function=view>\n<parameter=target>\nboard\n</parameter>\n<parameter=cells>\n[0,0,2,2]\n</parameter>\n<parameter=grid>\ntrue\n</parameter>\n</function>\n</tool_call>'
+   hub render: '<tool_call>\n<function=view>\n<parameter=target>\nboard\n</parameter>\n<parameter=cells>\n[0, 0, 2, 2]\n</parameter>\n<parameter=grid>\nTrue\n</parameter>\n</function>\n</tool_call><|im_end|>\n'
+B. view_pieces_zoom_float   args=[{'target': 'pieces', 'ids': ['P001', 'P002'], 'layout': 'sheet', 'zoom': 2.0}] hub_equal=True train_equal=True
+B. edit_compact_json        args=[{'placements': [{'id': 'P001', 'row': 0, 'col': 1, 'rotate_cw': 90}]}] hub_equal=False train_equal=False
+   emitted   : '<tool_call>\n<function=edit_board>\n<parameter=placements>\n[{"id":"P001","row":0,"col":1,"rotate_cw":90}]\n</parameter>\n</function>\n</tool_call>'
+   hub render: '<tool_call>\n<function=edit_board>\n<parameter=placements>\n[{"id": "P001", "row": 0, "col": 1, "rotate_cw": 90}]\n</parameter>\n</function>\n</tool_call><|im_end|>\n'
+B. undo_bool                args=[{'undo': True}] hub_equal=False train_equal=False
+   emitted   : '<tool_call>\n<function=edit_board>\n<parameter=undo>\ntrue\n</parameter>\n</function>\n</tool_call>'
+   hub render: '<tool_call>\n<function=edit_board>\n<parameter=undo>\nTrue\n</parameter>\n</function>\n</tool_call><|im_end|>\n'
+B. text_then_call           args=[{'target': 'tray', 'page': 0}] hub_equal=True train_equal=True
+B. submit_noargs            args=[{}] hub_equal=True train_equal=True
+C. concat(train tmpl) len=3006 vs rerender[hub] len=3009 identical=False first_diff_at=2191
+   concat  : '\n\n</think>\n\n<tool_call>\n<function=view>\n<parameter=target>\nboard\n</parameter>\n<parameter=cells>\n[0,0,2,2]\n</parameter>\n<parameter=grid>\ntrue\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n{"target": "board'
+   rerender: '\n\n</think>\n\n<tool_call>\n<function=view>\n<parameter=target>\nboard\n</parameter>\n<parameter=cells>\n[0, 0, 2, 2]\n</parameter>\n<parameter=grid>\nTrue\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n{"target'
+C. concat(train tmpl) len=3006 vs rerender[trl_training] len=3009 identical=False first_diff_at=2191
+   concat  : '\n\n</think>\n\n<tool_call>\n<function=view>\n<parameter=target>\nboard\n</parameter>\n<parameter=cells>\n[0,0,2,2]\n</parameter>\n<parameter=grid>\ntrue\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n{"target": "board'
+   rerender: '\n\n</think>\n\n<tool_call>\n<function=view>\n<parameter=target>\nboard\n</parameter>\n<parameter=cells>\n[0, 0, 2, 2]\n</parameter>\n<parameter=grid>\nTrue\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n{"target'
+C. concat(train tmpl) len=3006 vs rerender[hub+run_clock] len=3061 identical=False first_diff_at=1712
+   concat  : ' user about function calls\n</IMPORTANT>\n\nYou are solving a picture puzzle.<|im_end|>\n<|im_start|>user\nSolve it.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nI will look at the tray first.\n\n<tool_call>\n<function=view>\n<parameter=target>\ntray\n</parameter>\n<parameter=page>\n0\n'
+   rerender: ' user about function calls\n</IMPORTANT>\n\nYou are solving a picture puzzle.<|im_end|>\n<|im_start|>user\nSolve it.<|im_end|>\n<|im_start|>assistant\nI will look at the tray first.\n\n<tool_call>\n<function=view>\n<parameter=target>\ntray\n</parameter>\n<parameter=page>\n0\n</parameter>\n'
+D. with Run-clock user messages: assistant turns rendered with <think> block = 1 of 2 (+1 for generation prompt)

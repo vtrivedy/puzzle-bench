@@ -1,0 +1,65 @@
+test_train_eval_disjoint (tests.test_curriculum_split.CurriculumSplitTests.test_train_eval_disjoint) ... ok
+test_train_piece_counts_le_64 (tests.test_curriculum_split.CurriculumSplitTests.test_train_piece_counts_le_64) ... ok
+test_do_nothing_floor_zero_delta_std (tests.test_curriculum_split.PrefillBehaviourTests.test_do_nothing_floor_zero_delta_std)
+Shared prefill + submit-immediately → reward deltas all 0 → std 0. ... /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-wbnlgi6p'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-lp9b39hn'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-iufsb_9d'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-5ffs65mv'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-1wja0bwy'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-_1e0rb9r'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-qeb5r7q8'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-48pgfxx5'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_positive_one_piece_delta (tests.test_curriculum_split.PrefillBehaviourTests.test_positive_one_piece_delta)
+Placing one correct unplaced piece after prefill → Δ = +1/n. ... /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-ce25wpu8'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_random_policy_can_make_nonzero_std (tests.test_curriculum_split.PrefillBehaviourTests.test_random_policy_can_make_nonzero_std)
+After shared prefill, scrambling placed pieces yields nonzero delta std. ... /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-sqcco9ik'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-cm43_u7v'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-0k6v64qj'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-8267mz_3'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-y_lum57v'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-ensmwbdv'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-m0j17pnt'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-8zni807z'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_refuse_prefill_on_eval (tests.test_curriculum_split.PrefillBehaviourTests.test_refuse_prefill_on_eval) ... /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-hz4qfr_c'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_same_seed_same_placement_ids (tests.test_curriculum_split.PrefillBehaviourTests.test_same_seed_same_placement_ids) ... ok
+test_rope_safe (unittest.loader._FailedTest.test_rope_safe) ... ERROR
+
+======================================================================
+ERROR: test_rope_safe (unittest.loader._FailedTest.test_rope_safe)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_rope_safe
+Traceback (most recent call last):
+  File "/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/jigsaw-bench-c0-calibration/tests/test_rope_safe.py", line 6, in <module>
+    import torch
+ModuleNotFoundError: No module named 'torch'
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.802s
+
+FAILED (errors=1)

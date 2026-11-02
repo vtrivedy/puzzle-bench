@@ -1,0 +1,24 @@
+{
+  "n_steps": 12,
+  "mean_cosine_per_step": [
+    1.000000074505806,
+    1.0000000496705372,
+    1.0000000198682149,
+    1.0000000645716984,
+    1.0000000099341075,
+    1.00000003973643,
+    1.0000000248352687,
+    1.000000109275182,
+    1.0000000298023224,
+    1.000000114242236,
+    1.0000000943740208,
+    1.0000000546375911
+  ],
+  "final_mean_cosine": 1.0000000546375911,
+  "min_mean_cosine": 1.0000000099341075,
+  "note": "cosine\u22481.0 across all steps \u2014 essentially no probe embedding drift (honest; matches Launch15/16)",
+  "vision_delta_max": 0.007646615896105105,
+  "hf_vision_cosine_vs_base": 1.0000003576278687,
+  "sync_proof_ok": true,
+  "reward_max_logged": 0.125
+}

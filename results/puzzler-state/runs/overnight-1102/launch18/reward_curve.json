@@ -1,0 +1,62 @@
+[
+  {
+    "epoch": 0.08333,
+    "reward": 0.08333,
+    "reward_std": 0.09623
+  },
+  {
+    "epoch": 0.1667,
+    "reward": 0.0,
+    "reward_std": 0.0
+  },
+  {
+    "epoch": 0.25,
+    "reward": 0.04167,
+    "reward_std": 0.08333
+  },
+  {
+    "epoch": 0.3333,
+    "reward": 0.08333,
+    "reward_std": 0.09623
+  },
+  {
+    "epoch": 0.4167,
+    "reward": 0.0,
+    "reward_std": 0.0
+  },
+  {
+    "epoch": 0.5,
+    "reward": 0.08333,
+    "reward_std": 0.1667
+  },
+  {
+    "epoch": 0.5833,
+    "reward": 0.2083,
+    "reward_std": 0.08333
+  },
+  {
+    "epoch": 0.6667,
+    "reward": 0.0,
+    "reward_std": 0.0
+  },
+  {
+    "epoch": 0.75,
+    "reward": 0.0,
+    "reward_std": 0.0
+  },
+  {
+    "epoch": 0.8333,
+    "reward": 0.04167,
+    "reward_std": 0.08333
+  },
+  {
+    "epoch": 0.9167,
+    "reward": 0.125,
+    "reward_std": 0.1596
+  },
+  {
+    "epoch": 1.0,
+    "reward": 0.04167,
+    "reward_std": 0.08333
+  }
+]

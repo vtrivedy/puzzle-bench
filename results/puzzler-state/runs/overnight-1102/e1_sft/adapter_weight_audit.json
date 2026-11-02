@@ -1,0 +1,64 @@
+{
+  "n_keys": 568,
+  "vision_lora_A_n": 98,
+  "vision_lora_B_n": 98,
+  "vision_lora_B_nonzero": 0,
+  "lm_lora_A_n": 186,
+  "lm_lora_B_n": 186,
+  "lm_lora_B_nonzero": 186,
+  "top_vision_B": [
+    [
+      "base_model.model.model.visual.blocks.0.attn.proj.lora_B.weight",
+      0.0
+    ],
+    [
+      "base_model.model.model.visual.blocks.0.attn.qkv.lora_B.weight",
+      0.0
+    ],
+    [
+      "base_model.model.model.visual.blocks.0.mlp.linear_fc1.lora_B.weight",
+      0.0
+    ],
+    [
+      "base_model.model.model.visual.blocks.0.mlp.linear_fc2.lora_B.weight",
+      0.0
+    ],
+    [
+      "base_model.model.model.visual.blocks.1.attn.proj.lora_B.weight",
+      0.0
+    ],
+    [
+      "base_model.model.model.visual.blocks.1.attn.qkv.lora_B.weight",
+      0.0
+    ]
+  ],
+  "max_vision_B_norm": 0.0,
+  "top_lm_B": [
+    [
+      "base_model.model.model.language_model.layers.18.mlp.up_proj.lora_B.weight",
+      0.006385296117514372
+    ],
+    [
+      "base_model.model.model.language_model.layers.20.mlp.gate_proj.lora_B.weight",
+      0.006344302091747522
+    ],
+    [
+      "base_model.model.model.language_model.layers.22.mlp.up_proj.lora_B.weight",
+      0.006337182596325874
+    ],
+    [
+      "base_model.model.model.language_model.layers.16.mlp.up_proj.lora_B.weight",
+      0.006315180566161871
+    ],
+    [
+      "base_model.model.model.language_model.layers.12.mlp.up_proj.lora_B.weight",
+      0.0063128359615802765
+    ],
+    [
+      "base_model.model.model.language_model.layers.11.mlp.up_proj.lora_B.weight",
+      0.006307963747531176
+    ]
+  ],
+  "max_lm_B_norm": 0.006385296117514372,
+  "verdict": "VISION_STILL_ZERO (text-only SFT likely skipped vision forward)"
+}

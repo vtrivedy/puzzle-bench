@@ -1,0 +1,152 @@
+{
+  "n_steps": 12,
+  "per_step": [
+    {
+      "epoch": 0.08333,
+      "reward": 0.08333,
+      "reward_std": 0.09623,
+      "tools": 9.0,
+      "tool_fail": 0.05556,
+      "clipped": 0.5,
+      "entropy": 0.4554,
+      "mean_len": 2941.0,
+      "logp_diff": 0.07099,
+      "is_ratio": 0.5
+    },
+    {
+      "epoch": 0.1667,
+      "reward": 0.0,
+      "reward_std": 0.0,
+      "tools": 7.25,
+      "tool_fail": 0.1379,
+      "clipped": 0.5,
+      "entropy": 0.5366,
+      "mean_len": 4005.0,
+      "logp_diff": 0.06125,
+      "is_ratio": 0.5003
+    },
+    {
+      "epoch": 0.25,
+      "reward": 0.04167,
+      "reward_std": 0.08333,
+      "tools": 9.5,
+      "tool_fail": 0.02632,
+      "clipped": 0.75,
+      "entropy": 0.3766,
+      "mean_len": 4336.0,
+      "logp_diff": 0.0663,
+      "is_ratio": 0.75
+    },
+    {
+      "epoch": 0.3333,
+      "reward": 0.08333,
+      "reward_std": 0.09623,
+      "tools": 12.75,
+      "tool_fail": 0.0,
+      "clipped": 0.5,
+      "entropy": 0.3819,
+      "mean_len": 3255.0,
+      "logp_diff": 0.1019,
+      "is_ratio": 0.5
+    },
+    {
+      "epoch": 0.4167,
+      "reward": 0.0,
+      "reward_std": 0.0,
+      "tools": 11.25,
+      "tool_fail": 0.08889,
+      "clipped": 0.75,
+      "entropy": 0.4881,
+      "mean_len": 3071.0,
+      "logp_diff": 0.06037,
+      "is_ratio": 0.75
+    },
+    {
+      "epoch": 0.5,
+      "reward": 0.08333,
+      "reward_std": 0.1667,
+      "tools": 13.25,
+      "tool_fail": 0.0,
+      "clipped": 0.25,
+      "entropy": 0.4164,
+      "mean_len": 2884.0,
+      "logp_diff": 0.0904,
+      "is_ratio": 0.25
+    },
+    {
+      "epoch": 0.5833,
+      "reward": 0.2083,
+      "reward_std": 0.08333,
+      "tools": 10.5,
+      "tool_fail": 0.1429,
+      "clipped": 1.0,
+      "entropy": 0.0,
+      "mean_len": 4533.0,
+      "logp_diff": 0.0,
+      "is_ratio": 1.0
+    },
+    {
+      "epoch": 0.6667,
+      "reward": 0.0,
+      "reward_std": 0.0,
+      "tools": 8.75,
+      "tool_fail": 0.02857,
+      "clipped": 0.75,
+      "entropy": 0.4199,
+      "mean_len": 2629.0,
+      "logp_diff": 0.07277,
+      "is_ratio": 0.75
+    },
+    {
+      "epoch": 0.75,
+      "reward": 0.0,
+      "reward_std": 0.0,
+      "tools": 10.0,
+      "tool_fail": 0.1,
+      "clipped": 0.5,
+      "entropy": 0.4924,
+      "mean_len": 3113.0,
+      "logp_diff": 0.08984,
+      "is_ratio": 0.5
+    },
+    {
+      "epoch": 0.8333,
+      "reward": 0.04167,
+      "reward_std": 0.08333,
+      "tools": 12.25,
+      "tool_fail": 0.06122,
+      "clipped": 0.5,
+      "entropy": 0.5212,
+      "mean_len": 3493.0,
+      "logp_diff": 0.1109,
+      "is_ratio": 0.5
+    },
+    {
+      "epoch": 0.9167,
+      "reward": 0.125,
+      "reward_std": 0.1596,
+      "tools": 11.0,
+      "tool_fail": 0.09091,
+      "clipped": 0.75,
+      "entropy": 0.5421,
+      "mean_len": 3071.0,
+      "logp_diff": 0.05568,
+      "is_ratio": 0.7503
+    },
+    {
+      "epoch": 1.0,
+      "reward": 0.04167,
+      "reward_std": 0.08333,
+      "tools": 11.25,
+      "tool_fail": 0.0,
+      "clipped": 0.5,
+      "entropy": 0.4596,
+      "mean_len": 3176.0,
+      "logp_diff": 0.1089,
+      "is_ratio": 0.5
+    }
+  ],
+  "early_avg_tools": 8.583333333333334,
+  "late_avg_tools": 11.5,
+  "note": "Training metrics only; sealed-eval transcript tool sequences need episode dumps if available."
+}

@@ -1,0 +1,11 @@
+{
+  "in_container_sync_file": "launch18/sync_proof_after_recheck.json",
+  "in_container_result": "FAIL",
+  "in_container_reason": "Free memory 33.16/79.17 GiB < desired util 0.45 (35.63 GiB). safetensors_ok=True; failure is VRAM floor for starting a second vLLM, not a weight-merge bug. Phase-B learning-signal PASS in same run.",
+  "fresh_container_recheck_file": "launch18/sync_recheck.json",
+  "fresh_container_app": "ap-vOONLwThPDs6ct9XHZDVaZ",
+  "fresh_container_result": "PASS",
+  "fresh_container_delta": 0.00020092599153542778,
+  "note": "launch18/sync_proof.json was overwritten with the recheck PASS payload; use sync_proof_after_recheck.json for the original FAIL and sync_recheck.json for the authoritative PASS.",
+  "report_json_ok_false_reason": "report.ok mirrors the original in-container gate; authoritative sync for 9B is sync_recheck.ok=true"
+}

@@ -1,0 +1,44 @@
+2026-11-02 03:56:15-05:00 
+2026-11-02 03:56:15-05:00 ==========
+2026-11-02 03:56:15-05:00 == CUDA ==
+2026-11-02 03:56:15-05:00 ==========
+2026-11-02 03:56:15-05:00 
+2026-11-02 03:56:15-05:00 CUDA Version 12.8.1
+2026-11-02 03:56:15-05:00 
+2026-11-02 03:56:15-05:00 Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+2026-11-02 03:56:15-05:00 
+2026-11-02 03:56:15-05:00 This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+2026-11-02 03:56:15-05:00 By pulling and using the container, you accept the terms and conditions of this license:
+2026-11-02 03:56:15-05:00 https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+2026-11-02 03:56:15-05:00 
+2026-11-02 03:56:15-05:00 A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+2026-11-02 03:56:15-05:00 
+2026-11-02 03:56:20-05:00 
+2026-11-02 03:56:20-05:00 [1A2026-11-02 03:56:20-05:00 Fetching 16 files:   0%|          | 0/16 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-02 03:56:20-05:00 
+2026-11-02 03:56:20-05:00 [1A2026-11-02 03:56:20-05:00 Fetching 16 files:   6%|▋         | 1/16 [00:00<00:02,  5.88it/s]
+2026-11-02 03:56:20-05:00 [1AFetching 16 files:  38%|███▊      | 6/16 [00:00<00:00, 22.92it/s]
+2026-11-02 03:56:21-05:00 
+2026-11-02 03:56:21-05:00 [1AFetching 16 files:  56%|█████▋    | 9/16 [00:00<00:00, 21.02it/s]
+2026-11-02 03:56:22-05:00 
+2026-11-02 03:56:22-05:00 [1AFetching 16 files:  75%|███████▌  | 12/16 [00:01<00:00,  6.82it/s]
+2026-11-02 03:56:40-05:00 
+2026-11-02 03:56:40-05:00 [1A2026-11-02 03:56:40-05:00 Fetching 16 files:  81%|████████▏ | 13/16 [00:19<00:00,  6.82it/s]
+2026-11-02 03:56:40-05:00 [1AFetching 16 files:  88%|████████▊ | 14/16 [00:20<00:05,  2.59s/it]2026-11-02 03:56:46-05:00 
+2026-11-02 03:56:46-05:00 [1AFetching 16 files:  94%|█████████▍| 15/16 [00:25<00:03,  3.09s/it]
+2026-11-02 03:56:50-05:00 
+2026-11-02 03:56:50-05:00 [1A2026-11-02 03:56:50-05:00 Fetching 16 files: 100%|██████████| 16/16 [00:29<00:00,  3.24s/it]
+2026-11-02 03:56:50-05:00 [1A2026-11-02 03:56:50-05:00 Fetching 16 files: 100%|██████████| 16/16 [00:29<00:00,  1.85s/it]
+2026-11-02 04:02:18-05:00 Traceback (most recent call last):
+2026-11-02 04:02:18-05:00   File "/pkg/modal/_runtime/container_io_manager.py", line 987, in handle_input_exception
+2026-11-02 04:02:18-05:00     yield
+2026-11-02 04:02:18-05:00   File "/pkg/modal/_container_entrypoint.py", line 189, in run_input_sync
+2026-11-02 04:02:18-05:00     values = io_context.call_function_sync()
+2026-11-02 04:02:18-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-02 04:02:18-05:00   File "/pkg/modal/_runtime/container_io_manager.py", line 266, in call_function_sync
+2026-11-02 04:02:18-05:00     expected_value_or_values = self.finalized_function.callable(*args, **kwargs)
+2026-11-02 04:02:18-05:00                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-02 04:02:18-05:00   File "/root/sync_recheck.py", line 176, in recheck
+2026-11-02 04:02:18-05:00     gate = evaluate_sync_gate(
+2026-11-02 04:02:18-05:00            ^^^^^^^^^^^^^^^^^^^
+2026-11-02 04:02:18-05:00 TypeError: evaluate_sync_gate() got an unexpected keyword argument 'safetensors_ok'

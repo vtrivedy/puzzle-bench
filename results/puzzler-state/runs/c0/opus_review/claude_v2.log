@@ -1,0 +1,29 @@
+I finished the review, but I couldn't write `FINDINGS_v2.md`. The write to `/workspace/puzzler-state/runs/c0/opus_review/` needs permission I don't have. I also couldn't read `PLAN-v3.md` or `GO_NO_GO.md` for the same reason, so nothing below is checked against them. The full document is drafted (summary, findings table, checklist verdicts, per-finding fixes, open questions); grant write access to that directory and I'll save it as written.
+
+A new commit (`6bd8f60`, smoke pass/fail logic) landed on the branch while I was reviewing, so the review covers it too. I didn't run anything. TRL, transformers and vLLM aren't installed here, so claims about their behaviour are tagged **[verify]** in the document.
+
+**Verdict: not ready to train. Four blockers:**
+
+1. **The smoke can report success without any evidence from vLLM** (`scripts/c0/grpo_smoke.py:465-501`). Since `6bd8f60`, any nonzero vision LoRA change counts as proof that vLLM got the new weights (`or vision_delta_max > 0.0`), even if vLLM crashed. `vllm_vision_embedding_ok is True` also counts, though it only means an embedding was extracted, not that it changed.
+2. **The GRPO trainer gets no reward function** (`grpo_smoke.py:283-292`). Nothing passes `reward_funcs` or calls `PuzzleToolTRLEnv.get_reward()`. The trainer either fails at construction or trains with no oriented_accuracy reward. The fix is a reward function that returns `env.get_reward()` for each environment.
+3. **The weight-sync check tests the wrong thing.** It only loads the merged checkpoint into a fresh vLLM after training. It never checks that TRL pushes updated vision weights to the rollout engine between steps. Also, a 2-step update is too small to survive merging into bf16 weights, so a working sync and a broken one look the same.
+4. **The vision fingerprint likely measures the wrong tensor** (`jigsawbench/rl/vision_probe.py:115`). `unwrap_vision_tensor` prefers `last_hidden_state`, which in transformers v5 is probably the output before the merger **[verify]**. Merger changes would then be invisible, and the HF fingerprint wouldn't have the same size as vLLM's.
+
+**Also high priority before a real run:**
+- Nothing proves that images returned by tools become image tokens in TRL's training pass, or that the model's sampled tokens match the tokens it is trained on across tool turns.
+- The TRL metrics (`frac_reward_zero_std`, importance-sampling stats) are read from `train_out.metrics`, which doesn't contain them, so they are always None. They're in `trainer.state.log_history`.
+- The smoke settings (2 rollouts per group, one task, 2048-token completions with 576-token images) will likely produce zero gradient.
+- trl, transformers, peft and torch are unpinned.
+- The `full_ft` arm turns on 0 parameters because module names lack the PEFT prefix (`jigsawbench/rl/lora_targets.py:111`).
+- The frozen ablation can never pass the smoke, because it still requires vision to have changed (`grpo_smoke.py:505`).
+
+**Checklist items that pass:**
+- The two learning-rate groups do reach the optimizer.
+- The reward mapping in `rl_reward_from_grade` is correct (partial for valid submissions, Harbor score stays binary); it just isn't connected (blocker 2).
+- dapo loss, importance-sampling correction and truncation masking are set.
+- The exact vLLM wheel URL is used, though no check confirms the installed version matches it.
+- `reasoning_content` is kept.
+
+Thinking is set in three places that can disagree (two in `tasks.json`, plus the smoke's default of off).
+
+The document ends with six open questions for you. The main ones: whether a deliberately large perturbation is acceptable as the in-loop sync proof, whether to merge in bf16 or fp32, and whether to apply LoRA to the deepstack mergers and the small GDN gate projections.

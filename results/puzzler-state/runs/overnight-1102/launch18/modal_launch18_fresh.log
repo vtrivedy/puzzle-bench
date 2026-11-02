@@ -1,0 +1,105 @@
+========
+== CUDA ==
+==========
+
+CUDA Version 12.8.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+/usr/local/lib/python3.12/site-packages/trl/generation/__init__.py:22: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  if is_vllm_available():
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:42: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  if is_vllm_available():
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:48: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  _HAS_STATEFUL_TRAINER_ENGINE = is_vllm_available(min_version="0.28.0")
+W1102 08:09:33.155000 2 site-packages/torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1102 08:09:33.161000 2 site-packages/torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1102 08:09:33.162000 2 site-packages/torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:57: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  _HAS_GENERATE_LOGPROBS = is_vllm_available(min_version="0.32.0")
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:61: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  _HAS_RESET_PREFIX_CACHE_SUCCESS = is_vllm_available(min_version="0.26.0")
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_generation.py:42: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  if is_vllm_available():
+/usr/local/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `snapshot_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+
+[1AFetching 16 files:   0%|          | 0/16 [00:00<?, ?it/s]
+[1AFetching 16 files:   6%|▋         | 1/16 [00:00<00:02,  5.51it/s]
+[1AFetching 16 files:  38%|███▊      | 6/16 [00:00<00:00, 22.96it/s]
+[1AFetching 16 files:  56%|█████▋    | 9/16 [00:00<00:00, 21.39it/s]
+[1AFetching 16 files:  75%|███████▌  | 12/16 [00:00<00:00, 11.08it/s]
+[1AFetching 16 files:  75%|███████▌  | 12/16 [00:20<00:00, 11.08it/s]
+[1AFetching 16 files:  81%|████████▏ | 13/16 [01:00<00:27,  9.24s/it]
+[1AFetching 16 files:  88%|████████▊ | 14/16 [01:22<00:22, 11.47s/it]
+[1AFetching 16 files:  94%|█████████▍| 15/16 [01:36<00:12, 12.06s/it]
+[1AFetching 16 files: 100%|██████████| 16/16 [01:37<00:00,  9.55s/it]Fetching 16 files: 100%|██████████| 16/16 [01:37<00:00,  6.11s/it]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+[1ALoading weights:   0%|          | 0/760 [00:00<?, ?it/s]
+[1ALoading weights:   0%|          | 1/760 [00:00<01:32,  8.23it/s]
+[1ALoading weights:   0%|          | 2/760 [00:00<02:07,  5.94it/s]
+[1ALoading weights:   4%|▎         | 28/760 [00:00<00:08, 88.48it/s]
+[1ALoading weights:   7%|▋         | 53/760 [00:00<00:05, 139.41it/s]
+[1ALoading weights:  11%|█         | 82/760 [00:00<00:03, 183.60it/s]
+[1ALoading weights:  15%|█▌        | 115/760 [00:00<00:02, 227.21it/s]
+[1ALoading weights:  19%|█▉        | 146/760 [00:00<00:02, 251.13it/s]
+[1ALoading weights:  23%|██▎       | 173/760 [00:00<00:02, 242.96it/s]
+[1ALoading weights:  26%|██▋       | 201/760 [00:01<00:02, 253.20it/s]
+[1ALoading weights:  30%|███       | 228/760 [00:01<00:02, 250.36it/s]
+[1ALoading weights:  33%|███▎      | 254/760 [00:01<00:02, 246.55it/s]
+[1ALoading weights:  37%|███▋      | 280/760 [00:01<00:02, 238.35it/s]
+[1ALoading weights:  41%|████      | 311/760 [00:01<00:01, 254.01it/s]
+[1ALoading weights:  45%|████▌     | 345/760 [00:01<00:01, 275.57it/s]
+[1ALoading weights:  49%|████▉     | 373/760 [00:01<00:01, 256.50it/s]
+[1ALoading weights:  53%|█████▎    | 400/760 [00:01<00:01, 254.80it/s]
+[1ALoading weights:  56%|█████▌    | 426/760 [00:01<00:01, 255.40it/s]
+[1ALoading weights:  85%|████████▌ | 648/760 [00:02<00:00, 809.68it/s]
+[1ALoading weights: 100%|██████████| 760/760 [00:02<00:00, 362.80it/s]
+trainable params: 25,632,512 || all params: 9,435,446,256 || trainable%: 0.2717
+[RANK 0] Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_generation.py:303: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  if not is_vllm_available():
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:00<00:01,  1.78it/s]
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:01<00:01,  1.82it/s]
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:01<00:00,  1.81it/s]
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:02<00:00,  1.94it/s]
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:02<00:00,  1.89it/s]
+
+
+[1ACapturing CUDA graphs (PIECEWISE):   0%|          | 0/4 [00:00<?, ?it/s]
+[1ACapturing CUDA graphs (PIECEWISE):  25%|██▌       | 1/4 [00:00<00:02,  1.17it/s]
+[1ACapturing CUDA graphs (PIECEWISE):  50%|█████     | 2/4 [00:01<00:01,  1.64it/s]
+[1ACapturing CUDA graphs (PIECEWISE): 100%|██████████| 4/4 [00:01<00:00,  3.17it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 4/4 [00:01<00:00,  2.54it/s]
+
+[1ACapturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]
+[1ACapturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 16.74it/s]
+[1ACapturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 16.72it/s]
+2026-11-02 08:12:48,593 - INFO - autotuner.py:1048 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+2026-11-02 08:12:48,888 - INFO - autotune_cache.py:495 - flashinfer.jit: [Autotuner]: Managed autotune cache attached for this process: ManagedAutotuneCache(env_dir='/root/.cache/flashinfer/autotune/v2/de88b9240bbf129e', hits=0, misses=0)
+2026-11-02 08:12:49,010 - INFO - autotuner.py:1071 - flashinfer.jit: [Autotuner]: Autotuning process ends
+
+[1ACapturing CUDA graphs (PIECEWISE):   0%|          | 0/4 [00:00<?, ?it/s]
+[1ACapturing CUDA graphs (PIECEWISE):  25%|██▌       | 1/4 [00:00<00:00,  7.50it/s]
+[1ACapturing CUDA graphs (PIECEWISE):  75%|███████▌  | 3/4 [00:00<00:00, 12.42it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 4/4 [00:00<00:00, 12.54it/s]
+
+[1ACapturing CUDA graphs (FULL):   0%|          | 0/3 [00:00<?, ?it/s]
+[1ACapturing CUDA graphs (FULL):  67%|██████▋   | 2/3 [00:00<00:00, 16.80it/s]Capturing CUDA graphs (FULL): 100%|██████████| 3/3 [00:00<00:00, 16.90it/s]
+[transformers] Qwen3VL video processing does not apply the per-frame pixel cap the reference implementation (qwen-vl-utils) applies, so some videos cost far more tokens than they would there. In v5.22 the capped behavior will become the default and `cap_pixels_per_frame` will be removed. Pass `cap_pixels_per_frame=True` to adopt the reference behavior now, or `False` to keep the current behavior and silence this warning.
+[transformers] The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': 248046}.
+
+[1A  0%|          | 0/12 [00:00<?, ?it/s][transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+
+[1A  8%|▊         | 1/12 [02:16<25:01, 136.50s/it]
+[1A                                               
+{'loss': '1.558e-05', 'grad_norm': '1.93e-05', 'learning_rate': '5e-06', 'num_tokens': '1.587e+04', 'completions/mean_length': '2941', 'completions/min_length': '698', 'completions/max_length': '4330', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '1662', 'completions/min_terminated_length': '698', 'completions/max_terminated_length': '2626', 'tools/call_frequency': '9', 'tools/failure_frequency': '0.05556', 'rewards/PuzzleToolTRLEnv/mean': '0.08333', 'rewards/PuzzleToolTRLEnv/std': '0.09623', 'reward': '0.08333', 'reward_std': '0.09623', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.07099', 'sampling/sampling_logp_difference/max': '6.304', 'sampling/importance_sampling_ratio/min': '2.671e-28', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4554', 'clip_ratio/low_mean': '0.0003008', 'clip_ratio/high_mean': '0.001805', 'clip_ratio/region_mean': '0.002106', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0.002285', 'step_time': '134.2', 'epoch': '0.08333'}
+[1A
+[1A  8%|▊         | 1/12 [02:16<25:01, 136.50s/it]

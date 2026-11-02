@@ -1,0 +1,3 @@
+PROGRAM.md written 2026-11-01 (America/New_York). PLAN.md v1.1 superseded (bureaucracy discarded per Vivek pt11u).
+Planning only — no Modal/Harbor/training/commits/agent messages.
+Next: Vivek approve E0, E1, then E2.

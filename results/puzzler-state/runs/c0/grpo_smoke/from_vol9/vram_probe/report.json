@@ -1,0 +1,205 @@
+{
+  "model": "Qwen/Qwen3.5-9B",
+  "vllm_pin": {
+    "index_commit": "c215f14835241ea86086630e010a2fbe3e3fe951",
+    "version": "0.33.0rc1.dev466+gc215f1483",
+    "wheel_x86_64": "https://wheels.vllm.ai/c215f14835241ea86086630e010a2fbe3e3fe951/vllm-0.33.0rc1.dev466%2Bgc215f1483-cp38-abi3-manylinux_2_28_x86_64.whl"
+  },
+  "vision_trainable": true,
+  "gpu_total_gb_smi": 79.647,
+  "vllm": [
+    {
+      "max_model_len": 65536,
+      "cmd": [
+        "python",
+        "-m",
+        "vllm.entrypoints.openai.api_server",
+        "--model",
+        "/root/.cache/huggingface/hub/models--Qwen--Qwen3.5-9B/snapshots/c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+        "--port",
+        "8765",
+        "--max-model-len",
+        "65536",
+        "--gpu-memory-utilization",
+        "0.85",
+        "--trust-remote-code",
+        "--limit-mm-per-prompt",
+        "{\"image\":24}",
+        "--reasoning-parser",
+        "qwen3",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "qwen3_coder"
+      ],
+      "ok": true,
+      "ready": true,
+      "ready_sec": 203.48,
+      "peak_vram_gb_smi_after_ready": 64.89,
+      "peak_vram_gb_smi_after_gen": 64.89
+    },
+    {
+      "max_model_len": 98304,
+      "cmd": [
+        "python",
+        "-m",
+        "vllm.entrypoints.openai.api_server",
+        "--model",
+        "/root/.cache/huggingface/hub/models--Qwen--Qwen3.5-9B/snapshots/c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+        "--port",
+        "8765",
+        "--max-model-len",
+        "98304",
+        "--gpu-memory-utilization",
+        "0.85",
+        "--trust-remote-code",
+        "--limit-mm-per-prompt",
+        "{\"image\":24}",
+        "--reasoning-parser",
+        "qwen3",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "qwen3_coder"
+      ],
+      "ok": true,
+      "ready": true,
+      "ready_sec": 99.87,
+      "peak_vram_gb_smi_after_ready": 64.899,
+      "peak_vram_gb_smi_after_gen": 64.899
+    },
+    {
+      "max_model_len": 131072,
+      "cmd": [
+        "python",
+        "-m",
+        "vllm.entrypoints.openai.api_server",
+        "--model",
+        "/root/.cache/huggingface/hub/models--Qwen--Qwen3.5-9B/snapshots/c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+        "--port",
+        "8765",
+        "--max-model-len",
+        "131072",
+        "--gpu-memory-utilization",
+        "0.85",
+        "--trust-remote-code",
+        "--limit-mm-per-prompt",
+        "{\"image\":24}",
+        "--reasoning-parser",
+        "qwen3",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "qwen3_coder"
+      ],
+      "ok": true,
+      "ready": true,
+      "ready_sec": 100.6,
+      "peak_vram_gb_smi_after_ready": 64.202,
+      "peak_vram_gb_smi_after_gen": 64.202
+    }
+  ],
+  "train": [
+    {
+      "seq_len": 8192,
+      "ok": true,
+      "lora_counts": {
+        "lm_lora": 248,
+        "vision_lora": 110,
+        "vision_full_ft": 0,
+        "lora_total": 358,
+        "all_linearish": 386
+      },
+      "trainable_report": {
+        "vision_blocks": 7699968,
+        "vision_merger": 286720,
+        "vision_other": 0,
+        "language_model": 43278336,
+        "other": 0,
+        "total_trainable": 51265024,
+        "total_params": 9461078768
+      },
+      "before_gb_smi": 0.004,
+      "after_load_gb_smi": 18.345,
+      "peak_gb_smi": 49.659,
+      "peak_gb_torch": 49.908,
+      "loss": 9.61315631866455,
+      "trainable_params": 51265024
+    },
+    {
+      "seq_len": 16384,
+      "ok": true,
+      "lora_counts": {
+        "lm_lora": 248,
+        "vision_lora": 110,
+        "vision_full_ft": 0,
+        "lora_total": 358,
+        "all_linearish": 386
+      },
+      "trainable_report": {
+        "vision_blocks": 7699968,
+        "vision_merger": 286720,
+        "vision_other": 0,
+        "language_model": 43278336,
+        "other": 0,
+        "total_trainable": 51265024,
+        "total_params": 9461078768
+      },
+      "before_gb_smi": 0.878,
+      "after_load_gb_smi": 18.552,
+      "peak_gb_smi": 77.335,
+      "peak_gb_torch": 80.705,
+      "loss": 9.627199172973633,
+      "trainable_params": 51265024
+    },
+    {
+      "seq_len": 32768,
+      "ok": false,
+      "lora_counts": {
+        "lm_lora": 248,
+        "vision_lora": 110,
+        "vision_full_ft": 0,
+        "lora_total": 358,
+        "all_linearish": 386
+      },
+      "trainable_report": {
+        "vision_blocks": 7699968,
+        "vision_merger": 286720,
+        "vision_other": 0,
+        "language_model": 43278336,
+        "other": 0,
+        "total_trainable": 51265024,
+        "total_params": 9461078768
+      },
+      "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 30.31 GiB. GPU 0 has a total capacity of 79.17 GiB of which 6.29 GiB is free. Process 1 has 72.87 GiB memory in use. Of the allocated memory 72.09 GiB is allocated by PyTorch, and 35.13 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+      "peak_gb_smi": 72.88
+    },
+    {
+      "seq_len": 49152,
+      "ok": false,
+      "lora_counts": {
+        "lm_lora": 248,
+        "vision_lora": 110,
+        "vision_full_ft": 0,
+        "lora_total": 358,
+        "all_linearish": 386
+      },
+      "trainable_report": {
+        "vision_blocks": 7699968,
+        "vision_merger": 286720,
+        "vision_other": 0,
+        "language_model": 43278336,
+        "other": 0,
+        "total_trainable": 51265024,
+        "total_params": 9461078768
+      },
+      "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 45.47 GiB. GPU 0 has a total capacity of 79.17 GiB of which 15.79 GiB is free. Process 1 has 63.37 GiB memory in use. Of the allocated memory 53.73 GiB is allocated by PyTorch, and 8.89 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+      "peak_gb_smi": 63.38
+    }
+  ],
+  "idle_gb_smi": 0.004,
+  "recommendation": {
+    "vllm_max_model_len": 131072,
+    "train_max_seq_len": 16384,
+    "note": "Vision LoRA trainable (blocks+merger). If train max << vLLM max: use truncate-and-mask on long-tail episodes, or smaller GRPO group / separate vLLM GPU; do not silently trim images.",
+    "vision_mode": "lora",
+    "alt_full_ft_note": "Alt arm (not measured here): full-FT vision+merger + LoRA on LM \u2014 expect higher VRAM/step-time; compare when running grpo_smoke --vision-mode full_ft."
+  }
+}

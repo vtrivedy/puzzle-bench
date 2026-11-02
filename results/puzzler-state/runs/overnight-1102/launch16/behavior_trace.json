@@ -1,0 +1,31 @@
+{
+  "n_steps": 24,
+  "early_mean": {
+    "reward": 0.034722499999999996,
+    "tools/call_frequency": 7.395833333333333,
+    "tools/failure_frequency": 0.042155,
+    "completions/clipped_ratio": 0.16666666666666666,
+    "completions/mean_length": 2628.15,
+    "entropy": 0.664575,
+    "frac_reward_zero_std": 0.08333333333333333
+  },
+  "late_mean": {
+    "reward": 0.04860916666666667,
+    "tools/call_frequency": 9.208333333333334,
+    "tools/failure_frequency": 0.023524166666666665,
+    "completions/clipped_ratio": 0.2708333333333333,
+    "completions/mean_length": 2949.9166666666665,
+    "entropy": 0.623725,
+    "frac_reward_zero_std": 0.08333333333333333
+  },
+  "delta_late_minus_early": {
+    "reward": 0.013886666666666672,
+    "tools/call_frequency": 1.8125000000000009,
+    "tools/failure_frequency": -0.018630833333333333,
+    "completions/clipped_ratio": 0.10416666666666666,
+    "completions/mean_length": 321.7666666666664,
+    "entropy": -0.04085000000000005,
+    "frac_reward_zero_std": 0.0
+  },
+  "note": "From Launch16 TRL log metrics. Sync was OFF (recipe-debug). Tool call freq drop + reward rise would suggest learning; clipped_ratio rise suggests length pressure."
+}

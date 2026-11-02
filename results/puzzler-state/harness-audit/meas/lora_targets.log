@@ -1,0 +1,28 @@
+Qwen3_5ForConditionalGeneration
+   1 lm_head
+  24 model.language_model.layers.N.linear_attn.in_proj_a
+  24 model.language_model.layers.N.linear_attn.in_proj_b
+  24 model.language_model.layers.N.linear_attn.in_proj_qkv
+  24 model.language_model.layers.N.linear_attn.in_proj_z
+  24 model.language_model.layers.N.linear_attn.out_proj
+  32 model.language_model.layers.N.mlp.down_proj
+  32 model.language_model.layers.N.mlp.gate_proj
+  32 model.language_model.layers.N.mlp.up_proj
+   8 model.language_model.layers.N.self_attn.k_proj
+   8 model.language_model.layers.N.self_attn.o_proj
+   8 model.language_model.layers.N.self_attn.q_proj
+   8 model.language_model.layers.N.self_attn.v_proj
+  27 model.visual.blocks.N.attn.proj
+  27 model.visual.blocks.N.attn.qkv
+  27 model.visual.blocks.N.mlp.linear_fc1
+  27 model.visual.blocks.N.mlp.linear_fc2
+   1 model.visual.merger.linear_fc1
+   1 model.visual.merger.linear_fc2
+q_proj                       matches   8  visual=0
+k_proj                       matches   8  visual=0
+v_proj                       matches   8  visual=0
+o_proj                       matches   8  visual=0
+linear_attn.in_proj_qkv      matches  24  visual=0
+linear_attn.in_proj_z        matches  24  visual=0
+linear_attn.out_proj         matches  24  visual=0
+language-model Linear modules not covered by PLAN targets: [('linear_attn.in_proj_a', 24), ('linear_attn.in_proj_b', 24), ('mlp.down_proj', 32), ('mlp.gate_proj', 32), ('mlp.up_proj', 32)]

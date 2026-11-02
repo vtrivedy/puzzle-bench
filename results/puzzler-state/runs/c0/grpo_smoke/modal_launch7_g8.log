@@ -1,0 +1,487 @@
+✓ Initialized. View run at 
+https://modal.com/apps/vtrivedy/main/ap-WcvSMwQ3V6ccUknvElxljU
+Building image im-B77O1cHI5WvFDIvJg7Ejpm
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 2.54s
+
+Built image im-B77O1cHI5WvFDIvJg7Ejpm in 7.52s
+
+
+Building image im-JI44ktNjXnsQdQJyOsOGns
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 2.02s
+
+Built image im-JI44ktNjXnsQdQJyOsOGns in 6.18s
+
+
+Building image im-MDbuGwdUWaqE9d3yN8AOrf
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 2.47s
+
+Built image im-MDbuGwdUWaqE9d3yN8AOrf in 6.94s
+
+
+Building image im-QNNPubAhZWOxJwTjE0epbk
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: RUN pip install mcp==2.3.0 uvicorn==0.54.0 httpx==0.28.1 pillow numpy
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+Requirement already satisfied: mcp==2.3.0 in ./usr/local/lib/python3.12/site-packages (2.3.0)
+Requirement already satisfied: uvicorn==0.54.0 in ./usr/local/lib/python3.12/site-packages (0.54.0)
+Requirement already satisfied: httpx==0.28.1 in ./usr/local/lib/python3.12/site-packages (0.28.1)
+Requirement already satisfied: pillow in ./usr/local/lib/python3.12/site-packages (13.0.0)
+Requirement already satisfied: numpy in ./usr/local/lib/python3.12/site-packages (2.3.5)
+Requirement already satisfied: anyio>=4.9 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (4.16.0)
+Requirement already satisfied: httpx2>=2.10.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (2.16.0)
+Requirement already satisfied: jsonschema>=4.20.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (4.26.0)
+Requirement already satisfied: mcp-types==2.3.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (2.3.0)
+Requirement already satisfied: opentelemetry-api>=1.28.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (1.45.2)
+Requirement already satisfied: pydantic>=2.12.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (2.14.2)
+Requirement already satisfied: pyjwt>=2.10.1 in ./usr/local/lib/python3.12/site-packages (from pyjwt[crypto]>=2.10.1->mcp==2.3.0) (2.15.1)
+Requirement already satisfied: python-multipart>=0.0.9 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (0.0.33)
+Requirement already satisfied: sse-starlette>=3.0.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (3.6.0)
+Requirement already satisfied: starlette>=0.27 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (1.10.0)
+Requirement already satisfied: typing-extensions>=4.13.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (4.16.0)
+Requirement already satisfied: typing-inspection>=0.4.1 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (0.4.4)
+Requirement already satisfied: click>=7.0 in ./usr/local/lib/python3.12/site-packages (from uvicorn==0.54.0) (8.5.0)
+Requirement already satisfied: h11>=0.8 in ./usr/local/lib/python3.12/site-packages (from uvicorn==0.54.0) (0.16.0)
+Requirement already satisfied: certifi in ./usr/local/lib/python3.12/site-packages (from httpx==0.28.1) (2026.10.23)
+Requirement already satisfied: httpcore==1.* in ./usr/local/lib/python3.12/site-packages (from httpx==0.28.1) (1.0.9)
+Requirement already satisfied: idna in ./usr/local/lib/python3.12/site-packages (from httpx==0.28.1) (3.20)
+Requirement already satisfied: httpcore2==2.16.0 in ./usr/local/lib/python3.12/site-packages (from httpx2>=2.10.0->mcp==2.3.0) (2.16.0)
+Requirement already satisfied: truststore>=0.10 in ./usr/local/lib/python3.12/site-packages (from httpx2>=2.10.0->mcp==2.3.0) (0.10.5)
+Requirement already satisfied: attrs>=22.2.0 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (24.2.0)
+Requirement already satisfied: jsonschema-specifications>=2023.03.6 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (2025.9.1)
+Requirement already satisfied: referencing>=0.28.4 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (0.37.0)
+Requirement already satisfied: rpds-py>=0.25.0 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (2026.9.1)
+Requirement already satisfied: annotated-types>=0.6.0 in ./usr/local/lib/python3.12/site-packages (from pydantic>=2.12.0->mcp==2.3.0) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.2 in ./usr/local/lib/python3.12/site-packages (from pydantic>=2.12.0->mcp==2.3.0) (2.50.2)
+Requirement already satisfied: cryptography>=3.4.0 in ./usr/local/lib/python3.12/site-packages (from pyjwt[crypto]>=2.10.1->mcp==2.3.0) (50.0.2)
+Requirement already satisfied: cffi>=2.0.0 in ./usr/local/lib/python3.12/site-packages (from cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp==2.3.0) (2.1.1)
+Requirement already satisfied: pycparser in ./usr/local/lib/python3.12/site-packages (from cffi>=2.0.0->cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp==2.3.0) (3.12)
+Saving image...
+Image saved, took 2.10s
+
+Built image im-QNNPubAhZWOxJwTjE0epbk in 4.47s
+
+
+✓ Created objects.
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/scripts/c0/grpo_smoke.py
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/jigsawbench
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/pyproject.toml
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/scripts/c0
+└── ✓ Created Function smoke.
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.8.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+/usr/local/lib/python3.12/site-packages/trl/generation/__init__.py:22: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  if is_vllm_available():
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:42: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  if is_vllm_available():
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:48: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  _HAS_STATEFUL_TRAINER_ENGINE = is_vllm_available(min_version="0.28.0")
+W1102 05:01:37.767000 2 site-packages/torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1102 05:01:37.769000 2 site-packages/torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1102 05:01:37.770000 2 site-packages/torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:57: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  _HAS_GENERATE_LOGPROBS = is_vllm_available(min_version="0.32.0")
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:61: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  _HAS_RESET_PREFIX_CACHE_SUCCESS = is_vllm_available(min_version="0.26.0")
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_generation.py:42: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  if is_vllm_available():
+/usr/local/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `snapshot_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+
+[1AFetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]
+[1AFetching 13 files:  15%|█▌        | 2/13 [00:00<00:00, 19.12it/s]
+[1AFetching 13 files:  85%|████████▍ | 11/13 [00:00<00:00, 44.70it/s]
+[1AFetching 13 files: 100%|██████████| 13/13 [00:13<00:00,  1.07s/it]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+[1ALoading weights:   0%|          | 0/617 [00:00<?, ?it/s]
+[1ALoading weights:  16%|█▌        | 100/617 [00:00<00:00, 993.45it/s]
+[1ALoading weights:  33%|███▎      | 204/617 [00:00<00:00, 1018.41it/s]
+[1ALoading weights:  50%|████▉     | 306/617 [00:00<00:00, 1012.36it/s]
+[1ALoading weights:  90%|█████████ | 556/617 [00:00<00:00, 1595.15it/s]Loading weights: 100%|██████████| 617/617 [00:00<00:00, 1442.88it/s]
+trainable params: 11,670,016 || all params: 2,224,911,680 || trainable%: 0.5245
+[RANK 0] Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_generation.py:303: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  if not is_vllm_available():
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.74it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.74it/s]
+
+
+[1ACapturing CUDA graphs (PIECEWISE):   0%|          | 0/5 [00:00<?, ?it/s]
+[1ACapturing CUDA graphs (PIECEWISE):  20%|██        | 1/5 [00:00<00:03,  1.20it/s]
+[1ACapturing CUDA graphs (PIECEWISE):  40%|████      | 2/5 [00:01<00:01,  1.70it/s]
+[1ACapturing CUDA graphs (PIECEWISE): 100%|██████████| 5/5 [00:01<00:00,  4.24it/s]
+[1ACapturing CUDA graphs (PIECEWISE): 100%|██████████| 5/5 [00:01<00:00,  3.25it/s]
+
+[1ACapturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]
+[1ACapturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 21.35it/s]
+2026-11-02 05:03:14,344 - INFO - autotuner.py:1048 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+2026-11-02 05:03:14,615 - INFO - autotune_cache.py:495 - flashinfer.jit: [Autotuner]: Managed autotune cache attached for this process: ManagedAutotuneCache(env_dir='/root/.cache/flashinfer/autotune/v2/de88b9240bbf129e', hits=0, misses=0)
+2026-11-02 05:03:14,711 - INFO - autotuner.py:1071 - flashinfer.jit: [Autotuner]: Autotuning process ends
+
+[1ACapturing CUDA graphs (PIECEWISE):   0%|          | 0/5 [00:00<?, ?it/s]
+[1ACapturing CUDA graphs (PIECEWISE):  40%|████      | 2/5 [00:00<00:00, 18.90it/s]
+[1ACapturing CUDA graphs (PIECEWISE): 100%|██████████| 5/5 [00:00<00:00, 21.04it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 5/5 [00:00<00:00, 20.74it/s]
+
+[1ACapturing CUDA graphs (FULL):   0%|          | 0/4 [00:00<?, ?it/s]
+[1ACapturing CUDA graphs (FULL):  75%|███████▌  | 3/4 [00:00<00:00, 23.44it/s]
+[1ACapturing CUDA graphs (FULL): 100%|██████████| 4/4 [00:00<00:00, 23.48it/s]
+[transformers] Qwen3VL video processing does not apply the per-frame pixel cap the reference implementation (qwen-vl-utils) applies, so some videos cost far more tokens than they would there. In v5.22 the capped behavior will become the default and `cap_pixels_per_frame` will be removed. Pass `cap_pixels_per_frame=True` to adopt the reference behavior now, or `False` to keep the current behavior and silence this warning.
+[transformers] The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': 248046}.
+
+[1A  0%|          | 0/2 [00:00<?, ?it/s]Traceback (most recent call last):
+Stopping app - uncaught exception raised locally: RuntimeError('shape mismatch: value tensor of shape [3, 2092] cannot be broadcast to indexing result of shape [3, 1660]').
+  File "/pkg/modal/_runtime/container_io_manager.py", line 987, in handle_input_exception
+    yield
+  File "/pkg/modal/_container_entrypoint.py", line 189, in run_input_sync
+    values = io_context.call_function_sync()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pkg/modal/_runtime/container_io_manager.py", line 266, in call_function_sync
+    expected_value_or_values = self.finalized_function.callable(*args, **kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/grpo_smoke.py", line 306, in smoke
+    train_out = trainer.train()
+                ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/transformers/trainer.py", line 1559, in train
+    return inner_training_loop(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/transformers/trainer.py", line 1643, in _inner_training_loop
+    self._run_epoch(
+  File "/usr/local/lib/python3.12/site-packages/transformers/trainer.py", line 1889, in _run_epoch
+    tr_loss_step = self.training_step(model, inputs, num_items_in_batch)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py", line 1581, in training_step
+    output = super().training_step(model, inputs, num_items_in_batch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/transformers/trainer.py", line 2056, in training_step
+    inputs = self._prepare_inputs(inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/trl/extras/profiling.py", line 211, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py", line 1610, in _prepare_inputs
+    generation_batch = self._generate_and_score_completions(generation_batch)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py", line 2762, in _generate_and_score_completions
+    old_per_token_logps, _, _ = self._get_per_token_logps_and_entropies(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/trl/extras/profiling.py", line 211, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py", line 1567, in _get_per_token_logps_and_entropies
+    outputs = model(**model_inputs, labels=labels, fused_lm_head=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/accelerate/utils/operations.py", line 943, in forward
+    return model_forward(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/accelerate/utils/operations.py", line 931, in __call__
+    return convert_to_fp32(self.model_forward(*args, **kwargs))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/peft/peft_model.py", line 2120, in forward
+    return self.base_model(
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/peft/tuners/tuners_utils.py", line 359, in forward
+    return self.model(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/trl/trainer/utils.py", line 1653, in _fused_forward
+    backbone_outputs = getattr(self, backbone_attr)(*args, **kwargs)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1633, in forward
+    position_ids = self.compute_3d_position_ids(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1549, in compute_3d_position_ids
+    position_ids, rope_deltas = self.get_rope_index(
+                                ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1452, in get_rope_index
+    position_ids[:, batch_idx, attention_mask[batch_idx].bool()] = llm_positions.to(position_ids.device)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: shape mismatch: value tensor of shape [3, 2092] cannot be broadcast to indexing result of shape [3, 1660]
+
+[1A  0%|          | 0/2 [00:08<?, ?it/s]
+Runner terminated.
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /workspace/jigsaw-bench-c0-calibration/scripts/c0/grpo_smoke.py:660 in main  │
+│                                                                              │
+│   659 │   task_list = [t.strip() for t in tasks.split(',') if t.strip()] or  │
+│ ❱ 660 │   report = smoke.remote(                                             │
+│   661 │   │   model_id=model, steps=steps, group=group,                      │
+│                                                                              │
+│ /home/box/.local/share/uv/tools/modal/lib/python3.12/site-packages/modal/_ob │
+│ ject.py:49 in wrapped                                                        │
+│                                                                              │
+│    48 │   │   await self.hydrate()                                           │
+│ ❱  49 │   │   return await method(self, *args, **kwargs)                     │
+│    50                                                                        │
+│                                                                              │
+│ /home/box/.local/share/uv/tools/modal/lib/python3.12/site-packages/modal/_fu │
+│ nctions.py:2081 in remote                                                    │
+│                                                                              │
+│   2080 │   │                                                                 │
+│ ❱ 2081 │   │   return await self._call_function(args, kwargs)                │
+│   2082                                                                       │
+│                                                                              │
+│ /home/box/.local/share/uv/tools/modal/lib/python3.12/site-packages/modal/_fu │
+│ nctions.py:2018 in _call_function                                            │
+│                                                                              │
+│   2017 │   │                                                                 │
+│ ❱ 2018 │   │   return await invocation.run_function()                        │
+│   2019                                                                       │
+│                                                                              │
+│ /home/box/.local/share/uv/tools/modal/lib/python3.12/site-packages/modal/_fu │
+│ nctions.py:517 in run_function                                               │
+│                                                                              │
+│    516 │   │   │   # No more retries left.                                   │
+│ ❱  517 │   │   │   return await _process_result(                             │
+│    518 │   │   │   │   await_response.output.result, await_response.output.d │
+│                                                                              │
+│ /home/box/.local/share/uv/tools/modal/lib/python3.12/site-packages/modal/_ut │
+│ ils/function_utils.py:572 in _process_result                                 │
+│                                                                              │
+│   571 │   │   │                                                              │
+│ ❱ 572 │   │   │   raise exc_with_hints(exc)                                  │
+│   573                                                                        │
+│                                                                              │
+│     ...Remote call to Modal Function (ta-01M6DA402T5619K9S7TYCAA2ZR)...      │
+│                                                                              │
+│ /root/grpo_smoke.py:306 in smoke                                             │
+│                                                                              │
+│ ❱ 306 train_out = trainer.train()                                            │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/transformers/trainer.py:1559 in      │
+│ train                                                                        │
+│                                                                              │
+│ ❱ 1559 return inner_training_loop(                                           │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/transformers/trainer.py:1643 in      │
+│ _inner_training_loop                                                         │
+│                                                                              │
+│ ❱ 1643 self._run_epoch(                                                      │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/transformers/trainer.py:1889 in      │
+│ _run_epoch                                                                   │
+│                                                                              │
+│ ❱ 1889 tr_loss_step = self.training_step(model, inputs, num_items_in_batch)  │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py:1581 in  │
+│ training_step                                                                │
+│                                                                              │
+│ ❱ 1581 output = super().training_step(model, inputs, num_items_in_batch)     │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/transformers/trainer.py:2056 in      │
+│ training_step                                                                │
+│                                                                              │
+│ ❱ 2056 inputs = self._prepare_inputs(inputs)                                 │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/trl/extras/profiling.py:211 in       │
+│ wrapper                                                                      │
+│                                                                              │
+│ ❱ 211 return func(self, *args, **kwargs)                                     │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py:1610 in  │
+│ _prepare_inputs                                                              │
+│                                                                              │
+│ ❱ 1610 generation_batch = self._generate_and_score_completions(generation_ba │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py:2762 in  │
+│ _generate_and_score_completions                                              │
+│                                                                              │
+│ ❱ 2762 old_per_token_logps, _, _ = self._get_per_token_logps_and_entropies(  │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/trl/extras/profiling.py:211 in       │
+│ wrapper                                                                      │
+│                                                                              │
+│ ❱ 211 return func(self, *args, **kwargs)                                     │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py:1567 in  │
+│ _get_per_token_logps_and_entropies                                           │
+│                                                                              │
+│ ❱ 1567 outputs = model(**model_inputs, labels=labels, fused_lm_head=True)    │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py:1783 in   │
+│ _wrapped_call_impl                                                           │
+│                                                                              │
+│ ❱ 1783 return self._call_impl(*args, **kwargs)                               │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py:1794 in   │
+│ _call_impl                                                                   │
+│                                                                              │
+│ ❱ 1794 return forward_call(*args, **kwargs)                                  │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/accelerate/utils/operations.py:943   │
+│ in forward                                                                   │
+│                                                                              │
+│ ❱ 943 return model_forward(*args, **kwargs)                                  │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/accelerate/utils/operations.py:931   │
+│ in __call__                                                                  │
+│                                                                              │
+│ ❱ 931 return convert_to_fp32(self.model_forward(*args, **kwargs))            │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/torch/amp/autocast_mode.py:44 in     │
+│ decorate_autocast                                                            │
+│                                                                              │
+│ ❱ 44 return func(*args, **kwargs)                                            │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/peft/peft_model.py:2120 in forward   │
+│                                                                              │
+│ ❱ 2120 return self.base_model(                                               │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py:1783 in   │
+│ _wrapped_call_impl                                                           │
+│                                                                              │
+│ ❱ 1783 return self._call_impl(*args, **kwargs)                               │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py:1794 in   │
+│ _call_impl                                                                   │
+│                                                                              │
+│ ❱ 1794 return forward_call(*args, **kwargs)                                  │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/peft/tuners/tuners_utils.py:359 in   │
+│ forward                                                                      │
+│                                                                              │
+│ ❱ 359 return self.model(*args, **kwargs)                                     │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py:1783 in   │
+│ _wrapped_call_impl                                                           │
+│                                                                              │
+│ ❱ 1783 return self._call_impl(*args, **kwargs)                               │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py:1794 in   │
+│ _call_impl                                                                   │
+│                                                                              │
+│ ❱ 1794 return forward_call(*args, **kwargs)                                  │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/trl/trainer/utils.py:1653 in         │
+│ _fused_forward                                                               │
+│                                                                              │
+│ ❱ 1653 backbone_outputs = getattr(self, backbone_attr)(*args, **kwargs)      │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py:1783 in   │
+│ _wrapped_call_impl                                                           │
+│                                                                              │
+│ ❱ 1783 return self._call_impl(*args, **kwargs)                               │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py:1794 in   │
+│ _call_impl                                                                   │
+│                                                                              │
+│ ❱ 1794 return forward_call(*args, **kwargs)                                  │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/transformers/utils/generic.py:943 in │
+│ wrapper                                                                      │
+│                                                                              │
+│ ❱ 943 output = func(self, *args, **kwargs)                                   │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling │
+│ _qwen3_5.py:1633 in forward                                                  │
+│                                                                              │
+│ ❱ 1633 position_ids = self.compute_3d_position_ids(                          │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling │
+│ _qwen3_5.py:1549 in compute_3d_position_ids                                  │
+│                                                                              │
+│ ❱ 1549 position_ids, rope_deltas = self.get_rope_index(                      │
+│                                                                              │
+│                                                                              │
+│ /usr/local/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling │
+│ _qwen3_5.py:1452 in get_rope_index                                           │
+│                                                                              │
+│ ❱ 1452 position_ids[:, batch_idx, attention_mask[batch_idx].bool()] = llm_po │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+RuntimeError: shape mismatch: value tensor of shape [3, 2092] cannot be 
+broadcast to indexing result of shape [3, 1660]

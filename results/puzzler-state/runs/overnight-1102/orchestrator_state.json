@@ -1,0 +1,18 @@
+{
+  "note": "GRPO sealed DONE; E1 sealed LIVE ap-NmwwNIiWsAQDEQDlBYjPj6",
+  "updated": "2026-11-02T05:53:53.583315-05:00",
+  "l18_status": "DONE",
+  "sync_ok": true,
+  "l18_ingested": true,
+  "baseline_status": "DONE",
+  "baseline_ci_done": true,
+  "sync_recheck_app": "ap-vOONLwThPDs6ct9XHZDVaZ",
+  "sync_delta": 0.00020092599153542778,
+  "sealed_eval_grpo_app": "ap-B2ImFamQekvvVTp5yStreP",
+  "sealed_eval_grpo_status": "DONE",
+  "sealed_eval_grpo_done": true,
+  "sealed_eval_e1_app": "ap-NmwwNIiWsAQDEQDlBYjPj6",
+  "sealed_eval_e1_status": "DONE",
+  "sealed_eval_e1_done": true,
+  "comparison_done": true
+}

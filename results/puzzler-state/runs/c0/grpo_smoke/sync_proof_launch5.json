@@ -1,0 +1,22 @@
+{
+  "method": "merge_and_unload \u2192 vLLM full weights (not LoRA hot-load)",
+  "hf_vision_cosine_vs_base": 1.0,
+  "vllm_vision_embedding_ok": true,
+  "embed_dims": {
+    "hf_base": 1024,
+    "hf_post": 1024,
+    "vllm": 2048
+  },
+  "vllm_vs_hf_post_cosine": 0.00037586980033665895,
+  "vllm_vs_base_cosine": 0.00037586980033665895,
+  "vllm_vision_changed_vs_base": true,
+  "vllm_merged_ready": true,
+  "merged_image_mean_logprob": -0.3044073355522414,
+  "base_image_mean_logprob": -0.3044073355522414,
+  "image_logprob_delta": 0.0,
+  "image_logprob_changed": false,
+  "trl_sampling_logp_difference_mean": null,
+  "trl_is_ratio_mean": null,
+  "frac_reward_zero_std": null,
+  "ok": false
+}

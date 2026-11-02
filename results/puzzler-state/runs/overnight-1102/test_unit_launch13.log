@@ -1,0 +1,85 @@
+test_list (tests.test_rope_safe.AsIntListTests.test_list) ... ok
+test_none (tests.test_rope_safe.AsIntListTests.test_none) ... ok
+test_tensor (tests.test_rope_safe.AsIntListTests.test_tensor) ... ok
+test_empty_grid_dropped (tests.test_rope_safe.DropMismatchTests.test_empty_grid_dropped) ... ok
+test_match_kept (tests.test_rope_safe.DropMismatchTests.test_match_kept) ... ok
+test_mismatch_dropped (tests.test_rope_safe.DropMismatchTests.test_mismatch_dropped) ... ok
+test_last_sample (tests.test_rope_safe.SliceVisionTests.test_last_sample) ... ok
+test_nonzero_sample_gets_vision (tests.test_rope_safe.SliceVisionTests.test_nonzero_sample_gets_vision) ... ok
+test_tensor_num_images (tests.test_rope_safe.SliceVisionTests.test_tensor_num_images) ... ok
+test_zero_image_sample_omits_vision (tests.test_rope_safe.SliceVisionTests.test_zero_image_sample_omits_vision) ... ok
+test_train_eval_disjoint (tests.test_curriculum_split.CurriculumSplitTests.test_train_eval_disjoint) ... ok
+test_train_piece_counts_le_64 (tests.test_curriculum_split.CurriculumSplitTests.test_train_piece_counts_le_64) ... ok
+test_do_nothing_floor_zero_delta_std (tests.test_curriculum_split.PrefillBehaviourTests.test_do_nothing_floor_zero_delta_std)
+Shared prefill + submit-immediately → reward deltas all 0 → std 0. ... /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-fln55rqd'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-jp98di5s'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-7utr3z2r'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-zt2xwwgr'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-uzygv671'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-p56qycrk'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-hr0_ykcc'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-8y6i8__y'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_positive_one_piece_delta (tests.test_curriculum_split.PrefillBehaviourTests.test_positive_one_piece_delta)
+Placing one correct unplaced piece after prefill → Δ = +1/n. ... /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-5q6rwteb'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_random_policy_can_make_nonzero_std (tests.test_curriculum_split.PrefillBehaviourTests.test_random_policy_can_make_nonzero_std)
+After shared prefill, scrambling placed pieces yields nonzero delta std. ... /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-cnxs5rnk'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-4g1_twju'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-rs8uof2j'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-6zqnk1s_'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-4d6_efib'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-8gviovjo'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-mugy2ypw'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-zm57pz1b'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_refuse_prefill_on_eval (tests.test_curriculum_split.PrefillBehaviourTests.test_refuse_prefill_on_eval) ... /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-hfb8nuqe'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_same_seed_same_placement_ids (tests.test_curriculum_split.PrefillBehaviourTests.test_same_seed_same_placement_ids) ... ok
+test_accepts_full_proof (tests.test_sync_gate.TestSyncGate.test_accepts_full_proof) ... ok
+test_frozen_ok (tests.test_sync_gate.TestSyncGate.test_frozen_ok) ... ok
+test_rejects_unchanged_safetensors (tests.test_sync_gate.TestSyncGate.test_rejects_unchanged_safetensors) ... ok
+test_rejects_weight_delta_alone (tests.test_sync_gate.TestSyncGate.test_rejects_weight_delta_alone) ... ok
+test_frozen_ablation (tests.test_lora_targets_vision.TestLoraTargets.test_frozen_ablation) ... ok
+test_full_ft_lists_vision (tests.test_lora_targets_vision.TestLoraTargets.test_full_ft_lists_vision) ... ok
+test_peft_config_builds (tests.test_lora_targets_vision.TestLoraTargets.test_peft_config_builds) ... ERROR
+test_regex_matches_expected (tests.test_lora_targets_vision.TestLoraTargets.test_regex_matches_expected) ... ok
+test_select_default_includes_vision (tests.test_lora_targets_vision.TestLoraTargets.test_select_default_includes_vision) ... ok
+test_probe_set_committed (tests.test_lora_targets_vision.TestProbeSet.test_probe_set_committed) ... ok
+test_public_tools_and_reset (tests.test_lora_targets_vision.TestTRLEnv.test_public_tools_and_reset) ... ok
+test_grade_checkpoint_without_submit (tests.test_rl_workspace_clean.WorkspaceCleanTests.test_grade_checkpoint_without_submit) ... ok
+test_open_clears_stale_answer (tests.test_rl_workspace_clean.WorkspaceCleanTests.test_open_clears_stale_answer) ... ok
+
+======================================================================
+ERROR: test_peft_config_builds (tests.test_lora_targets_vision.TestLoraTargets.test_peft_config_builds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/jigsaw-bench-c0-calibration/tests/test_lora_targets_vision.py", line 141, in test_peft_config_builds
+    cfg = build_peft_lora_config(sel['lora_target_modules'], r=4)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/jigsaw-bench-c0-calibration/jigsawbench/rl/lora_targets.py", line 180, in build_peft_lora_config
+    from peft import LoraConfig, TaskType
+ModuleNotFoundError: No module named 'peft'
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.117s
+
+FAILED (errors=1)

@@ -1,0 +1,15 @@
+{
+  "app_id": "ap-k3EO0LBomr6pbeXEZ6OjUH",
+  "model": "Qwen/Qwen3.5-2B",
+  "group": 2,
+  "prefill": 0.5,
+  "steps": 4,
+  "tasks": "assembly-n02",
+  "require_sync": false,
+  "train_runtime_s": 34.3231,
+  "frac_reward_zero_std_all_steps": 1.0,
+  "reward_all_steps": 0.0,
+  "reward_source": "rewards/PuzzleToolTRLEnv (TRL env get_reward)",
+  "rope_crash": false,
+  "verdict": "NO learning signal \u2014 cold policy under correct curriculum; E1 SFT required before GRPO"
+}

@@ -1,0 +1,26 @@
+**Verdict: PASS, with conditions.** I found nothing in the patch that would quietly corrupt the training signal. But it hasn't been shown to fix the OOM: no 9B run on this commit is recorded.
+
+**Checked and correct**
+- **Checkpointing reaches the base model.** `PeftModel` passes `gradient_checkpointing_enable` through to the HF model, so the first branch runs. HF turns it on for every module that supports it, including the vision blocks.
+- **It is active during training.** It only applies in training mode, and `model.train()` runs at `e1_sft_smoke.py:528`, after this setup.
+- **Non-reentrant is the right choice here.** With reentrant checkpointing, the frozen vision tower's inputs have no gradient, so its LoRA layers would silently get no gradient. That is exactly the vision `lora_B`-stays-zero failure seen before. Non-reentrant avoids it, and the vision `lora_B` audit at `:633-652` would still catch it if it happened.
+- **LoRA dropout (0.05) stays consistent.** Non-reentrant checkpointing restores the random-number state by default, so the recomputed forward pass uses the same dropout mask.
+- **`enable_input_require_grads()` is harmless.** It isn't needed with non-reentrant checkpointing. It only hooks the text embeddings, and image features are merged in after that point, so their gradient path is unchanged.
+- **`use_cache=False` and `empty_cache()` don't affect correctness.** HF already turns off the cache when checkpointing in training mode. `empty_cache()` only runs after the optimizer step, so it can't help the first-forward OOM, but it does no harm.
+- **Saves and the fail-closed length check are unchanged.** The length check still raises on long rows, which is correct.
+
+**Should fix (small)**
+- **`report['gradient_checkpointing'] = True` (`:447`) is set no matter what.** If neither branch runs, the report still says checkpointing is on. To match the script's fail-closed style, set it from `base.is_gradient_checkpointing` and raise if that is False.
+- **The `try/except: pass` around `use_cache` (`:443-446`) hides errors.** It is safe in practice, but it should at least record the error in the report.
+
+**Risks the patch doesn't cover**
+- **The OOM may have other causes.**
+  - The full-vocab fp32 logits and the loss at 8k tokens take several GB on their own, and checkpointing doesn't reduce them.
+  - The Modal image has no `flash-linear-attention` / `causal-conv1d`. I believe Qwen3.5 uses hybrid linear-attention layers, so without these packages transformers would fall back to a slower, more memory-hungry torch path. I haven't verified this.
+  - Either could still OOM even with checkpointing.
+- **No checkpoints during training.** The adapter is only saved at the end (`:662`). Checkpointing makes 9B training roughly 30% slower, so if it hits the 3h Modal timeout (`:304`), everything is lost. Consider saving every N optimizer steps, or confirming the expected wall time fits.
+- **Existing bug, not from this patch: leftover steps at the end of an epoch (`:613-616`).**
+  - They are still divided by the full `accum`, so they get a smaller effective learning rate.
+  - They aren't logged.
+  - `running` isn't reset, so their loss leaks into the next epoch's first logged entry. Only the logs are wrong; the gradients are fine.
+- **AGENTS.md requires measuring it.** You need a committed, pinned 9B run that shows peak VRAM and wall time and confirms the vision `lora_B` audit passes, before calling the OOM fixed.

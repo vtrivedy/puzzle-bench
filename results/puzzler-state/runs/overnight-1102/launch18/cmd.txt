@@ -1,0 +1,11 @@
+# Launch18: 9B tools-only GRPO pilot — identical E1 recipe to 2B Launch17
+# require_sync=True (default); vision LoRA; thinking OFF; partial/delta reward
+# E1 adapter: /out/c0/e1_sft/Qwen_Qwen3.5-9B/adapter-20261102T075505
+# max_model_len=16384 (GO_NO_GO: 9B train@16k ~77GB OK; 32k OOM)
+# commit d992a3ea3
+modal run --detach scripts/c0/grpo_smoke.py \
+  --model Qwen/Qwen3.5-9B --steps 12 --group 4 --prefill 0.5 \
+  --tasks match-greenhouse-contour,match-market-flat,match-shells-flat \
+  --adapter-dir /out/c0/e1_sft/Qwen_Qwen3.5-9B/adapter-20261102T075505 \
+  --max-turns 24 --max-completion 8192 --max-model-len 16384 \
+  --vision-mode lora

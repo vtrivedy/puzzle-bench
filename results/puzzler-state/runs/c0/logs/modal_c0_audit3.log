@@ -1,0 +1,274 @@
+✓ Initialized. View run at 
+https://modal.com/apps/vtrivedy/main/ap-NX4090RtV7iP76SJEzGdBN
+Building image im-ogbxoIA9Us006PRhOYz5T5
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 7.58s
+
+Built image im-ogbxoIA9Us006PRhOYz5T5 in 8.49s
+
+
+Building image im-t2Z0GFCQiTYdnEap0YPqj2
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: RUN pip install mcp==2.3.0 uvicorn==0.54.0 httpx==0.28.1 pillow numpy
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+Requirement already satisfied: mcp==2.3.0 in ./usr/local/lib/python3.12/site-packages (2.3.0)
+Requirement already satisfied: uvicorn==0.54.0 in ./usr/local/lib/python3.12/site-packages (0.54.0)
+Requirement already satisfied: httpx==0.28.1 in ./usr/local/lib/python3.12/site-packages (0.28.1)
+Requirement already satisfied: pillow in ./usr/local/lib/python3.12/site-packages (13.0.0)
+Requirement already satisfied: numpy in ./usr/local/lib/python3.12/site-packages (2.3.5)
+Requirement already satisfied: anyio>=4.9 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (4.16.0)
+Requirement already satisfied: httpx2>=2.10.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (2.16.0)
+Requirement already satisfied: jsonschema>=4.20.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (4.26.0)
+Requirement already satisfied: mcp-types==2.3.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (2.3.0)
+Requirement already satisfied: opentelemetry-api>=1.28.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (1.45.2)
+Requirement already satisfied: pydantic>=2.12.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (2.14.2)
+Requirement already satisfied: pyjwt>=2.10.1 in ./usr/local/lib/python3.12/site-packages (from pyjwt[crypto]>=2.10.1->mcp==2.3.0) (2.15.1)
+Requirement already satisfied: python-multipart>=0.0.9 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (0.0.33)
+Requirement already satisfied: sse-starlette>=3.0.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (3.6.0)
+Requirement already satisfied: starlette>=0.27 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (1.10.0)
+Requirement already satisfied: typing-extensions>=4.13.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (4.16.0)
+Requirement already satisfied: typing-inspection>=0.4.1 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (0.4.4)
+Requirement already satisfied: click>=7.0 in ./usr/local/lib/python3.12/site-packages (from uvicorn==0.54.0) (8.5.0)
+Requirement already satisfied: h11>=0.8 in ./usr/local/lib/python3.12/site-packages (from uvicorn==0.54.0) (0.16.0)
+Requirement already satisfied: certifi in ./usr/local/lib/python3.12/site-packages (from httpx==0.28.1) (2024.8.30)
+Requirement already satisfied: httpcore==1.* in ./usr/local/lib/python3.12/site-packages (from httpx==0.28.1) (1.0.9)
+Requirement already satisfied: idna in ./usr/local/lib/python3.12/site-packages (from httpx==0.28.1) (3.20)
+Requirement already satisfied: httpcore2==2.16.0 in ./usr/local/lib/python3.12/site-packages (from httpx2>=2.10.0->mcp==2.3.0) (2.16.0)
+Requirement already satisfied: truststore>=0.10 in ./usr/local/lib/python3.12/site-packages (from httpx2>=2.10.0->mcp==2.3.0) (0.10.5)
+Requirement already satisfied: attrs>=22.2.0 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (24.2.0)
+Requirement already satisfied: jsonschema-specifications>=2023.03.6 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (2025.9.1)
+Requirement already satisfied: referencing>=0.28.4 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (0.37.0)
+Requirement already satisfied: rpds-py>=0.25.0 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (2026.9.1)
+Requirement already satisfied: annotated-types>=0.6.0 in ./usr/local/lib/python3.12/site-packages (from pydantic>=2.12.0->mcp==2.3.0) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.2 in ./usr/local/lib/python3.12/site-packages (from pydantic>=2.12.0->mcp==2.3.0) (2.50.2)
+Requirement already satisfied: cryptography>=3.4.0 in ./usr/local/lib/python3.12/site-packages (from pyjwt[crypto]>=2.10.1->mcp==2.3.0) (50.0.2)
+Requirement already satisfied: cffi>=2.0.0 in ./usr/local/lib/python3.12/site-packages (from cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp==2.3.0) (2.1.1)
+Requirement already satisfied: pycparser in ./usr/local/lib/python3.12/site-packages (from cffi>=2.0.0->cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp==2.3.0) (3.12)
+Saving image...
+Image saved, took 2.33s
+
+Built image im-t2Z0GFCQiTYdnEap0YPqj2 in 11.46s
+
+
+✓ Created objects.
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/scripts/c0/modal_run.py
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/jigsawbench
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/pyproject.toml
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/scripts/c0
+└── ✓ Created Function run_c0.
+Launching C0 on Modal H100…
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.8.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+/usr/local/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:189: UserWarning: The `resume_download` argument is deprecated and ignored in `snapshot_download`. Downloads always resume whenever possible.
+  warnings.warn(
+
+[1AFetching 16 files:   0%|          | 0/16 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+[1AFetching 16 files:   6%|▋         | 1/16 [00:00<00:02,  6.78it/s]
+[1AFetching 16 files:  44%|████▍     | 7/16 [00:00<00:00, 23.53it/s]
+[1AFetching 16 files:  62%|██████▎   | 10/16 [00:00<00:00, 22.37it/s]
+[1AFetching 16 files:  75%|███████▌  | 12/16 [00:20<00:00, 22.37it/s]
+[1AFetching 16 files:  81%|████████▏ | 13/16 [00:35<00:12,  4.22s/it]
+[1AFetching 16 files:  88%|████████▊ | 14/16 [00:51<00:11,  5.96s/it]
+[1AFetching 16 files:  94%|█████████▍| 15/16 [01:07<00:07,  7.61s/it]
+[1AFetching 16 files: 100%|██████████| 16/16 [01:13<00:00,  7.29s/it]Fetching 16 files: 100%|██████████| 16/16 [01:13<00:00,  4.58s/it]
+Traceback (most recent call last):
+  File "/pkg/modal/_runtime/container_io_manager.py", line 987, in handle_input_exception
+    yield
+  File "/pkg/modal/_container_entrypoint.py", line 189, in run_input_sync
+    values = io_context.call_function_sync()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pkg/modal/_runtime/container_io_manager.py", line 266, in call_function_sync
+    expected_value_or_values = self.finalized_function.callable(*args, **kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Stopping app - uncaught exception raised locally: RuntimeError('vLLM exited early code=2; log_tail:\n [--disable-chunked-mm-input | --no-disable-chunked-mm-input]\n                     [--scheduler-cls SCHEDULER_CLS]\n                     [--scheduler-reserve-full-isl | --no-scheduler-reserve-full-isl]\n                     [--watermark WATERMARK]\n                     [--prefill-schedule-interval PREFILL_SCHEDULE_INTERVAL]\n                     [--disable-hybrid-kv-cache-manager | --no-disable-hybrid-kv-cache-manager]\n                     [--async-scheduling | --no-async-scheduling]\n                     [--stream-interval STREAM_INTERVAL]\n                     [--cudagraph-capture-sizes CUDAGRAPH_CAPTURE_SIZES [CUDAGRAPH_CAPTURE_SIZES ...]]\n                     [--max-cudagraph-capture-size MAX_CUDAGRAPH_CAPTURE_SIZE]\n                     [--ir-op-priority IR_OP_PRIORITY]\n                     [--enable-flashinfer-autotune | --no-enable-flashinfer-autotune]\n                     [--moe-backend {aiter,aiter_mega_moe,aiter_triton_m.
+  File "/root/modal_run.py", line 172, in run_c0
+    raise RuntimeError(
+RuntimeError: vLLM exited early code=2; log_tail:
+ [--disable-chunked-mm-input | --no-disable-chunked-mm-input]
+                     [--scheduler-cls SCHEDULER_CLS]
+                     [--scheduler-reserve-full-isl | --no-scheduler-reserve-full-isl]
+                     [--watermark WATERMARK]
+                     [--prefill-schedule-interval PREFILL_SCHEDULE_INTERVAL]
+                     [--disable-hybrid-kv-cache-manager | --no-disable-hybrid-kv-cache-manager]
+                     [--async-scheduling | --no-async-scheduling]
+                     [--stream-interval STREAM_INTERVAL]
+                     [--cudagraph-capture-sizes CUDAGRAPH_CAPTURE_SIZES [CUDAGRAPH_CAPTURE_SIZES ...]]
+                     [--max-cudagraph-capture-size MAX_CUDAGRAPH_CAPTURE_SIZE]
+                     [--ir-op-priority IR_OP_PRIORITY]
+                     [--enable-flashinfer-autotune | --no-enable-flashinfer-autotune]
+                     [--moe-backend {aiter,aiter_mega_moe,aiter_triton_mxfp4_bf16,auto,b12x,batched_triton,cutlass,deep_gemm,deep_gemm_mega_moe,emulation,flashinfer_b12x,flashinfer_cutedsl,flashinfer_cutlass,flashinfer_moe_ep_cutedsl,flashinfer_moe_ep_mega_deep_gemm,flashinfer_trtllm,flydsl,hpc,humming,marlin,rdna3,triton,triton_unfused}]
+                     [--linear-backend {aiter,auto,b12x,conch,cutlass,deep_gemm,emulation,exllama,fbgemm,flashinfer_b12x,flashinfer_cudnn,flashinfer_cutedsl,flashinfer_cutlass,flashinfer_trtllm,humming,machete,marlin,torch,triton,xpu,xpu_woq}]
+                     [--sparse-indexer-topk-backend {aiter,auto,cooperative,deep_select,flashinfer,per_row,persistent,torch}]
+                     [--speculative-config SPECULATIVE_CONFIG]
+                     [--spec-method {bailing_hybrid_mtp,bailing_hybrid_v3_mtp,custom_class,deepseek_mtp,dflash,dots3_note_mtp,draft_model,dspark,eagle,eagle3,ernie_mtp,exaone4_5_mtp,exaone_moe_mtp,extract_hidden_states,gemma4_mtp,glm4_moe_lite_mtp,glm4_moe_mtp,glm5_next_mtp,glm_ocr_mtp,hy_v3_mtp,hy_v4_mtp,inkling_mtp,kimi_k3_mtp,longcat_flash_mtp,medusa,mimo_mtp,mimo_v2_mtp,minimax_m3_mtp,mlp_speculator,mtp,nemotron_h_mtp,ngram,ngram_gpu,pangu_ultra_moe_mtp,qwen3_5_mtp,qwen3_next_mtp,qwen4_exp_mtp,step3p5_mtp,suffix,None}]
+                     [--spec-model SPEC_MODEL] [--spec-tokens SPEC_TOKENS]
+                     [--watermark-config WATERMARK_CONFIG]
+                     [--diffusion-config DIFFUSION_CONFIG]
+                     [--kv-transfer-config KV_TRANSFER_CONFIG]
+                     [--kv-events-config KV_EVENTS_CONFIG]
+                     [--ec-transfer-config EC_TRANSFER_CONFIG]
+                     [--ec-manager-config EC_MANAGER_CONFIG]
+                     [--compilation-config COMPILATION_CONFIG]
+                     [--attention-config ATTENTION_CONFIG]
+                     [--engram-config ENGRAM_CONFIG]
+                     [--reasoning-config REASONING_CONFIG]
+                     [--kernel-config KERNEL_CONFIG]
+                     [--additional-config ADDITIONAL_CONFIG]
+                     [--structured-outputs-config STRUCTURED_OUTPUTS_CONFIG]
+                     [--aux-output-config AUX_OUTPUT_CONFIG]
+                     [--profiler-config PROFILER_CONFIG]
+                     [--optimization-level OPTIMIZATION_LEVEL]
+                     [--performance-mode {balanced,interactivity,throughput}]
+                     [--weight-transfer-config WEIGHT_TRANSFER_CONFIG]
+                     [--disable-log-stats] [--aggregate-engine-logging]
+                     [--fail-on-environ-validation | --no-fail-on-environ-validation]
+                     [--shutdown-timeout SHUTDOWN_TIMEOUT]
+                     [--gdn-prefill-backend {flashinfer,triton,cutedsl,aiter_flydsl}]
+                     [--kda-prefill-backend {auto,triton,flashkda,flashinfer,fused}]
+                     [--kda-decode-backend {auto,native,flashinfer,triton}]
+                     [--enable-log-requests | --no-enable-log-requests]
+                     [model_tag]
+api_server.py: error: unrecognized arguments: --disable-log-requests
+
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /workspace/jigsaw-bench-c0-calibration/scripts/c0/modal_run.py:362 in main   │
+│                                                                              │
+│   361 │   print('Launching C0 on Modal H100…', flush=True)                   │
+│ ❱ 362 │   report = run_c0.remote()                                           │
+│   363 │   OUT_LOCAL.mkdir(parents=True, exist_ok=True)                       │
+│                                                                              │
+│ /home/box/.local/share/uv/tools/modal/lib/python3.12/site-packages/modal/_ob │
+│ ject.py:49 in wrapped                                                        │
+│                                                                              │
+│    48 │   │   await self.hydrate()                                           │
+│ ❱  49 │   │   return await method(self, *args, **kwargs)                     │
+│    50                                                                        │
+│                                                                              │
+│ /home/box/.local/share/uv/tools/modal/lib/python3.12/site-packages/modal/_fu │
+│ nctions.py:2081 in remote                                                    │
+│                                                                              │
+│   2080 │   │                                                                 │
+│ ❱ 2081 │   │   return await self._call_function(args, kwargs)                │
+│   2082                                                                       │
+│                                                                              │
+│ /home/box/.local/share/uv/tools/modal/lib/python3.12/site-packages/modal/_fu │
+│ nctions.py:2018 in _call_function                                            │
+│                                                                              │
+│   2017 │   │                                                                 │
+│ ❱ 2018 │   │   return await invocation.run_function()                        │
+│   2019                                                                       │
+│                                                                              │
+│ /home/box/.local/share/uv/tools/modal/lib/python3.12/site-packages/modal/_fu │
+│ nctions.py:517 in run_function                                               │
+│                                                                              │
+│    516 │   │   │   # No more retries left.                                   │
+│ ❱  517 │   │   │   return await _process_result(                             │
+│    518 │   │   │   │   await_response.output.result, await_response.output.d │
+│                                                                              │
+│ /home/box/.local/share/uv/tools/modal/lib/python3.12/site-packages/modal/_ut │
+│ ils/function_utils.py:572 in _process_result                                 │
+│                                                                              │
+│   571 │   │   │                                                              │
+│ ❱ 572 │   │   │   raise exc_with_hints(exc)                                  │
+│   573                                                                        │
+│                                                                              │
+│     ...Remote call to Modal Function (ta-01M6CTP375ET3TGAVNJQ7V1Q1R)...      │
+│                                                                              │
+│ /root/modal_run.py:172 in run_c0                                             │
+│                                                                              │
+│ ❱ 172 raise RuntimeError(                                                    │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+RuntimeError: vLLM exited early code=2; log_tail:
+ [--disable-chunked-mm-input | --no-disable-chunked-mm-input]
+                     [--scheduler-cls SCHEDULER_CLS]
+                     [--scheduler-reserve-full-isl | 
+--no-scheduler-reserve-full-isl]
+                     [--watermark WATERMARK]
+                     [--prefill-schedule-interval PREFILL_SCHEDULE_INTERVAL]
+                     [--disable-hybrid-kv-cache-manager | 
+--no-disable-hybrid-kv-cache-manager]
+                     [--async-scheduling | --no-async-scheduling]
+                     [--stream-interval STREAM_INTERVAL]
+                     [--cudagraph-capture-sizes CUDAGRAPH_CAPTURE_SIZES 
+[CUDAGRAPH_CAPTURE_SIZES ...]]
+                     [--max-cudagraph-capture-size MAX_CUDAGRAPH_CAPTURE_SIZE]
+                     [--ir-op-priority IR_OP_PRIORITY]
+                     [--enable-flashinfer-autotune | 
+--no-enable-flashinfer-autotune]
+                     [--moe-backend 
+{aiter,aiter_mega_moe,aiter_triton_mxfp4_bf16,auto,b12x,batched_triton,cutlass,d
+eep_gemm,deep_gemm_mega_moe,emulation,flashinfer_b12x,flashinfer_cutedsl,flashin
+fer_cutlass,flashinfer_moe_ep_cutedsl,flashinfer_moe_ep_mega_deep_gemm,flashinfe
+r_trtllm,flydsl,hpc,humming,marlin,rdna3,triton,triton_unfused}]
+                     [--linear-backend 
+{aiter,auto,b12x,conch,cutlass,deep_gemm,emulation,exllama,fbgemm,flashinfer_b12
+x,flashinfer_cudnn,flashinfer_cutedsl,flashinfer_cutlass,flashinfer_trtllm,hummi
+ng,machete,marlin,torch,triton,xpu,xpu_woq}]
+                     [--sparse-indexer-topk-backend 
+{aiter,auto,cooperative,deep_select,flashinfer,per_row,persistent,torch}]
+                     [--speculative-config SPECULATIVE_CONFIG]
+                     [--spec-method 
+{bailing_hybrid_mtp,bailing_hybrid_v3_mtp,custom_class,deepseek_mtp,dflash,dots3
+_note_mtp,draft_model,dspark,eagle,eagle3,ernie_mtp,exaone4_5_mtp,exaone_moe_mtp
+,extract_hidden_states,gemma4_mtp,glm4_moe_lite_mtp,glm4_moe_mtp,glm5_next_mtp,g
+lm_ocr_mtp,hy_v3_mtp,hy_v4_mtp,inkling_mtp,kimi_k3_mtp,longcat_flash_mtp,medusa,
+mimo_mtp,mimo_v2_mtp,minimax_m3_mtp,mlp_speculator,mtp,nemotron_h_mtp,ngram,ngra
+m_gpu,pangu_ultra_moe_mtp,qwen3_5_mtp,qwen3_next_mtp,qwen4_exp_mtp,step3p5_mtp,s
+uffix,None}]
+                     [--spec-model SPEC_MODEL] [--spec-tokens SPEC_TOKENS]
+                     [--watermark-config WATERMARK_CONFIG]
+                     [--diffusion-config DIFFUSION_CONFIG]
+                     [--kv-transfer-config KV_TRANSFER_CONFIG]
+                     [--kv-events-config KV_EVENTS_CONFIG]
+                     [--ec-transfer-config EC_TRANSFER_CONFIG]
+                     [--ec-manager-config EC_MANAGER_CONFIG]
+                     [--compilation-config COMPILATION_CONFIG]
+                     [--attention-config ATTENTION_CONFIG]
+                     [--engram-config ENGRAM_CONFIG]
+                     [--reasoning-config REASONING_CONFIG]
+                     [--kernel-config KERNEL_CONFIG]
+                     [--additional-config ADDITIONAL_CONFIG]
+                     [--structured-outputs-config STRUCTURED_OUTPUTS_CONFIG]
+                     [--aux-output-config AUX_OUTPUT_CONFIG]
+                     [--profiler-config PROFILER_CONFIG]
+                     [--optimization-level OPTIMIZATION_LEVEL]
+                     [--performance-mode {balanced,interactivity,throughput}]
+                     [--weight-transfer-config WEIGHT_TRANSFER_CONFIG]
+                     [--disable-log-stats] [--aggregate-engine-logging]
+                     [--fail-on-environ-validation | 
+--no-fail-on-environ-validation]
+                     [--shutdown-timeout SHUTDOWN_TIMEOUT]
+                     [--gdn-prefill-backend 
+{flashinfer,triton,cutedsl,aiter_flydsl}]
+                     [--kda-prefill-backend 
+{auto,triton,flashkda,flashinfer,fused}]
+                     [--kda-decode-backend {auto,native,flashinfer,triton}]
+                     [--enable-log-requests | --no-enable-log-requests]
+                     [model_tag]
+api_server.py: error: unrecognized arguments: --disable-log-requests
+

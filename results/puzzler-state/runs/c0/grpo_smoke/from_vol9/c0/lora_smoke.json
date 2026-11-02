@@ -1,0 +1,5 @@
+{
+  "ok": null,
+  "skipped": true,
+  "reason": "prior C0 already passed; skip_lora_smoke"
+}

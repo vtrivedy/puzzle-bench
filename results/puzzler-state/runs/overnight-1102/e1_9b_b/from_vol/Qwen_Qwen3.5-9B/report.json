@@ -1,0 +1,170 @@
+{
+  "model": "Qwen/Qwen3.5-9B",
+  "out_dir": "/out/c0/e1_sft/Qwen_Qwen3.5-9B",
+  "epochs": 2,
+  "repeats": 2,
+  "vision_mode": "lora",
+  "started": "2026-11-02T07:53:09+0000",
+  "purpose": "E1 SFT warm-start (PLAN-v3) after cold GRPO zero-std",
+  "task_ids": [
+    "match-greenhouse-contour",
+    "match-market-flat",
+    "match-shells-flat",
+    "assembly-n02",
+    "assembly-w04"
+  ],
+  "n_rows": 10,
+  "exact_by_task": [
+    {
+      "task_id": "match-greenhouse-contour",
+      "exact": true,
+      "oriented_accuracy": 1.0
+    },
+    {
+      "task_id": "match-greenhouse-contour",
+      "exact": true,
+      "oriented_accuracy": 1.0
+    },
+    {
+      "task_id": "match-market-flat",
+      "exact": true,
+      "oriented_accuracy": 1.0
+    },
+    {
+      "task_id": "match-market-flat",
+      "exact": true,
+      "oriented_accuracy": 1.0
+    },
+    {
+      "task_id": "match-shells-flat",
+      "exact": true,
+      "oriented_accuracy": 1.0
+    },
+    {
+      "task_id": "match-shells-flat",
+      "exact": true,
+      "oriented_accuracy": 1.0
+    },
+    {
+      "task_id": "assembly-n02",
+      "exact": true,
+      "oriented_accuracy": 1.0
+    },
+    {
+      "task_id": "assembly-n02",
+      "exact": true,
+      "oriented_accuracy": 1.0
+    },
+    {
+      "task_id": "assembly-w04",
+      "exact": true,
+      "oriented_accuracy": 1.0
+    },
+    {
+      "task_id": "assembly-w04",
+      "exact": true,
+      "oriented_accuracy": 1.0
+    }
+  ],
+  "exact_all": true,
+  "frac_with_board_image": 0.0,
+  "lora_selection": {
+    "counts": {
+      "lm_lora": 248,
+      "vision_lora": 110,
+      "vision_full_ft": 0,
+      "lora_total": 358,
+      "all_linearish": 386
+    },
+    "n_total": 358,
+    "mode": "lora",
+    "examples": {
+      "lm": [
+        "model.language_model.layers.0.linear_attn.out_proj",
+        "model.language_model.layers.0.linear_attn.in_proj_qkv",
+        "model.language_model.layers.0.linear_attn.in_proj_z"
+      ],
+      "vision_lora": [
+        "model.visual.blocks.0.attn.qkv",
+        "model.visual.blocks.0.attn.proj",
+        "model.visual.blocks.0.mlp.linear_fc1"
+      ],
+      "vision_full_ft": []
+    }
+  },
+  "gradient_checkpointing": true,
+  "trainable": {
+    "vision_blocks": 3849984,
+    "vision_merger": 143360,
+    "vision_other": 0,
+    "language_model": 21639168,
+    "other": 0,
+    "total_trainable": 25632512,
+    "total_params": 9435446256
+  },
+  "lrs": {
+    "vision_lr": 5e-06,
+    "lm_lr": 1e-05
+  },
+  "multimodal_train": true,
+  "n_rows_with_image": 10,
+  "train": {
+    "metrics": {
+      "train_loss": 2.3355182826519014,
+      "n_optimizer_steps": 5,
+      "n_img_fwd": 20,
+      "n_txt_fwd": 0
+    },
+    "log_history_tail": [
+      {
+        "loss": 2.10353684425354,
+        "epoch": 0.4,
+        "step": 1,
+        "n_img_fwd": 4,
+        "n_txt_fwd": 0
+      },
+      {
+        "loss": 2.3084425926208496,
+        "epoch": 0.8,
+        "step": 2,
+        "n_img_fwd": 8,
+        "n_txt_fwd": 0
+      },
+      {
+        "loss": 2.577025890350342,
+        "epoch": 1.2,
+        "step": 3,
+        "n_img_fwd": 12,
+        "n_txt_fwd": 0
+      },
+      {
+        "loss": 1.9987688958644867,
+        "epoch": 1.6,
+        "step": 4,
+        "n_img_fwd": 16,
+        "n_txt_fwd": 0
+      },
+      {
+        "loss": 2.689817190170288,
+        "epoch": 2.0,
+        "step": 5,
+        "n_img_fwd": 20,
+        "n_txt_fwd": 0
+      }
+    ],
+    "wall_sec": 43.75605344772339,
+    "vram_gb_smi_before": 18.2451171875,
+    "vram_gb_smi_after": 24.1552734375,
+    "peak_vram_gb_smi": 24.1552734375,
+    "path": "multimodal_manual_loop"
+  },
+  "vision_lora_B_audit": {
+    "n": 110,
+    "nonzero": 110,
+    "ok": true
+  },
+  "adapter_dir": "/out/c0/e1_sft/Qwen_Qwen3.5-9B/adapter-20261102T075505",
+  "ok": true,
+  "adapter_sha256": "fae9b132fd7039185399784bb54dc13c8a26e55292a5a4492837d13da4a742ef",
+  "finished": "2026-11-02T07:55:09+0000"
+}

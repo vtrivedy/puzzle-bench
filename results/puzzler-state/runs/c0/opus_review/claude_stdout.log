@@ -1,0 +1,21 @@
+The training stack is **not train-ready**, mainly because there is no training code yet. The review is at `/workspace/puzzler-state/runs/c0/opus_review/FINDINGS.md`: 3 CRITICAL, 10 HIGH, 7 MEDIUM, 4 LOW, each with file:line evidence and a fix, plus 7 open questions for Vivek.
+
+**CRITICAL**
+- **No training code exists.** Nothing in the repo uses `GRPOTrainer`, `GRPOConfig`, `environment_factory` or a training LoRA config, and TRL isn't installed. Most of what you asked about (groups, loss masking, `mask_truncated_completions`, KL, weight sync, logprob recompute) exists only as settings in `tasks.json` and PLAN-v3. Nothing reads them, so none of it can be verified.
+- **The latest C0 number (mean 0.3438) is contaminated.** Each session reloads `board.json` from its workspace (`session.py:126-131`). `modal_run.py:249-252` reuses fixed workspace folders on the persistent Modal volume and never clears them. So each rerun episode started from the previous run's board. Proof: rerun ep 5 never submitted, yet scored exactly 1/6. That is the previous run's submitted answer, which is still in that folder. Inside training, the same bug would let rollouts in a group leak state into each other.
+- **The configured lengths can't fit on one H100.** The uncommitted `tasks.json` sets 131072 tokens, and the gate requires at least that. With Qwen3.5's 248k vocabulary, the output logits for one such sequence are about 65 GB in bf16. That is on top of vLLM reserving 85% of the GPU.
+
+**HIGH (main ones)**
+- **Thinking ON vs OFF is undecided.** PLAN-v3 says train with thinking OFF; `tasks.json` and GO_NO_GO say ON.
+- **The rollout loop throws away the model's reasoning between turns** (`agent_loop.py:328`). The Qwen3.5 template keeps that reasoning across a tool chain. I rendered the real template to confirm: history shows an empty `<think></think>` every turn.
+- **Tool arguments are sent as JSON strings** (`agent_loop.py:336`). The raw HF template crashes on them (`TypeError`); only vLLM's preprocessing makes them work. So the local token-logging fallback never worked. Nobody has checked that each turn's tokens are a prefix of the next turn's prompt, which TRL's tool loop relies on.
+- **Rollout sampling doesn't match what the trainer scores.** Presence penalty 1.5, top_k 20 and top_p 0.95 aren't modeled when TRL recomputes logprobs, so rollouts are off-policy.
+- **Unsubmitted episodes are scored differently.** Harbor grades the board as left on exit (`episode.py:214-217`); the RL wrapper gives 0.
+- **3D tasks (vase-02 is in the curriculum) break the reward.** They crash in the 2D grader, and even if dispatched correctly they would score 0 on an exact solve.
+- **The curriculum is 5–8 fixed puzzles.** Each would be seen about 100+ times, so reward can rise by memorizing answers.
+- **LoRA targeting and the vision freeze were only tested on a text-only model load.**
+- **The merged-weight sync to vLLM has never been run.**
+
+**Binary reward reaching GRPO:** no current code path feeds the binary score into an advantage, because no advantage is computed anywhere. The RL reward always goes through `rl_reward_from_grade`. Two things would feed binary later: TRL's stock `HarborEnv`, or any code reading `reward.json["reward"]`. The trainer should assert which reward key it uses.
+
+`jigsawbench check` passes on the current tree. I didn't run the unit tests or any GPU job. To test the template, I wrote a small script at `runs/c0/opus_review/probes/template_probe.py`.

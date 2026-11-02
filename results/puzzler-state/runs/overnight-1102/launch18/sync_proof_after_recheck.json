@@ -1,0 +1,23 @@
+{
+  "method": "merge_and_unload \u2192 vLLM full weights (not LoRA hot-load)",
+  "hf_vision_cosine_vs_base": 1.000000238418579,
+  "error": "ValueError: Free memory on device cuda:0 (33.16/79.17 GiB) on startup is less than desired GPU memory utilization (0.45, 35.63 GiB). Decrease GPU memory utilization or reduce GPU memory used by other processes.",
+  "trl_sampling_logp_difference_mean": 0.07099463045597076,
+  "trl_is_ratio_mean": 0.5000214576721191,
+  "frac_reward_zero_std": 0.0,
+  "vllm_vision_changed_vs_base": false,
+  "vllm_vs_hf_cross_dim_ignored": true,
+  "gate": {
+    "ok": false,
+    "reasons_failed": [
+      "vllm_merged_not_ready",
+      "image_logprob_unchanged",
+      "sync_error:ValueError: Free memory on device cuda:0 (33.16/79.17 GiB) on startup is less than desired GPU memory utilization (0.45, 35.63 GiB). Decrease GPU memory utilization or reduce GPU memory used by other processes."
+    ],
+    "safetensors_ok": true,
+    "image_logprob_ok": false,
+    "vllm_ready": false,
+    "supporting_same_dim_embed_changed": false
+  },
+  "ok": false
+}

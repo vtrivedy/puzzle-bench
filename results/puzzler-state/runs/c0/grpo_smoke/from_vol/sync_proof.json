@@ -1,0 +1,10 @@
+{
+  "method": "merge_and_unload \u2192 vLLM full weights (not LoRA hot-load)",
+  "hf_vision_cosine_vs_base": 1.0,
+  "vllm_vision_embedding_ok": true,
+  "error": "RuntimeError: The size of tensor a (2048) must match the size of tensor b (1024) at non-singleton dimension 0",
+  "trl_sampling_logp_difference_mean": null,
+  "trl_is_ratio_mean": null,
+  "frac_reward_zero_std": null,
+  "ok": false
+}

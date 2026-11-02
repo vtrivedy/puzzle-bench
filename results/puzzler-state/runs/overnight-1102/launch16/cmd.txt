@@ -1,0 +1,8 @@
+modal run --detach scripts/c0/grpo_smoke.py \
+  --model Qwen/Qwen3.5-2B --steps 24 --group 4 --prefill 0.5 \
+  --tasks match-greenhouse-contour,match-market-flat,match-shells-flat \
+  --adapter-dir /out/c0/e1_sft/adapter-20261102T064048 \
+  --max-turns 24 --max-completion 8192 --max-model-len 32768 \
+  --vision-mode lora --no-thinking --no-require-sync
+# app: ap-GEWBtl3w5zx6TTgyf3Muy2
+# commit: d86ea5ecc

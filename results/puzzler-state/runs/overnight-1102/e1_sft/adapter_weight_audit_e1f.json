@@ -1,0 +1,8 @@
+{
+  "source": "e1f_modal_report",
+  "vision_B": 98,
+  "vision_B_nz": 98,
+  "ok": true,
+  "n_img_fwd": 20,
+  "verdict": "VISION_UPDATED"
+}

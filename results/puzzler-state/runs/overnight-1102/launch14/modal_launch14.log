@@ -1,0 +1,442 @@
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/vtrivedy/main/ap-JWZdMqFmG9evoMR9PmrsoB
+Building image im-QAzAWzcMa5WdoZ8VZcLs2U
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 1.77s
+
+Built image im-QAzAWzcMa5WdoZ8VZcLs2U in 4.52s
+
+
+Building image im-TXK1eQGW50uGaKdux3DRpu
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 2.83s
+
+Built image im-TXK1eQGW50uGaKdux3DRpu in 5.14s
+
+
+Building image im-XTVV7nQcNB9OqikIT7MCFK
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 3.75s
+
+Built image im-XTVV7nQcNB9OqikIT7MCFK in 7.10s
+
+
+Building image im-rlHMXhpR7lpjrabj87Pjog
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: RUN pip install mcp==2.3.0 uvicorn==0.54.0 httpx==0.28.1 pillow numpy
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+Requirement already satisfied: mcp==2.3.0 in ./usr/local/lib/python3.12/site-packages (2.3.0)
+Requirement already satisfied: uvicorn==0.54.0 in ./usr/local/lib/python3.12/site-packages (0.54.0)
+Requirement already satisfied: httpx==0.28.1 in ./usr/local/lib/python3.12/site-packages (0.28.1)
+Requirement already satisfied: pillow in ./usr/local/lib/python3.12/site-packages (13.0.0)
+Requirement already satisfied: numpy in ./usr/local/lib/python3.12/site-packages (2.3.5)
+Requirement already satisfied: anyio>=4.9 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (4.16.0)
+Requirement already satisfied: httpx2>=2.10.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (2.16.0)
+Requirement already satisfied: jsonschema>=4.20.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (4.26.0)
+Requirement already satisfied: mcp-types==2.3.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (2.3.0)
+Requirement already satisfied: opentelemetry-api>=1.28.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (1.45.2)
+Requirement already satisfied: pydantic>=2.12.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (2.14.2)
+Requirement already satisfied: pyjwt>=2.10.1 in ./usr/local/lib/python3.12/site-packages (from pyjwt[crypto]>=2.10.1->mcp==2.3.0) (2.15.1)
+Requirement already satisfied: python-multipart>=0.0.9 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (0.0.33)
+Requirement already satisfied: sse-starlette>=3.0.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (3.6.0)
+Requirement already satisfied: starlette>=0.27 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (1.10.0)
+Requirement already satisfied: typing-extensions>=4.13.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (4.16.0)
+Requirement already satisfied: typing-inspection>=0.4.1 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (0.4.4)
+Requirement already satisfied: click>=7.0 in ./usr/local/lib/python3.12/site-packages (from uvicorn==0.54.0) (8.5.0)
+Requirement already satisfied: h11>=0.8 in ./usr/local/lib/python3.12/site-packages (from uvicorn==0.54.0) (0.16.0)
+Requirement already satisfied: certifi in ./usr/local/lib/python3.12/site-packages (from httpx==0.28.1) (2026.10.23)
+Requirement already satisfied: httpcore==1.* in ./usr/local/lib/python3.12/site-packages (from httpx==0.28.1) (1.0.9)
+Requirement already satisfied: idna in ./usr/local/lib/python3.12/site-packages (from httpx==0.28.1) (3.20)
+Requirement already satisfied: httpcore2==2.16.0 in ./usr/local/lib/python3.12/site-packages (from httpx2>=2.10.0->mcp==2.3.0) (2.16.0)
+Requirement already satisfied: truststore>=0.10 in ./usr/local/lib/python3.12/site-packages (from httpx2>=2.10.0->mcp==2.3.0) (0.10.5)
+Requirement already satisfied: attrs>=22.2.0 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (24.2.0)
+Requirement already satisfied: jsonschema-specifications>=2023.03.6 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (2025.9.1)
+Requirement already satisfied: referencing>=0.28.4 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (0.37.0)
+Requirement already satisfied: rpds-py>=0.25.0 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (2026.9.1)
+Requirement already satisfied: annotated-types>=0.6.0 in ./usr/local/lib/python3.12/site-packages (from pydantic>=2.12.0->mcp==2.3.0) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.2 in ./usr/local/lib/python3.12/site-packages (from pydantic>=2.12.0->mcp==2.3.0) (2.50.2)
+Requirement already satisfied: cryptography>=3.4.0 in ./usr/local/lib/python3.12/site-packages (from pyjwt[crypto]>=2.10.1->mcp==2.3.0) (50.0.2)
+Requirement already satisfied: cffi>=2.0.0 in ./usr/local/lib/python3.12/site-packages (from cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp==2.3.0) (2.1.1)
+Requirement already satisfied: pycparser in ./usr/local/lib/python3.12/site-packages (from cffi>=2.0.0->cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp==2.3.0) (3.12)
+Saving image...
+Image saved, took 1.94s
+
+Built image im-rlHMXhpR7lpjrabj87Pjog in 4.90s
+
+
+✓ Created objects.
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/scripts/c0/grpo_smoke.py
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/jigsawbench
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/pyproject.toml
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/scripts/c0
+└── ✓ Created Function smoke.
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.8.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+/usr/local/lib/python3.12/site-packages/trl/generation/__init__.py:22: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  if is_vllm_available():
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:42: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  if is_vllm_available():
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:48: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  _HAS_STATEFUL_TRAINER_ENGINE = is_vllm_available(min_version="0.28.0")
+W1102 06:55:50.974000 2 site-packages/torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1102 06:55:50.976000 2 site-packages/torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1102 06:55:50.976000 2 site-packages/torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:57: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  _HAS_GENERATE_LOGPROBS = is_vllm_available(min_version="0.32.0")
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_client.py:61: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  _HAS_RESET_PREFIX_CACHE_SUCCESS = is_vllm_available(min_version="0.26.0")
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_generation.py:42: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  if is_vllm_available():
+/usr/local/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `snapshot_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+
+[1AFetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]
+[1AFetching 13 files:   8%|▊         | 1/13 [00:00<00:02,  4.46it/s]
+[1AFetching 13 files:  46%|████▌     | 6/13 [00:00<00:00, 20.41it/s]
+[1AFetching 13 files:  69%|██████▉   | 9/13 [00:00<00:00, 22.02it/s]
+[1AFetching 13 files:  92%|█████████▏| 12/13 [00:02<00:00,  4.15it/s]
+[1AFetching 13 files: 100%|██████████| 13/13 [00:17<00:00,  1.32s/it]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+[1ALoading weights:   0%|          | 0/617 [00:00<?, ?it/s]
+[1ALoading weights:   4%|▎         | 22/617 [00:00<00:02, 218.45it/s]
+[1ALoading weights:  16%|█▌        | 99/617 [00:00<00:00, 536.27it/s]
+[1ALoading weights:  30%|███       | 187/617 [00:00<00:00, 682.11it/s]
+[1ALoading weights:  45%|████▍     | 277/617 [00:00<00:00, 762.27it/s]
+[1ALoading weights:  73%|███████▎  | 453/617 [00:00<00:00, 1117.53it/s]
+[1ALoading weights: 100%|██████████| 617/617 [00:00<00:00, 1089.41it/s]
+trainable params: 11,670,016 || all params: 2,224,911,680 || trainable%: 0.5245
+[RANK 0] Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+/usr/local/lib/python3.12/site-packages/trl/generation/vllm_generation.py:303: UserWarning: TRL currently supports vLLM versions from 0.22.0 to 0.32.x. You have version 0.33.0rc1.dev466+gc215f1483 installed. We recommend installing a supported version to avoid compatibility issues.
+  if not is_vllm_available():
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.47it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.47it/s]
+
+
+[1ACapturing CUDA graphs (PIECEWISE):   0%|          | 0/4 [00:00<?, ?it/s]
+[1ACapturing CUDA graphs (PIECEWISE):  25%|██▌       | 1/4 [00:00<00:01,  1.53it/s]
+[1ACapturing CUDA graphs (PIECEWISE):  50%|█████     | 2/4 [00:00<00:00,  2.13it/s]
+[1ACapturing CUDA graphs (PIECEWISE): 100%|██████████| 4/4 [00:01<00:00,  4.24it/s]
+[1ACapturing CUDA graphs (PIECEWISE): 100%|██████████| 4/4 [00:01<00:00,  3.36it/s]
+
+[1ACapturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]Capturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 37.01it/s]
+2026-11-02 06:57:17,204 - INFO - autotuner.py:1048 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+2026-11-02 06:57:17,398 - INFO - autotune_cache.py:495 - flashinfer.jit: [Autotuner]: Managed autotune cache attached for this process: ManagedAutotuneCache(env_dir='/root/.cache/flashinfer/autotune/v2/de88b9240bbf129e', hits=0, misses=0)
+2026-11-02 06:57:17,526 - INFO - autotuner.py:1071 - flashinfer.jit: [Autotuner]: Autotuning process ends
+
+[1ACapturing CUDA graphs (PIECEWISE):   0%|          | 0/4 [00:00<?, ?it/s]
+[1ACapturing CUDA graphs (PIECEWISE):  75%|███████▌  | 3/4 [00:00<00:00, 26.37it/s]
+[1ACapturing CUDA graphs (PIECEWISE): 100%|██████████| 4/4 [00:00<00:00, 28.11it/s]
+
+[1ACapturing CUDA graphs (FULL):   0%|          | 0/3 [00:00<?, ?it/s]
+[1ACapturing CUDA graphs (FULL): 100%|██████████| 3/3 [00:00<00:00, 39.25it/s]
+[transformers] Qwen3VL video processing does not apply the per-frame pixel cap the reference implementation (qwen-vl-utils) applies, so some videos cost far more tokens than they would there. In v5.22 the capped behavior will become the default and `cap_pixels_per_frame` will be removed. Pass `cap_pixels_per_frame=True` to adopt the reference behavior now, or `False` to keep the current behavior and silence this warning.
+[transformers] The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'eos_token_id': 248046}.
+
+[1A  0%|          | 0/4 [00:00<?, ?it/s][transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+
+[1A 25%|██▌       | 1/4 [00:23<01:09, 23.27s/it]
+[1A                                             
+{'loss': '0', 'grad_norm': '0', 'learning_rate': '5e-06', 'num_tokens': '7200', 'completions/mean_length': '774', 'completions/min_length': '159', 'completions/max_length': '998', 'completions/clipped_ratio': '0.75', 'completions/mean_terminated_length': '159', 'completions/min_terminated_length': '159', 'completions/max_terminated_length': '159', 'tools/call_frequency': '3.25', 'tools/failure_frequency': '0.07692', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.01124', 'sampling/sampling_logp_difference/max': '0.4144', 'sampling/importance_sampling_ratio/min': '1', 'sampling/importance_sampling_ratio/mean': '1.308', 'sampling/importance_sampling_ratio/max': '2.231', 'entropy': '0.122', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '20.64', 'epoch': '0.25'}
+[1A
+[1A 25%|██▌       | 1/4 [00:23<01:09, 23.27s/it]
+[1A 50%|█████     | 2/4 [00:39<00:38, 19.38s/it]                                             
+{'loss': '0', 'grad_norm': '0', 'learning_rate': '3.75e-06', 'num_tokens': '1.333e+04', 'completions/mean_length': '506.5', 'completions/min_length': '171', 'completions/max_length': '1002', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '357.5', 'completions/min_terminated_length': '171', 'completions/max_terminated_length': '544', 'tools/call_frequency': '2.75', 'tools/failure_frequency': '0.09091', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.03175', 'sampling/sampling_logp_difference/max': '0.5382', 'sampling/importance_sampling_ratio/min': '0.04626', 'sampling/importance_sampling_ratio/mean': '0.5851', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.7916', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '14.04', 'epoch': '0.5'}
+[1A
+[1A 50%|█████     | 2/4 [00:39<00:38, 19.38s/it]
+[1A 75%|███████▌  | 3/4 [00:56<00:18, 18.27s/it]                                             
+{'loss': '0', 'grad_norm': '0', 'learning_rate': '2.5e-06', 'num_tokens': '1.846e+04', 'completions/mean_length': '255.5', 'completions/min_length': '98', 'completions/max_length': '310', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '204', 'completions/min_terminated_length': '98', 'completions/max_terminated_length': '310', 'tools/call_frequency': '3.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.01565', 'sampling/sampling_logp_difference/max': '0.353', 'sampling/importance_sampling_ratio/min': '1', 'sampling/importance_sampling_ratio/mean': '1.066', 'sampling/importance_sampling_ratio/max': '1.246', 'entropy': '0.3785', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '14.91', 'epoch': '0.75'}
+[1A
+[1A 75%|███████▌  | 3/4 [00:56<00:18, 18.27s/it]
+[1A100%|██████████| 4/4 [01:13<00:00, 17.66s/it]                                             
+{'loss': '0', 'grad_norm': '0', 'learning_rate': '1.25e-06', 'num_tokens': '2.47e+04', 'completions/mean_length': '536', 'completions/min_length': '22', 'completions/max_length': '1000', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '103', 'completions/min_terminated_length': '22', 'completions/max_terminated_length': '184', 'tools/call_frequency': '3.25', 'tools/failure_frequency': '0.07692', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.01901', 'sampling/sampling_logp_difference/max': '0.4584', 'sampling/importance_sampling_ratio/min': '0.4736', 'sampling/importance_sampling_ratio/mean': '0.9761', 'sampling/importance_sampling_ratio/max': '1.431', 'entropy': '0.146', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '14.16', 'epoch': '1'}
+[1A
+[1A100%|██████████| 4/4 [01:13<00:00, 17.66s/it]                                             
+{'train_runtime': '74.25', 'train_samples_per_second': '0.215', 'train_steps_per_second': '0.054', 'train_loss': '0', 'epoch': '1'}
+[1A
+[1A100%|██████████| 4/4 [01:14<00:00, 17.66s/it]100%|██████████| 4/4 [01:14<00:00, 18.56s/it]
+{
+  "ok": true,
+  "trainable": {
+    "vision_blocks": 3145728,
+    "vision_merger": 114688,
+    "vision_other": 0,
+    "language_model": 8409600,
+    "other": 0,
+    "total_trainable": 11670016,
+    "total_params": 2224911680
+  },
+  "lora_selection": {
+    "vision_mode": "lora",
+    "counts": {
+      "lm_lora": 186,
+      "vision_lora": 98,
+      "vision_full_ft": 0,
+      "lora_total": 284,
+      "all_linearish": 306
+    },
+    "examples": {
+      "lm": [
+        "model.language_model.layers.0.linear_attn.out_proj",
+        "model.language_model.layers.0.linear_attn.in_proj_qkv",
+        "model.language_model.layers.0.linear_attn.in_proj_z"
+      ],
+      "vision_lora": [
+        "model.visual.blocks.0.attn.qkv",
+        "model.visual.blocks.0.attn.proj",
+        "model.visual.blocks.0.mlp.linear_fc1"
+      ],
+      "vision_full_ft": []
+    },
+    "n_lora_targets": 284
+  },
+  "hf_vision_cosine_vs_base": 1.0,
+  "sync_proof": {
+    "ok": true,
+    "vllm_vision_changed_vs_base": null,
+    "image_logprob_changed": null,
+    "vllm_vs_base_cosine": null,
+    "trl_sampling_logp_difference_mean": 0.011241074651479721
+  },
+  "train": {
+    "metrics": {
+      "train_runtime": 74.2514,
+      "train_samples_per_second": 0.215,
+      "train_steps_per_second": 0.054,
+      "total_flos": 0.0,
+      "train_loss": 0.0,
+      "epoch": 1.0,
+      "loss": 0.0,
+      "grad_norm": 0.0,
+      "learning_rate": 5e-06,
+      "num_tokens": 7200.0,
+      "completions/mean_length": 774.0,
+      "completions/min_length": 159.0,
+      "completions/max_length": 998.0,
+      "completions/clipped_ratio": 0.75,
+      "completions/mean_terminated_length": 159.0,
+      "completions/min_terminated_length": 159.0,
+      "completions/max_terminated_length": 159.0,
+      "tools/call_frequency": 3.25,
+      "tools/failure_frequency": 0.07692307978868484,
+      "rewards/PuzzleToolTRLEnv/mean": 0.0,
+      "rewards/PuzzleToolTRLEnv/std": 0.0,
+      "reward": 0.0,
+      "reward_std": 0.0,
+      "frac_reward_zero_std": 1.0,
+      "sampling/sampling_logp_difference/mean": 0.011241074651479721,
+      "sampling/sampling_logp_difference/max": 0.41440534591674805,
+      "sampling/importance_sampling_ratio/min": 1.0,
+      "sampling/importance_sampling_ratio/mean": 1.3076376914978027,
+      "sampling/importance_sampling_ratio/max": 2.230550765991211,
+      "entropy": 0.12195025384426117,
+      "clip_ratio/low_mean": 0.0,
+      "clip_ratio/high_mean": 0.0,
+      "clip_ratio/region_mean": 0.0,
+      "clip_ratio/low_min": 0.0,
+      "clip_ratio/high_max": 0.0,
+      "step_time": 20.641498166000005
+    },
+    "log_history_tail": [
+      {
+        "loss": 0.0,
+        "grad_norm": 0.0,
+        "learning_rate": 5e-06,
+        "num_tokens": 7200.0,
+        "completions/mean_length": 774.0,
+        "completions/min_length": 159.0,
+        "completions/max_length": 998.0,
+        "completions/clipped_ratio": 0.75,
+        "completions/mean_terminated_length": 159.0,
+        "completions/min_terminated_length": 159.0,
+        "completions/max_terminated_length": 159.0,
+        "tools/call_frequency": 3.25,
+        "tools/failure_frequency": 0.07692307978868484,
+        "rewards/PuzzleToolTRLEnv/mean": 0.0,
+        "rewards/PuzzleToolTRLEnv/std": 0.0,
+        "reward": 0.0,
+        "reward_std": 0.0,
+        "frac_reward_zero_std": 1.0,
+        "sampling/sampling_logp_difference/mean": 0.011241074651479721,
+        "sampling/sampling_logp_difference/max": 0.41440534591674805,
+        "sampling/importance_sampling_ratio/min": 1.0,
+        "sampling/importance_sampling_ratio/mean": 1.3076376914978027,
+        "sampling/importance_sampling_ratio/max": 2.230550765991211,
+        "entropy": 0.12195025384426117,
+        "clip_ratio/low_mean": 0.0,
+        "clip_ratio/high_mean": 0.0,
+        "clip_ratio/region_mean": 0.0,
+        "clip_ratio/low_min": 0.0,
+        "clip_ratio/high_max": 0.0,
+        "step_time": 20.641498166000005,
+        "epoch": 0.25,
+        "step": 1
+      },
+      {
+        "loss": 0.0,
+        "grad_norm": 0.0,
+        "learning_rate": 3.7500000000000005e-06,
+        "num_tokens": 13330.0,
+        "completions/mean_length": 506.5,
+        "completions/min_length": 171.0,
+        "completions/max_length": 1002.0,
+        "completions/clipped_ratio": 0.5,
+        "completions/mean_terminated_length": 357.5,
+        "completions/min_terminated_length": 171.0,
+        "completions/max_terminated_length": 544.0,
+        "tools/call_frequency": 2.75,
+        "tools/failure_frequency": 0.09090909361839294,
+        "rewards/PuzzleToolTRLEnv/mean": 0.0,
+        "rewards/PuzzleToolTRLEnv/std": 0.0,
+        "reward": 0.0,
+        "reward_std": 0.0,
+        "frac_reward_zero_std": 1.0,
+        "sampling/sampling_logp_difference/mean": 0.03174925968050957,
+        "sampling/sampling_logp_difference/max": 0.5381710529327393,
+        "sampling/importance_sampling_ratio/min": 0.04625679552555084,
+        "sampling/importance_sampling_ratio/mean": 0.5851472616195679,
+        "sampling/importance_sampling_ratio/max": 1.0,
+        "entropy": 0.7915562391281128,
+        "clip_ratio/low_mean": 0.0,
+        "clip_ratio/high_mean": 0.0,
+        "clip_ratio/region_mean": 0.0,
+        "clip_ratio/low_min": 0.0,
+        "clip_ratio/high_max": 0.0,
+        "step_time": 14.042390906000008,
+        "epoch": 0.5,
+        "step": 2
+      },
+      {
+        "loss": 0.0,
+        "grad_norm": 0.0,
+        "learning_rate": 2.5e-06,
+        "num_tokens": 18456.0,
+        "completions/mean_length": 255.5,
+        "completions/min_length": 98.0,
+        "completions/max_length": 310.0,
+        "completions/clipped_ratio": 0.5,
+        "completions/mean_terminated_length": 204.0,
+        "completions/min_terminated_length": 98.0,
+        "completions/max_terminated_length": 310.0,
+        "tools/call_frequency": 3.25,
+        "tools/failure_frequency": 0.0,
+        "rewards/PuzzleToolTRLEnv/mean": 0.0,
+        "rewards/PuzzleToolTRLEnv/std": 0.0,
+        "reward": 0.0,
+        "reward_std": 0.0,
+        "frac_reward_zero_std": 1.0,
+        "sampling/sampling_logp_difference/mean": 0.01565437763929367,
+        "sampling/sampling_logp_difference/max": 0.3530292510986328,
+        "sampling/importance_sampling_ratio/min": 1.0,
+        "sampling/importance_sampling_ratio/mean": 1.06585693359375,
+        "sampling/importance_sampling_ratio/max": 1.2459139823913574,
+        "entropy": 0.378498911857605,
+        "clip_ratio/low_mean": 0.0,
+        "clip_ratio/high_mean": 0.0,
+        "clip_ratio/region_mean": 0.0,
+        "clip_ratio/low_min": 0.0,
+        "clip_ratio/high_max": 0.0,
+        "step_time": 14.906343301000021,
+        "epoch": 0.75,
+        "step": 3
+      },
+      {
+        "loss": 0.0,
+        "grad_norm": 0.0,
+        "learning_rate": 1.25e-06,
+        "num_tokens": 24704.0,
+        "completions/mean_length": 536.0,
+        "completions/min_length": 22.0,
+        "completions/max_length": 1000.0,
+        "completions/clipped_ratio": 0.5,
+        "completions/mean_terminated_length": 103.0,
+        "completions/min_terminated_length": 22.0,
+        "completions/max_terminated_length": 184.0,
+        "tools/call_frequency": 3.25,
+        "tools/failure_frequency": 0.07692307978868484,
+        "rewards/PuzzleToolTRLEnv/mean": 0.0,
+        "rewards/PuzzleToolTRLEnv/std": 0.0,
+        "reward": 0.0,
+        "reward_std": 0.0,
+        "frac_reward_zero_std": 1.0,
+        "sampling/sampling_logp_difference/mean": 0.019006727263331413,
+        "sampling/sampling_logp_difference/max": 0.45839929580688477,
+        "sampling/importance_sampling_ratio/min": 0.47357508540153503,
+        "sampling/importance_sampling_ratio/mean": 0.9760857820510864,
+        "sampling/importance_sampling_ratio/max": 1.4307680130004883,
+        "entropy": 0.1460367739200592,
+        "clip_ratio/low_mean": 0.0,
+        "clip_ratio/high_mean": 0.0,
+        "clip_ratio/region_mean": 0.0,
+        "clip_ratio/low_min": 0.0,
+        "clip_ratio/high_max": 0.0,
+        "step_time": 14.161010777000001,
+        "epoch": 1.0,
+        "step": 4
+      },
+      {
+        "train_runtime": 74.2514,
+        "train_samples_per_second": 0.215,
+        "train_steps_per_second": 0.054,
+        "total_flos": 0.0,
+        "train_loss": 0.0,
+        "epoch": 1.0,
+        "step": 4
+      }
+    ],
+    "wall_sec": 154.33,
+    "sec_per_step": 38.58,
+    "vram_gb_smi_before": 5.085,
+    "vram_gb_smi_after": 35.054,
+    "peak_vram_gb_smi": 35.054
+  },
+  "vllm_pin": {
+    "index_commit": "c215f14835241ea86086630e010a2fbe3e3fe951",
+    "version": "0.33.0rc1.dev466+gc215f1483",
+    "wheel_x86_64": 
+"https://wheels.vllm.ai/c215f14835241ea86086630e010a2fbe3e3fe951/vllm-0.33.0rc1.
+dev466%2Bgc215f1483-cp38-abi3-manylinux_2_28_x86_64.whl"
+  }
+}
+full → /workspace/puzzler-state/runs/c0/grpo_smoke/Qwen_Qwen3.5-2B_report.json
+Runner terminated.
+✓ App completed. View run at 
+https://modal.com/apps/vtrivedy/main/ap-JWZdMqFmG9evoMR9PmrsoB

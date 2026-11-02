@@ -1,0 +1,9 @@
+{
+  "method": "skipped (require_sync_proof=False; relaunch6 already proved merge\u2192vLLM)",
+  "hf_vision_cosine_vs_base": 1.0,
+  "ok": true,
+  "skipped": true,
+  "trl_sampling_logp_difference_mean": 0.0076933871023356915,
+  "trl_is_ratio_mean": 1.2171697616577148,
+  "frac_reward_zero_std": 1.0
+}

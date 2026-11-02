@@ -1,0 +1,283 @@
+2026-11-02T08:19:13Z
+[1A  0%|          | 0/12 [00:00<?, ?it/s][transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[1A  8%|▊         | 1/12 [02:16<25:01, 136.50s/it]
+{'loss': '1.558e-05', 'grad_norm': '1.93e-05', 'learning_rate': '5e-06', 'num_tokens': '1.587e+04', 'completions/mean_length': '2941', 'completions/min_length': '698', 'completions/max_length': '4330', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '1662', 'completions/min_terminated_length': '698', 'completions/max_terminated_length': '2626', 'tools/call_frequency': '9', 'tools/failure_frequency': '0.05556', 'rewards/PuzzleToolTRLEnv/mean': '0.08333', 'rewards/PuzzleToolTRLEnv/std': '0.09623', 'reward': '0.08333', 'reward_std': '0.09623', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.07099', 'sampling/sampling_logp_difference/max': '6.304', 'sampling/importance_sampling_ratio/min': '2.671e-28', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4554', 'clip_ratio/low_mean': '0.0003008', 'clip_ratio/high_mean': '0.001805', 'clip_ratio/region_mean': '0.002106', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0.002285', 'step_time': '134.2', 'epoch': '0.08333'}
+[1A  8%|▊         | 1/12 [02:16<25:01, 136.50s/it]
+[1A 17%|█▋        | 2/12 [05:32<28:36, 171.65s/it]
+{'loss': '0', 'grad_norm': '0', 'learning_rate': '4.583e-06', 'num_tokens': '3.599e+04', 'completions/mean_length': '4005', 'completions/min_length': '785', 'completions/max_length': '6006', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '2192', 'completions/min_terminated_length': '785', 'completions/max_terminated_length': '3600', 'tools/call_frequency': '7.25', 'tools/failure_frequency': '0.1379', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.06125', 'sampling/sampling_logp_difference/max': '3.633', 'sampling/importance_sampling_ratio/min': '5.034e-30', 'sampling/importance_sampling_ratio/mean': '0.5003', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.5366', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '193.8', 'epoch': '0.1667'}
+[1A 17%|█▋        | 2/12 [05:32<28:36, 171.65s/it]
+=== Mon Nov  2 03:19:25 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:19:25 EST 2026
+Launch18 steps (reward lines): 6 / 12
+Last progress: 17%|█▋        | 2/12
+Last reward line: {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.583e-06', 'num_tokens': '3.599e+04', 'completions/mean_length': '4005', 'completions/min_length': '785', 'completions/max_length': '6006', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '2192', 'completions/min_terminated_length': '785', 'completions/max_terminated_length': '3600', 'tools/call_frequency': '7.25', 'tools/failure_frequency': '0.1379', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.06125', 'sampling/sampling_logp_difference/max': '3.633', 'sampling/importance_sampling_ratio/min': '5.034e-30', 'sampling/importance_sampling_ratio/mean': '0.5003', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.5366', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '193.8', 'epoch': '0.1667'}
+Baseline episodes (approx): 8 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   1       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:21:25 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:21:25 EST 2026
+Launch18 steps (reward lines): 3 / 12
+Last progress: 25%|██▌       | 3/12
+Last reward line: 2026-11-02 03:21:17-05:00 {'loss': '1.988e-29', 'grad_norm': '0', 'learning_rate': '4.167e-06', 'num_tokens': '5.744e+04', 'completions/mean_length': '4336', 'completions/min_length': '3385', 'completions/max_length': '5010', 'completions/clipped_ratio': '0.75', 'completions/mean_terminated_length': '3385', 'completions/min_terminated_length': '3385', 'completions/max_terminated_length': '3385', 'tools/call_frequency': '9.5', 'tools/failure_frequency': '0.02632', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.0663', 'sampling/sampling_logp_difference/max': '5.379', 'sampling/importance_sampling_ratio/min': '3.979e-29', 'sampling/importance_sampling_ratio/mean': '0.75', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.3766', 'clip_ratio/low_mean': '0.002363', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002363', 'clip_ratio/low_min': '0.002363', 'clip_ratio/high_max': '0', 'step_time': '150.6', 'epoch': '0.25'}
+Baseline episodes (approx): 18 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   1       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:23:26 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:23:26 EST 2026
+Launch18 steps (reward lines): 3 / 12
+Last progress: 25%|██▌       | 3/12
+Last reward line: 2026-11-02 03:21:17-05:00 {'loss': '1.988e-29', 'grad_norm': '0', 'learning_rate': '4.167e-06', 'num_tokens': '5.744e+04', 'completions/mean_length': '4336', 'completions/min_length': '3385', 'completions/max_length': '5010', 'completions/clipped_ratio': '0.75', 'completions/mean_terminated_length': '3385', 'completions/min_terminated_length': '3385', 'completions/max_terminated_length': '3385', 'tools/call_frequency': '9.5', 'tools/failure_frequency': '0.02632', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.0663', 'sampling/sampling_logp_difference/max': '5.379', 'sampling/importance_sampling_ratio/min': '3.979e-29', 'sampling/importance_sampling_ratio/mean': '0.75', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.3766', 'clip_ratio/low_mean': '0.002363', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002363', 'clip_ratio/low_min': '0.002363', 'clip_ratio/high_max': '0', 'step_time': '150.6', 'epoch': '0.25'}
+Baseline episodes (approx): 18 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   1       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:25:27 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:25:27 EST 2026
+Launch18 steps (reward lines): 4 / 12
+Last progress: 33%|███▎      | 4/12
+Last reward line: 2026-11-02 03:23:29-05:00 {'loss': '1.231e-24', 'grad_norm': '0', 'learning_rate': '3.75e-06', 'num_tokens': '7.456e+04', 'completions/mean_length': '3255', 'completions/min_length': '1460', 'completions/max_length': '4610', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '2489', 'completions/min_terminated_length': '1460', 'completions/max_terminated_length': '3518', 'tools/call_frequency': '12.75', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.08333', 'rewards/PuzzleToolTRLEnv/std': '0.09623', 'reward': '0.08333', 'reward_std': '0.09623', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1019', 'sampling/sampling_logp_difference/max': '12.07', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.3819', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0.005625', 'clip_ratio/region_mean': '0.005625', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0.007959', 'step_time': '130.4', 'epoch': '0.3333'}
+Baseline episodes (approx): 20 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   1       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:27:27 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:27:27 EST 2026
+Launch18 steps (reward lines): 5 / 12
+Last progress: 42%|████▏     | 5/12
+Last reward line: 2026-11-02 03:25:38-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '3.333e-06', 'num_tokens': '9.095e+04', 'completions/mean_length': '3071', 'completions/min_length': '1866', 'completions/max_length': '5083', 'completions/clipped_ratio': '0.75', 'completions/mean_terminated_length': '5083', 'completions/min_terminated_length': '5083', 'completions/max_terminated_length': '5083', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0.08889', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.06037', 'sampling/sampling_logp_difference/max': '5.394', 'sampling/importance_sampling_ratio/min': '8.098e-39', 'sampling/importance_sampling_ratio/mean': '0.75', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4881', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '126.1', 'epoch': '0.4167'}
+Baseline episodes (approx): 22 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   1       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:29:28 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:29:28 EST 2026
+Launch18 steps (reward lines): 6 / 12
+Last progress: 50%|█████     | 6/12
+Last reward line: 2026-11-02 03:27:39-05:00 {'loss': '7.608e-32', 'grad_norm': '0', 'learning_rate': '2.917e-06', 'num_tokens': '1.066e+05', 'completions/mean_length': '2884', 'completions/min_length': '2287', 'completions/max_length': '4196', 'completions/clipped_ratio': '0.25', 'completions/mean_terminated_length': '2962', 'completions/min_terminated_length': '2287', 'completions/max_terminated_length': '4196', 'tools/call_frequency': '13.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.08333', 'rewards/PuzzleToolTRLEnv/std': '0.1667', 'reward': '0.08333', 'reward_std': '0.1667', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.0904', 'sampling/sampling_logp_difference/max': '7.915', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.25', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4164', 'clip_ratio/low_mean': '0.001238', 'clip_ratio/high_mean': '0.0007877', 'clip_ratio/region_mean': '0.002025', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0.002912', 'step_time': '118.9', 'epoch': '0.5'}
+Baseline episodes (approx): 24 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   1       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:31:29 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:31:29 EST 2026
+Launch18 steps (reward lines): 7 / 12
+Last progress: 58%|█████▊    | 7/12
+Last reward line: 2026-11-02 03:30:45-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '2.5e-06', 'num_tokens': '1.288e+05', 'completions/mean_length': '4533', 'completions/min_length': '3140', 'completions/max_length': '5642', 'completions/clipped_ratio': '1', 'completions/mean_terminated_length': '0', 'completions/min_terminated_length': '0', 'completions/max_terminated_length': '0', 'tools/call_frequency': '10.5', 'tools/failure_frequency': '0.1429', 'rewards/PuzzleToolTRLEnv/mean': '0.2083', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.2083', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0', 'sampling/sampling_logp_difference/max': '0', 'sampling/importance_sampling_ratio/min': '1', 'sampling/importance_sampling_ratio/mean': '1', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': None, 'clip_ratio/high_max': None, 'step_time': '183.7', 'epoch': '0.5833'}
+Baseline episodes (approx): 26 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   1       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:33:29 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:33:29 EST 2026
+Launch18 steps (reward lines): 7 / 12
+Last progress: 58%|█████▊    | 7/12
+Last reward line: 2026-11-02 03:30:45-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '2.5e-06', 'num_tokens': '1.288e+05', 'completions/mean_length': '4533', 'completions/min_length': '3140', 'completions/max_length': '5642', 'completions/clipped_ratio': '1', 'completions/mean_terminated_length': '0', 'completions/min_terminated_length': '0', 'completions/max_terminated_length': '0', 'tools/call_frequency': '10.5', 'tools/failure_frequency': '0.1429', 'rewards/PuzzleToolTRLEnv/mean': '0.2083', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.2083', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0', 'sampling/sampling_logp_difference/max': '0', 'sampling/importance_sampling_ratio/min': '1', 'sampling/importance_sampling_ratio/mean': '1', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': None, 'clip_ratio/high_max': None, 'step_time': '183.7', 'epoch': '0.5833'}
+Baseline episodes (approx): 26 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   1       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:35:31 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:35:31 EST 2026
+Launch18 steps (reward lines): 8 / 12
+Last progress: 67%|██████▋   | 8/12
+Last reward line: 2026-11-02 03:33:36-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '2.083e-06', 'num_tokens': '1.434e+05', 'completions/mean_length': '2629', 'completions/min_length': '1124', 'completions/max_length': '4211', 'completions/clipped_ratio': '0.75', 'completions/mean_terminated_length': '1124', 'completions/min_terminated_length': '1124', 'completions/max_terminated_length': '1124', 'tools/call_frequency': '8.75', 'tools/failure_frequency': '0.02857', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.07277', 'sampling/sampling_logp_difference/max': '4.365', 'sampling/importance_sampling_ratio/min': '7.031e-17', 'sampling/importance_sampling_ratio/mean': '0.75', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4199', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '168.4', 'epoch': '0.6667'}
+Baseline episodes (approx): 28 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   1       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:37:33 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:37:33 EST 2026
+Launch18 steps (reward lines): 9 / 12
+Last progress: 75%|███████▌  | 9/12
+Last reward line: 2026-11-02 03:35:56-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '1.667e-06', 'num_tokens': '1.6e+05', 'completions/mean_length': '3113', 'completions/min_length': '1350', 'completions/max_length': '4329', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '2011', 'completions/min_terminated_length': '1350', 'completions/max_terminated_length': '2672', 'tools/call_frequency': '10', 'tools/failure_frequency': '0.1', 'rewards/PuzzleToolTRLEnv/mean': '0', 'rewards/PuzzleToolTRLEnv/std': '0', 'reward': '0', 'reward_std': '0', 'frac_reward_zero_std': '1', 'sampling/sampling_logp_difference/mean': '0.08984', 'sampling/sampling_logp_difference/max': '10.5', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4924', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '137.9', 'epoch': '0.75'}
+Baseline episodes (approx): 30 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   1       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:39:35 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:39:35 EST 2026
+Launch18 steps (reward lines): 10 / 12
+Last progress: 83%|████████▎ | 10/12
+Last reward line: 2026-11-02 03:38:20-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '1.25e-06', 'num_tokens': '1.781e+05', 'completions/mean_length': '3493', 'completions/min_length': '3086', 'completions/max_length': '4041', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3134', 'completions/min_terminated_length': '3086', 'completions/max_terminated_length': '3181', 'tools/call_frequency': '12.25', 'tools/failure_frequency': '0.06122', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1109', 'sampling/sampling_logp_difference/max': '8.894', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.5212', 'clip_ratio/low_mean': '0.002713', 'clip_ratio/high_mean': '0.001755', 'clip_ratio/region_mean': '0.004468', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0.003564', 'step_time': '142', 'epoch': '0.8333'}
+Baseline episodes (approx): 32 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   1       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:41:35 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:41:35 EST 2026
+Launch18 steps (reward lines): 11 / 12
+Last progress: 92%|█████████▏| 11/12
+Last reward line: 2026-11-02 03:40:55-05:00 {'loss': '0.0008828', 'grad_norm': '0.001722', 'learning_rate': '8.333e-07', 'num_tokens': '1.945e+05', 'completions/mean_length': '3071', 'completions/min_length': '694', 'completions/max_length': '5221', 'completions/clipped_ratio': '0.75', 'completions/mean_terminated_length': '694', 'completions/min_terminated_length': '694', 'completions/max_terminated_length': '694', 'tools/call_frequency': '11', 'tools/failure_frequency': '0.09091', 'rewards/PuzzleToolTRLEnv/mean': '0.125', 'rewards/PuzzleToolTRLEnv/std': '0.1596', 'reward': '0.125', 'reward_std': '0.1596', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.05568', 'sampling/sampling_logp_difference/max': '1.716', 'sampling/importance_sampling_ratio/min': '0.001122', 'sampling/importance_sampling_ratio/mean': '0.7503', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.5421', 'clip_ratio/low_mean': '0.002882', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002882', 'clip_ratio/low_min': '0.002882', 'clip_ratio/high_max': '0', 'step_time': '152.1', 'epoch': '0.9167'}
+Baseline episodes (approx): 32 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   2       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:43:36 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:43:36 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 34 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   ephemera   1       2026-11-            
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+=== Mon Nov  2 03:45:37 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:45:37 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 36 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   stopped    0       2026-11-   2026-11  
+=== Mon Nov  2 03:47:37 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:47:37 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 38 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   ephemera   1       2026-11-            
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   stopped    0       2026-11-   2026-11  
+=== Mon Nov  2 03:49:38 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:49:38 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 40 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   stopping   1       2026-11-            
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   stopped    0       2026-11-   2026-11  
+=== Mon Nov  2 03:51:38 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:51:38 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 40 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   stopped    0       2026-11-   2026-11  
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   stopped    0       2026-11-   2026-11  
+=== Mon Nov  2 03:53:39 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:53:39 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 40 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   stopped    0       2026-11-   2026-11  
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   stopped    0       2026-11-   2026-11  
+=== Mon Nov  2 03:55:39 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:55:39 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 40 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   stopped    0       2026-11-   2026-11  
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   stopped    0       2026-11-   2026-11  
+=== Mon Nov  2 03:57:40 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:57:40 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 40 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   stopped    0       2026-11-   2026-11  
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   stopped    0       2026-11-   2026-11  
+=== Mon Nov  2 03:59:40 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 03:59:40 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 40 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   stopped    0       2026-11-   2026-11  
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   stopped    0       2026-11-   2026-11  
+=== Mon Nov  2 04:01:41 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 04:01:41 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 40 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   stopped    0       2026-11-   2026-11  
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   stopped    0       2026-11-   2026-11  
+=== Mon Nov  2 04:03:42 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 04:03:42 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 40 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   stopped    0       2026-11-   2026-11  
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   stopped    0       2026-11-   2026-11  
+=== Mon Nov  2 04:05:42 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 04:05:42 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 40 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   stopped    0       2026-11-   2026-11  
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   stopped    0       2026-11-   2026-11  
+=== Mon Nov  2 04:07:43 EST 2026 ===
+# Live status
+Updated: Mon Nov  2 04:07:43 EST 2026
+Launch18 steps (reward lines): 12 / 12
+Last progress: 100%|██████████| 12/12
+Last reward line: 2026-11-02 03:42:48-05:00 {'loss': '0', 'grad_norm': '0', 'learning_rate': '4.167e-07', 'num_tokens': '2.113e+05', 'completions/mean_length': '3176', 'completions/min_length': '2498', 'completions/max_length': '3887', 'completions/clipped_ratio': '0.5', 'completions/mean_terminated_length': '3159', 'completions/min_terminated_length': '2647', 'completions/max_terminated_length': '3671', 'tools/call_frequency': '11.25', 'tools/failure_frequency': '0', 'rewards/PuzzleToolTRLEnv/mean': '0.04167', 'rewards/PuzzleToolTRLEnv/std': '0.08333', 'reward': '0.04167', 'reward_std': '0.08333', 'frac_reward_zero_std': '0', 'sampling/sampling_logp_difference/mean': '0.1089', 'sampling/sampling_logp_difference/max': '9.817', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.5', 'sampling/importance_sampling_ratio/max': '1', 'entropy': '0.4596', 'clip_ratio/low_mean': '0.002058', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0.002058', 'clip_ratio/low_min': '0.001634', 'clip_ratio/high_max': '0', 'step_time': '111.6', 'epoch': '1'}
+Baseline episodes (approx): 40 / 20
+Launch18 completion hits: 0
+Apps:
+  ap-sZdWOlHDn2Du3ecoyOQuRI   jigsaw-c   stopped    0       2026-11-   2026-11  
+  ap-OtPuYBiSsgutAWnL2CsGzv   jigsaw-c   stopped    0       2026-11-   2026-11  

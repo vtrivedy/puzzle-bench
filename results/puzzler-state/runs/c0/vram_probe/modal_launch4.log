@@ -1,0 +1,230 @@
+✓ Initialized. View run at 
+https://modal.com/apps/vtrivedy/main/ap-sOgmZMGzsyBd121fQnRZir
+Building image im-Ga9MEqyAzJ63kg1n1d1Wdh
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 4.00s
+
+Built image im-Ga9MEqyAzJ63kg1n1d1Wdh in 7.27s
+
+
+Building image im-wPNUYHrBCeonnN8V44FT9l
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: RUN pip install mcp==2.3.0 uvicorn==0.54.0 httpx==0.28.1 pillow numpy
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+Requirement already satisfied: mcp==2.3.0 in ./usr/local/lib/python3.12/site-packages (2.3.0)
+Requirement already satisfied: uvicorn==0.54.0 in ./usr/local/lib/python3.12/site-packages (0.54.0)
+Requirement already satisfied: httpx==0.28.1 in ./usr/local/lib/python3.12/site-packages (0.28.1)
+Requirement already satisfied: pillow in ./usr/local/lib/python3.12/site-packages (13.0.0)
+Requirement already satisfied: numpy in ./usr/local/lib/python3.12/site-packages (2.3.5)
+Requirement already satisfied: anyio>=4.9 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (4.16.0)
+Requirement already satisfied: httpx2>=2.10.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (2.16.0)
+Requirement already satisfied: jsonschema>=4.20.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (4.26.0)
+Requirement already satisfied: mcp-types==2.3.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (2.3.0)
+Requirement already satisfied: opentelemetry-api>=1.28.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (1.45.2)
+Requirement already satisfied: pydantic>=2.12.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (2.14.2)
+Requirement already satisfied: pyjwt>=2.10.1 in ./usr/local/lib/python3.12/site-packages (from pyjwt[crypto]>=2.10.1->mcp==2.3.0) (2.15.1)
+Requirement already satisfied: python-multipart>=0.0.9 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (0.0.33)
+Requirement already satisfied: sse-starlette>=3.0.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (3.6.0)
+Requirement already satisfied: starlette>=0.27 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (1.10.0)
+Requirement already satisfied: typing-extensions>=4.13.0 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (4.16.0)
+Requirement already satisfied: typing-inspection>=0.4.1 in ./usr/local/lib/python3.12/site-packages (from mcp==2.3.0) (0.4.4)
+Requirement already satisfied: click>=7.0 in ./usr/local/lib/python3.12/site-packages (from uvicorn==0.54.0) (8.5.0)
+Requirement already satisfied: h11>=0.8 in ./usr/local/lib/python3.12/site-packages (from uvicorn==0.54.0) (0.16.0)
+Requirement already satisfied: certifi in ./usr/local/lib/python3.12/site-packages (from httpx==0.28.1) (2026.10.23)
+Requirement already satisfied: httpcore==1.* in ./usr/local/lib/python3.12/site-packages (from httpx==0.28.1) (1.0.9)
+Requirement already satisfied: idna in ./usr/local/lib/python3.12/site-packages (from httpx==0.28.1) (3.20)
+Requirement already satisfied: httpcore2==2.16.0 in ./usr/local/lib/python3.12/site-packages (from httpx2>=2.10.0->mcp==2.3.0) (2.16.0)
+Requirement already satisfied: truststore>=0.10 in ./usr/local/lib/python3.12/site-packages (from httpx2>=2.10.0->mcp==2.3.0) (0.10.5)
+Requirement already satisfied: attrs>=22.2.0 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (24.2.0)
+Requirement already satisfied: jsonschema-specifications>=2023.03.6 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (2025.9.1)
+Requirement already satisfied: referencing>=0.28.4 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (0.37.0)
+Requirement already satisfied: rpds-py>=0.25.0 in ./usr/local/lib/python3.12/site-packages (from jsonschema>=4.20.0->mcp==2.3.0) (2026.9.1)
+Requirement already satisfied: annotated-types>=0.6.0 in ./usr/local/lib/python3.12/site-packages (from pydantic>=2.12.0->mcp==2.3.0) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.2 in ./usr/local/lib/python3.12/site-packages (from pydantic>=2.12.0->mcp==2.3.0) (2.50.2)
+Requirement already satisfied: cryptography>=3.4.0 in ./usr/local/lib/python3.12/site-packages (from pyjwt[crypto]>=2.10.1->mcp==2.3.0) (50.0.2)
+Requirement already satisfied: cffi>=2.0.0 in ./usr/local/lib/python3.12/site-packages (from cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp==2.3.0) (2.1.1)
+Requirement already satisfied: pycparser in ./usr/local/lib/python3.12/site-packages (from cffi>=2.0.0->cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp==2.3.0) (3.12)
+Saving image...
+Image saved, took 5.47s
+
+Built image im-wPNUYHrBCeonnN8V44FT9l in 8.48s
+
+
+✓ Created objects.
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/scripts/c0/vram_probe.py
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/jigsawbench
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/pyproject.toml
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/scripts/c0
+└── ✓ Created Function probe.
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.8.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+/usr/local/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `snapshot_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+
+[1AFetching 16 files:   0%|          | 0/16 [00:00<?, ?it/s]
+[1AFetching 16 files:   6%|▋         | 1/16 [00:00<00:05,  2.54it/s]
+[1AFetching 16 files:  44%|████▍     | 7/16 [00:00<00:00,  9.81it/s]
+[1AFetching 16 files:  62%|██████▎   | 10/16 [00:01<00:00,  8.40it/s]
+[1AFetching 16 files:  75%|███████▌  | 12/16 [00:08<00:04,  1.12s/it]
+[1AFetching 16 files:  81%|████████▏ | 13/16 [00:45<00:20,  6.91s/it]
+[1AFetching 16 files:  88%|████████▊ | 14/16 [01:11<00:20, 10.39s/it]
+[1AFetching 16 files:  94%|█████████▍| 15/16 [01:13<00:08,  8.67s/it]
+[1AFetching 16 files: 100%|██████████| 16/16 [01:13<00:00,  6.79s/it]
+[1AFetching 16 files: 100%|██████████| 16/16 [01:13<00:00,  4.62s/it]
+
+[1ALoading weights:   0%|          | 0/760 [00:00<?, ?it/s]
+[1ALoading weights:   0%|          | 1/760 [00:00<03:14,  3.90it/s]
+[1ALoading weights:   0%|          | 2/760 [00:00<03:49,  3.31it/s]
+[1ALoading weights:   4%|▎         | 27/760 [00:00<00:13, 53.97it/s]
+[1ALoading weights:   6%|▌         | 46/760 [00:00<00:08, 84.44it/s]
+[1ALoading weights:   9%|▉         | 67/760 [00:00<00:06, 113.77it/s]
+[1ALoading weights:  12%|█▏        | 93/760 [00:01<00:04, 149.31it/s]
+[1ALoading weights:  15%|█▍        | 112/760 [00:01<00:04, 157.36it/s]
+[1ALoading weights:  18%|█▊        | 133/760 [00:01<00:03, 166.42it/s]
+[1ALoading weights:  20%|██        | 152/760 [00:01<00:03, 164.79it/s]
+[1ALoading weights:  23%|██▎       | 173/760 [00:01<00:03, 172.89it/s]
+[1ALoading weights:  26%|██▌       | 194/760 [00:01<00:03, 177.22it/s]
+[1ALoading weights:  28%|██▊       | 213/760 [00:01<00:03, 165.02it/s]
+[1ALoading weights:  31%|███▏      | 239/760 [00:01<00:02, 174.95it/s]
+[1ALoading weights:  34%|███▍      | 258/760 [00:01<00:02, 172.82it/s]
+[1ALoading weights:  37%|███▋      | 279/760 [00:02<00:02, 177.32it/s]
+[1ALoading weights:  40%|███▉      | 302/760 [00:02<00:02, 187.58it/s]
+[1ALoading weights:  42%|████▏     | 321/760 [00:02<00:02, 173.41it/s]
+[1ALoading weights:  45%|████▌     | 345/760 [00:02<00:02, 183.57it/s]
+[1ALoading weights:  48%|████▊     | 364/760 [00:02<00:02, 172.53it/s]
+[1ALoading weights:  51%|█████     | 385/760 [00:02<00:02, 177.64it/s]
+[1ALoading weights:  54%|█████▎    | 408/760 [00:02<00:01, 190.81it/s]
+[1ALoading weights:  56%|█████▋    | 428/760 [00:02<00:01, 180.78it/s]
+[1ALoading weights:  81%|████████  | 614/760 [00:02<00:00, 631.36it/s]Loading weights: 100%|██████████| 760/760 [00:03<00:00, 246.41it/s]
+/root/vram_probe.py:243: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(dtype=torch.bfloat16):
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+
+[1ALoading weights:   0%|          | 0/760 [00:00<?, ?it/s]
+[1ALoading weights:   0%|          | 1/760 [00:00<04:36,  2.75it/s]
+[1ALoading weights:   4%|▎         | 27/760 [00:00<00:10, 72.23it/s]
+[1ALoading weights:   6%|▌         | 43/760 [00:00<00:07, 92.19it/s]
+[1ALoading weights:   9%|▊         | 65/760 [00:00<00:05, 127.12it/s]
+[1ALoading weights:  11%|█         | 82/760 [00:00<00:05, 128.78it/s]
+[1ALoading weights:  13%|█▎        | 100/760 [00:00<00:04, 140.25it/s]
+[1ALoading weights:  16%|█▌        | 121/760 [00:01<00:04, 155.63it/s]
+[1ALoading weights:  19%|█▉        | 147/760 [00:01<00:03, 181.15it/s]
+[1ALoading weights:  22%|██▏       | 167/760 [00:01<00:03, 179.77it/s]
+[1ALoading weights:  24%|██▍       | 186/760 [00:01<00:03, 180.71it/s]
+[1ALoading weights:  27%|██▋       | 205/760 [00:01<00:03, 170.41it/s]
+[1ALoading weights:  30%|██▉       | 226/760 [00:01<00:03, 176.46it/s]
+[1ALoading weights:  32%|███▏      | 246/760 [00:01<00:02, 181.06it/s]
+[1ALoading weights:  35%|███▍      | 265/760 [00:01<00:02, 170.84it/s]
+[1ALoading weights:  37%|███▋      | 284/760 [00:01<00:02, 175.41it/s]
+[1ALoading weights:  40%|████      | 306/760 [00:02<00:02, 186.40it/s]
+[1ALoading weights:  43%|████▎     | 325/760 [00:02<00:02, 183.00it/s]
+[1ALoading weights:  45%|████▌     | 345/760 [00:02<00:02, 179.46it/s]
+[1ALoading weights:  48%|████▊     | 364/760 [00:02<00:02, 170.01it/s]
+[1ALoading weights:  51%|█████     | 384/760 [00:02<00:02, 172.07it/s]
+[1ALoading weights:  53%|█████▎    | 405/760 [00:02<00:01, 180.83it/s]
+[1ALoading weights:  56%|█████▌    | 424/760 [00:02<00:02, 167.27it/s]
+[1ALoading weights:  77%|███████▋  | 583/760 [00:02<00:00, 543.73it/s]
+[1ALoading weights: 100%|█████████▉| 759/760 [00:02<00:00, 877.73it/s]Loading weights: 100%|██████████| 760/760 [00:02<00:00, 258.46it/s]
+/root/vram_probe.py:243: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(dtype=torch.bfloat16):
+[W1102 04:38:24.312893691 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 16273899520 bytes (free: 16041508864, total: 85009367040).
+
+[1ALoading weights:   0%|          | 0/760 [00:00<?, ?it/s]
+[1ALoading weights:   0%|          | 1/760 [00:00<03:26,  3.68it/s]
+[1ALoading weights:   0%|          | 2/760 [00:00<03:48,  3.31it/s]
+[1ALoading weights:   4%|▎         | 27/760 [00:00<00:13, 55.80it/s]
+[1ALoading weights:   5%|▌         | 41/760 [00:00<00:09, 74.19it/s]
+[1ALoading weights:   9%|▊         | 66/760 [00:00<00:05, 116.85it/s]
+[1ALoading weights:  11%|█         | 83/760 [00:01<00:05, 129.54it/s]
+[1ALoading weights:  13%|█▎        | 101/760 [00:01<00:04, 137.57it/s]
+[1ALoading weights:  17%|█▋        | 128/760 [00:01<00:03, 173.00it/s]
+[1ALoading weights:  19%|█▉        | 148/760 [00:01<00:03, 172.37it/s]
+[1ALoading weights:  23%|██▎       | 172/760 [00:01<00:03, 182.97it/s]
+[1ALoading weights:  25%|██▌       | 192/760 [00:01<00:03, 179.14it/s]
+[1ALoading weights:  28%|██▊       | 211/760 [00:01<00:03, 165.17it/s]
+[1ALoading weights:  31%|███       | 235/760 [00:01<00:02, 182.06it/s]
+[1ALoading weights:  33%|███▎      | 254/760 [00:01<00:02, 174.09it/s]
+[1ALoading weights:  36%|███▌      | 274/760 [00:02<00:02, 180.22it/s]
+[1ALoading weights:  39%|███▊      | 293/760 [00:02<00:02, 172.43it/s]
+[1ALoading weights:  41%|████      | 311/760 [00:02<00:02, 167.64it/s]
+[1ALoading weights:  44%|████▎     | 332/760 [00:02<00:02, 175.71it/s]
+[1ALoading weights:  46%|████▋     | 353/760 [00:02<00:02, 182.73it/s]
+[1ALoading weights:  49%|████▉     | 372/760 [00:02<00:02, 162.67it/s]
+[1ALoading weights:  52%|█████▏    | 397/760 [00:02<00:01, 183.81it/s]
+[1ALoading weights:  55%|█████▍    | 416/760 [00:02<00:01, 173.54it/s]
+[1ALoading weights:  66%|██████▌   | 498/760 [00:02<00:00, 344.56it/s]
+[1ALoading weights:  92%|█████████▏| 696/760 [00:03<00:00, 789.24it/s]Loading weights: 100%|██████████| 760/760 [00:03<00:00, 243.13it/s]
+/root/vram_probe.py:243: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(dtype=torch.bfloat16):
+[W1102 04:38:54.593869133 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 32547799040 bytes (free: 32176996352, total: 85009367040).
+[W1102 04:38:54.851253314 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 32547799040 bytes (free: 6755319808, total: 85009367040).
+[W1102 04:38:54.851964435 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 32547799040 bytes (free: 6755319808, total: 85009367040).
+
+[1ALoading weights:   0%|          | 0/760 [00:00<?, ?it/s]
+[1ALoading weights:   0%|          | 1/760 [00:00<07:09,  1.77it/s]
+[1ALoading weights:   4%|▎         | 27/760 [00:00<00:13, 52.79it/s]
+[1ALoading weights:   6%|▌         | 43/760 [00:00<00:09, 76.33it/s]
+[1ALoading weights:   9%|▉         | 67/760 [00:00<00:06, 112.33it/s]
+[1ALoading weights:  12%|█▏        | 94/760 [00:01<00:04, 146.28it/s]
+[1ALoading weights:  15%|█▌        | 115/760 [00:01<00:04, 161.18it/s]
+[1ALoading weights:  18%|█▊        | 135/760 [00:01<00:03, 158.03it/s]
+[1ALoading weights:  20%|██        | 154/760 [00:01<00:03, 156.16it/s]
+[1ALoading weights:  24%|██▎       | 180/760 [00:01<00:03, 178.36it/s]
+[1ALoading weights:  26%|██▋       | 201/760 [00:01<00:03, 178.52it/s]
+[1ALoading weights:  29%|██▉       | 220/760 [00:01<00:03, 174.26it/s]
+[1ALoading weights:  31%|███▏      | 239/760 [00:01<00:02, 177.36it/s]
+[1ALoading weights:  34%|███▍      | 258/760 [00:01<00:03, 164.80it/s]
+[1ALoading weights:  37%|███▋      | 279/760 [00:02<00:02, 172.10it/s]
+[1ALoading weights:  39%|███▉      | 299/760 [00:02<00:02, 176.18it/s]
+[1ALoading weights:  42%|████▏     | 317/760 [00:02<00:02, 169.32it/s]
+[1ALoading weights:  45%|████▌     | 342/760 [00:02<00:02, 191.10it/s]
+[1ALoading weights:  48%|████▊     | 362/760 [00:02<00:02, 177.76it/s]
+[1ALoading weights:  51%|█████     | 384/760 [00:02<00:02, 183.78it/s]
+[1ALoading weights:  53%|█████▎    | 403/760 [00:02<00:01, 180.25it/s]
+[1ALoading weights:  56%|█████▌    | 422/760 [00:02<00:01, 174.42it/s]
+[1ALoading weights:  76%|███████▌  | 575/760 [00:02<00:00, 542.11it/s]
+[1ALoading weights:  99%|█████████▉| 755/760 [00:03<00:00, 881.84it/s]Loading weights: 100%|██████████| 760/760 [00:03<00:00, 248.65it/s]
+/root/vram_probe.py:243: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(dtype=torch.bfloat16):
+[W1102 04:39:10.766181274 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 48821698560 bytes (free: 16150560768, total: 85009367040).
+[W1102 04:39:10.017357539 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 48821698560 bytes (free: 16955867136, total: 85009367040).
+{
+  "vllm_max_model_len": 131072,
+  "train_max_seq_len": 16384,
+  "note": "Vision LoRA trainable (blocks+merger). If train max << vLLM max: use 
+truncate-and-mask on long-tail episodes, or smaller GRPO group / separate vLLM 
+GPU; do not silently trim images.",
+  "vision_mode": "lora",
+  "alt_full_ft_note": "Alt arm (not measured here): full-FT vision+merger + LoRA
+on LM \u2014 expect higher VRAM/step-time; compare when running grpo_smoke 
+--vision-mode full_ft."
+}
+full → /workspace/puzzler-state/runs/c0/vram_probe/report.json
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/vtrivedy/main/ap-sOgmZMGzsyBd121fQnRZir

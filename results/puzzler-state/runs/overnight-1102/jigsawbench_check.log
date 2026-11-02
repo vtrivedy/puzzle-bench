@@ -1,0 +1,1 @@
+jigsawbench: tasks: task files differ from content.sha256.json; restore them, or after an intended change run jigsawbench check --rehash

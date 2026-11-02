@@ -1,0 +1,2646 @@
+{
+  "deltas": [
+    {
+      "step": 1,
+      "lm": 0.025843493299598924,
+      "lm_all": 0.025843493299598924,
+      "vision_all": 0.00764710490114575,
+      "vision_block_0": 0.0016440468010229107,
+      "vision_block_1": 0.001636941731640174,
+      "vision_block_10": 0.0016294579599269818,
+      "vision_block_11": 0.00160068097779042,
+      "vision_block_12": 0.0015761413751847484,
+      "vision_block_13": 0.0015613015218314272,
+      "vision_block_14": 0.0014878322470202442,
+      "vision_block_15": 0.0014675643624201895,
+      "vision_block_16": 0.0014498495303307244,
+      "vision_block_17": 0.001435967912910947,
+      "vision_block_18": 0.001404252202563713,
+      "vision_block_19": 0.0013779417468724423,
+      "vision_block_2": 0.001592293338195523,
+      "vision_block_20": 0.0013523952478066707,
+      "vision_block_21": 0.0013658291271397712,
+      "vision_block_22": 0.0014190267479148577,
+      "vision_block_23": 0.0014398062145487853,
+      "vision_block_3": 0.0015780808612087633,
+      "vision_block_4": 0.0016047731713144501,
+      "vision_block_5": 0.0016161675638414266,
+      "vision_block_6": 0.0016397871733636066,
+      "vision_block_7": 0.0016484270465368552,
+      "vision_block_8": 0.0016515575597513894,
+      "vision_block_9": 0.001637822150608612,
+      "vision_blocks": 0.007532214842305048,
+      "vision_merger": 0.0013205881032657013
+    },
+    {
+      "step": 2,
+      "lm": 0.016344798018396132,
+      "lm_all": 0.016344798018396132,
+      "vision_all": 0.004826671763216504,
+      "vision_block_0": 0.0010427820502016615,
+      "vision_block_1": 0.0010353742617920994,
+      "vision_block_10": 0.001025599132210127,
+      "vision_block_11": 0.0010028515687154323,
+      "vision_block_12": 0.0009887043456139433,
+      "vision_block_13": 0.0009774275942068418,
+      "vision_block_14": 0.0009340595040418256,
+      "vision_block_15": 0.0009250337038471136,
+      "vision_block_16": 0.0009148343162567055,
+      "vision_block_17": 0.0009091113019427824,
+      "vision_block_18": 0.0008898692257627713,
+      "vision_block_19": 0.0008709379977709392,
+      "vision_block_2": 0.0010065727774621245,
+      "vision_block_20": 0.0008552144013731382,
+      "vision_block_21": 0.0008641807719037503,
+      "vision_block_22": 0.0008984147786795663,
+      "vision_block_23": 0.000912699630775246,
+      "vision_block_3": 0.0009972487853405357,
+      "vision_block_4": 0.0010147331477832623,
+      "vision_block_5": 0.0010230811919978565,
+      "vision_block_6": 0.0010370715364464165,
+      "vision_block_7": 0.0010436942574009302,
+      "vision_block_8": 0.0010443299387033233,
+      "vision_block_9": 0.0010371512817325896,
+      "vision_blocks": 0.004756614878224953,
+      "vision_merger": 0.0008193748898279267
+    },
+    {
+      "step": 3,
+      "lm": 0.011933418658565075,
+      "lm_all": 0.011933418658565075,
+      "vision_all": 0.0035254772259092114,
+      "vision_block_0": 0.0007638233638874487,
+      "vision_block_1": 0.0007573747013883126,
+      "vision_block_10": 0.0007485584444717283,
+      "vision_block_11": 0.0007318678947791366,
+      "vision_block_12": 0.0007217151421067049,
+      "vision_block_13": 0.000712556943285424,
+      "vision_block_14": 0.0006826306345750267,
+      "vision_block_15": 0.0006765834016400539,
+      "vision_block_16": 0.0006690746155420891,
+      "vision_block_17": 0.0006645069694607914,
+      "vision_block_18": 0.0006499689651175868,
+      "vision_block_19": 0.000635887616802579,
+      "vision_block_2": 0.0007362105452067752,
+      "vision_block_20": 0.0006240775363393691,
+      "vision_block_21": 0.0006307868204663564,
+      "vision_block_22": 0.0006556192303584867,
+      "vision_block_23": 0.0006672661132127958,
+      "vision_block_3": 0.0007289248044819174,
+      "vision_block_4": 0.0007418714720008142,
+      "vision_block_5": 0.0007481440211531598,
+      "vision_block_6": 0.0007580355198628948,
+      "vision_block_7": 0.0007623706682913945,
+      "vision_block_8": 0.0007627303354523576,
+      "vision_block_9": 0.0007571348448268363,
+      "vision_blocks": 0.003475360264749534,
+      "vision_merger": 0.0005923349564263092
+    },
+    {
+      "step": 4,
+      "lm": 0.010737789778861964,
+      "lm_all": 0.010737789778861964,
+      "vision_all": 0.0027364807997040897,
+      "vision_block_0": 0.0005935812360585747,
+      "vision_block_1": 0.0005881341708684348,
+      "vision_block_10": 0.0005805693194785318,
+      "vision_block_11": 0.0005675372740613307,
+      "vision_block_12": 0.000559564007426686,
+      "vision_block_13": 0.0005521622082622674,
+      "vision_block_14": 0.0005303965733149824,
+      "vision_block_15": 0.0005256191199480556,
+      "vision_block_16": 0.0005199580848361782,
+      "vision_block_17": 0.0005168165387344208,
+      "vision_block_18": 0.0005047069291144079,
+      "vision_block_19": 0.0004940242901583462,
+      "vision_block_2": 0.0005714398571175589,
+      "vision_block_20": 0.0004846661877066594,
+      "vision_block_21": 0.0004899540856835609,
+      "vision_block_22": 0.0005091430107978139,
+      "vision_block_23": 0.0005187402932778602,
+      "vision_block_3": 0.0005659481881311588,
+      "vision_block_4": 0.000576136136230189,
+      "vision_block_5": 0.0005810293761830944,
+      "vision_block_6": 0.0005886733651357607,
+      "vision_block_7": 0.0005914806867325678,
+      "vision_block_8": 0.0005917335021346678,
+      "vision_block_9": 0.0005872592016900781,
+      "vision_blocks": 0.0026982005999322592,
+      "vision_merger": 0.0004561147768646935
+    },
+    {
+      "step": 5,
+      "lm": 0.008582974522909953,
+      "lm_all": 0.008582974522909953,
+      "vision_all": 0.002187525683521151,
+      "vision_block_0": 0.0004751831634124003,
+      "vision_block_1": 0.0004703916175599826,
+      "vision_block_10": 0.00046383627260417336,
+      "vision_block_11": 0.00045348590054844246,
+      "vision_block_12": 0.00044725994794501543,
+      "vision_block_13": 0.00044109178747621326,
+      "vision_block_14": 0.000424365860337147,
+      "vision_block_15": 0.000420588024616831,
+      "vision_block_16": 0.0004160271143195426,
+      "vision_block_17": 0.0004134024490696247,
+      "vision_block_18": 0.0004034653598458066,
+      "vision_block_19": 0.0003948690924175643,
+      "vision_block_2": 0.0004570008635348432,
+      "vision_block_20": 0.0003873140318244074,
+      "vision_block_21": 0.0003915494842907518,
+      "vision_block_22": 0.00040683585613220113,
+      "vision_block_23": 0.00041498375802425313,
+      "vision_block_3": 0.00045251182719180746,
+      "vision_block_4": 0.0004607032525165654,
+      "vision_block_5": 0.0004646753692955602,
+      "vision_block_6": 0.0004706437858369012,
+      "vision_block_7": 0.00047272752443452525,
+      "vision_block_8": 0.0004728747200103578,
+      "vision_block_9": 0.00046920325027283746,
+      "vision_blocks": 0.002157245372250287,
+      "vision_merger": 0.00036271341299902275
+    },
+    {
+      "step": 6,
+      "lm": 0.007828074205283931,
+      "lm_all": 0.007828074205283931,
+      "vision_all": 0.0017808472097968916,
+      "vision_block_0": 0.0003872759771167612,
+      "vision_block_1": 0.0003830664079026001,
+      "vision_block_10": 0.0003774172829249802,
+      "vision_block_11": 0.0003690558905609912,
+      "vision_block_12": 0.00036410220621387236,
+      "vision_block_13": 0.0003589296447981922,
+      "vision_block_14": 0.00034577203048017865,
+      "vision_block_15": 0.0003426900045158262,
+      "vision_block_16": 0.0003389481871108687,
+      "vision_block_17": 0.0003367402060775116,
+      "vision_block_18": 0.0003284603345226709,
+      "vision_block_19": 0.0003214345072844186,
+      "vision_block_2": 0.0003721352132878629,
+      "vision_block_20": 0.00031524204617931257,
+      "vision_block_21": 0.00031868588968785537,
+      "vision_block_22": 0.00033109538881866254,
+      "vision_block_23": 0.00033805218596089136,
+      "vision_block_3": 0.00036843161059714767,
+      "vision_block_4": 0.00037512831050649613,
+      "vision_block_5": 0.000378401085440584,
+      "vision_block_6": 0.00038316067734589287,
+      "vision_block_7": 0.00038475592647079664,
+      "vision_block_8": 0.0003848366782818561,
+      "vision_block_9": 0.00038179165936876193,
+      "vision_blocks": 0.0017563998906054883,
+      "vision_merger": 0.0002940683745702735
+    },
+    {
+      "step": 7,
+      "lm": 0.006441559362273815,
+      "lm_all": 0.006441559362273815,
+      "vision_all": 0.0014661928335824093,
+      "vision_block_0": 0.0003191395478611143,
+      "vision_block_1": 0.00031544859260775716,
+      "vision_block_10": 0.00031059723297713614,
+      "vision_block_11": 0.0003037693237645596,
+      "vision_block_12": 0.00029977959188761663,
+      "vision_block_13": 0.00029542659146414367,
+      "vision_block_14": 0.0002849162994272017,
+      "vision_block_15": 0.0002823545725877032,
+      "vision_block_16": 0.00027925126483308244,
+      "vision_block_17": 0.00027738464852355136,
+      "vision_block_18": 0.00027042510954303396,
+      "vision_block_19": 0.0002646268762784908,
+      "vision_block_2": 0.0003064280521974849,
+      "vision_block_20": 0.0002595036935340353,
+      "vision_block_21": 0.0002623313168189292,
+      "vision_block_22": 0.000272523574523587,
+      "vision_block_23": 0.0002784786307329683,
+      "vision_block_3": 0.0003033557834958414,
+      "vision_block_4": 0.00030888646447252074,
+      "vision_block_5": 0.0003116071722367073,
+      "vision_block_6": 0.0003154539599676179,
+      "vision_block_7": 0.00031670087696013,
+      "vision_block_8": 0.00031673912135584857,
+      "vision_block_9": 0.0003141975727074635,
+      "vision_blocks": 0.0014462010741697457,
+      "vision_merger": 0.0002412962459689086
+    },
+    {
+      "step": 8,
+      "lm": 0.007663487288840063,
+      "lm_all": 0.007663487288840063,
+      "vision_all": 0.0014338822480683868,
+      "vision_block_0": 0.00031195374030583667,
+      "vision_block_1": 0.000322053068179694,
+      "vision_block_10": 0.00030128227862630133,
+      "vision_block_11": 0.00029114775746026477,
+      "vision_block_12": 0.00028189983426559455,
+      "vision_block_13": 0.00027531971114888267,
+      "vision_block_14": 0.00026570304625806704,
+      "vision_block_15": 0.0002638066319654372,
+      "vision_block_16": 0.0002633437895079631,
+      "vision_block_17": 0.00026477251169362994,
+      "vision_block_18": 0.000254884714199823,
+      "vision_block_19": 0.00025041435007974706,
+      "vision_block_2": 0.0003193985642390491,
+      "vision_block_20": 0.0002465051472323278,
+      "vision_block_21": 0.0002473577521974779,
+      "vision_block_22": 0.00025694163519735674,
+      "vision_block_23": 0.0002603928596170574,
+      "vision_block_3": 0.00031430228846523903,
+      "vision_block_4": 0.00032096737409268686,
+      "vision_block_5": 0.00032545163279822743,
+      "vision_block_6": 0.0003201061198905617,
+      "vision_block_7": 0.0003255171670324805,
+      "vision_block_8": 0.0003151125321211542,
+      "vision_block_9": 0.00030549940729538756,
+      "vision_blocks": 0.0014162377206696363,
+      "vision_merger": 0.00022425213461219103
+    },
+    {
+      "step": 9,
+      "lm": 0.006381103382071247,
+      "lm_all": 0.006381103382071247,
+      "vision_all": 0.0011928330362802639,
+      "vision_block_0": 0.0002597761787993513,
+      "vision_block_1": 0.00026792197647089954,
+      "vision_block_10": 0.0002504587640768356,
+      "vision_block_11": 0.00024205955740491038,
+      "vision_block_12": 0.0002345766462217948,
+      "vision_block_13": 0.0002291190985447722,
+      "vision_block_14": 0.0002212789481782337,
+      "vision_block_15": 0.00021964768308852173,
+      "vision_block_16": 0.0002192565267839787,
+      "vision_block_17": 0.00022040212638026684,
+      "vision_block_18": 0.00021208953094736186,
+      "vision_block_19": 0.000208376893970161,
+      "vision_block_2": 0.00026563416021595096,
+      "vision_block_20": 0.0002051229903498753,
+      "vision_block_21": 0.0002058307495471409,
+      "vision_block_22": 0.0002138063849426094,
+      "vision_block_23": 0.000216813078037531,
+      "vision_block_3": 0.0002613567924309705,
+      "vision_block_4": 0.0002669409810689182,
+      "vision_block_5": 0.0002706627684617185,
+      "vision_block_6": 0.00026621347353926716,
+      "vision_block_7": 0.00027051585248180784,
+      "vision_block_8": 0.00026203607167634547,
+      "vision_block_9": 0.00025401790963320946,
+      "vision_blocks": 0.0011782007026368215,
+      "vision_merger": 0.0001862626015809225
+    },
+    {
+      "step": 10,
+      "lm": 0.007966298535704233,
+      "lm_all": 0.007966298535704233,
+      "vision_all": 0.0019365043026690683,
+      "vision_block_0": 0.00036577889034611366,
+      "vision_block_1": 0.00038592077183129586,
+      "vision_block_10": 0.0004408176280113637,
+      "vision_block_11": 0.0004254496454488454,
+      "vision_block_12": 0.00042726601374582624,
+      "vision_block_13": 0.0004267105359294356,
+      "vision_block_14": 0.0003961266271757738,
+      "vision_block_15": 0.00037629097369919055,
+      "vision_block_16": 0.0003708549557432336,
+      "vision_block_17": 0.00037074598807654643,
+      "vision_block_18": 0.0003592704037126824,
+      "vision_block_19": 0.00034620382138501643,
+      "vision_block_2": 0.00038581209490897936,
+      "vision_block_20": 0.00034422393621404477,
+      "vision_block_21": 0.0003438508326592632,
+      "vision_block_22": 0.00035836808809843216,
+      "vision_block_23": 0.0003513090232280281,
+      "vision_block_3": 0.0003827904277982351,
+      "vision_block_4": 0.0003888841638415921,
+      "vision_block_5": 0.0003989355499024109,
+      "vision_block_6": 0.00040983229205819783,
+      "vision_block_7": 0.0004225623851364275,
+      "vision_block_8": 0.000425330441150609,
+      "vision_block_9": 0.0004293993271282061,
+      "vision_blocks": 0.0019108282675876563,
+      "vision_merger": 0.0003142996119052194
+    },
+    {
+      "step": 11,
+      "lm": 0.006653383612700134,
+      "lm_all": 0.006653383612700134,
+      "vision_all": 0.0016150257976441762,
+      "vision_block_0": 0.00030520434902129586,
+      "vision_block_1": 0.00032196617268938083,
+      "vision_block_10": 0.0003678197589130086,
+      "vision_block_11": 0.00035484450779189875,
+      "vision_block_12": 0.0003562311144718735,
+      "vision_block_13": 0.0003557874761897923,
+      "vision_block_14": 0.00033022937073383705,
+      "vision_block_15": 0.00031386607368311516,
+      "vision_block_16": 0.00030933504332707125,
+      "vision_block_17": 0.0003092059706603735,
+      "vision_block_18": 0.00029960499142716706,
+      "vision_block_19": 0.0002886706214857435,
+      "vision_block_2": 0.00032187974972663306,
+      "vision_block_20": 0.00028696405065436353,
+      "vision_block_21": 0.00028671001099324296,
+      "vision_block_22": 0.00029883739281117154,
+      "vision_block_23": 0.00029305448574915683,
+      "vision_block_3": 0.0003192585079925935,
+      "vision_block_4": 0.00032439606852784715,
+      "vision_block_5": 0.000332826086020057,
+      "vision_block_6": 0.0003418832181772675,
+      "vision_block_7": 0.00035249971069296416,
+      "vision_block_8": 0.0003548042833889357,
+      "vision_block_9": 0.00035819552244437244,
+      "vision_blocks": 0.0015937570595304215,
+      "vision_merger": 0.00026124081276315315
+    },
+    {
+      "step": 12,
+      "lm": 0.005547091358653882,
+      "lm_all": 0.005547091358653882,
+      "vision_all": 0.0013447101495581378,
+      "vision_block_0": 0.00025433872457809674,
+      "vision_block_1": 0.00026818706353552886,
+      "vision_block_10": 0.0003064307700922824,
+      "vision_block_11": 0.00029546754495793413,
+      "vision_block_12": 0.00029652023103219434,
+      "vision_block_13": 0.0002961869255817938,
+      "vision_block_14": 0.00027484427865482697,
+      "vision_block_15": 0.0002613519821291777,
+      "vision_block_16": 0.00025755737413030345,
+      "vision_block_17": 0.00025745994044554547,
+      "vision_block_18": 0.00024945293295682215,
+      "vision_block_19": 0.0002403145504001774,
+      "vision_block_2": 0.0002680672067865465,
+      "vision_block_20": 0.0002388419726324203,
+      "vision_block_21": 0.00023865843116186358,
+      "vision_block_22": 0.0002487571747494229,
+      "vision_block_23": 0.0002440235253844082,
+      "vision_block_3": 0.0002658402683903706,
+      "vision_block_4": 0.0002701393090476492,
+      "vision_block_5": 0.000277196858193667,
+      "vision_block_6": 0.00028474588859760775,
+      "vision_block_7": 0.000293581065911678,
+      "vision_block_8": 0.000295449054601644,
+      "vision_block_9": 0.00029831863925907097,
+      "vision_blocks": 0.001327116200440065,
+      "vision_merger": 0.00021681323034859832
+    },
+    {
+      "step": 13,
+      "lm": 0.004814488712383594,
+      "lm_all": 0.004814488712383594,
+      "vision_all": 0.0011161770481800904,
+      "vision_block_0": 0.00021120429083328437,
+      "vision_block_1": 0.00022266827020640578,
+      "vision_block_10": 0.00025444651948607424,
+      "vision_block_11": 0.0002452601315867728,
+      "vision_block_12": 0.00024606153746645676,
+      "vision_block_13": 0.0002458045574755911,
+      "vision_block_14": 0.00022806492047359382,
+      "vision_block_15": 0.00021696806286874523,
+      "vision_block_16": 0.00021381885380691902,
+      "vision_block_17": 0.00021371541067636014,
+      "vision_block_18": 0.00020704900646256023,
+      "vision_block_19": 0.00019944251597806448,
+      "vision_block_2": 0.0002225701368289634,
+      "vision_block_20": 0.00019818815609130464,
+      "vision_block_21": 0.00019806808955558108,
+      "vision_block_22": 0.00020646276770561165,
+      "vision_block_23": 0.0002026049424602324,
+      "vision_block_3": 0.0002206623076385415,
+      "vision_block_4": 0.00022426340710537482,
+      "vision_block_5": 0.00023015119582370174,
+      "vision_block_6": 0.00023639876655977334,
+      "vision_block_7": 0.00024373012069002525,
+      "vision_block_8": 0.0002452785512807977,
+      "vision_block_9": 0.00024765992913376153,
+      "vision_blocks": 0.0011016542771843817,
+      "vision_merger": 0.00017946881747361523
+    },
+    {
+      "step": 14,
+      "lm": 0.005661648142973442,
+      "lm_all": 0.005661648142973442,
+      "vision_all": 0.0011829434746111296,
+      "vision_block_0": 0.0002679692186942537,
+      "vision_block_1": 0.0002598264966540984,
+      "vision_block_10": 0.00024844819642344735,
+      "vision_block_11": 0.0002512670501612993,
+      "vision_block_12": 0.0002473390035769781,
+      "vision_block_13": 0.0002464279542232626,
+      "vision_block_14": 0.0002341996056419607,
+      "vision_block_15": 0.00022322734781564005,
+      "vision_block_16": 0.0002201076043541497,
+      "vision_block_17": 0.00021612890816506025,
+      "vision_block_18": 0.00020877057781222387,
+      "vision_block_19": 0.00020211907257284555,
+      "vision_block_2": 0.00026462322202302726,
+      "vision_block_20": 0.00020336525991102448,
+      "vision_block_21": 0.00020241223875735112,
+      "vision_block_22": 0.0002089862742079719,
+      "vision_block_23": 0.00019972649073943084,
+      "vision_block_3": 0.00026113186658738703,
+      "vision_block_4": 0.000259685434940464,
+      "vision_block_5": 0.0002569265970490496,
+      "vision_block_6": 0.00025546599084240543,
+      "vision_block_7": 0.00025679284891412264,
+      "vision_block_8": 0.00025534223150810905,
+      "vision_block_9": 0.0002496957359170746,
+      "vision_blocks": 0.0011690460822043848,
+      "vision_merger": 0.00018079414207222206
+    },
+    {
+      "step": 15,
+      "lm": 0.004654718929971719,
+      "lm_all": 0.004654718929971719,
+      "vision_all": 0.0009710935640714838,
+      "vision_block_0": 0.0002201057791465632,
+      "vision_block_1": 0.00021336670162458646,
+      "vision_block_10": 0.00020402658785174054,
+      "vision_block_11": 0.0002061999241469587,
+      "vision_block_12": 0.00020295467843977477,
+      "vision_block_13": 0.0002022265212803933,
+      "vision_block_14": 0.00019218369497249807,
+      "vision_block_15": 0.00018323288497996027,
+      "vision_block_16": 0.0001806719019986197,
+      "vision_block_17": 0.00017742039044492375,
+      "vision_block_18": 0.00017138041899860174,
+      "vision_block_19": 0.00016588866199121436,
+      "vision_block_2": 0.00021732391035837452,
+      "vision_block_20": 0.00016686804572007812,
+      "vision_block_21": 0.00016612444629257687,
+      "vision_block_22": 0.00017152906371900475,
+      "vision_block_23": 0.00016397248369473514,
+      "vision_block_3": 0.0002144105672691707,
+      "vision_block_4": 0.00021323852067247132,
+      "vision_block_5": 0.0002109901795280261,
+      "vision_block_6": 0.00020977426094671468,
+      "vision_block_7": 0.00021081194838249286,
+      "vision_block_8": 0.00020963749540799334,
+      "vision_block_9": 0.00020503441053775932,
+      "vision_blocks": 0.0009597381375210015,
+      "vision_merger": 0.00014807233897246413
+    },
+    {
+      "step": 16,
+      "lm": 0.0037988588666938252,
+      "lm_all": 0.0037988588666938252,
+      "vision_all": 0.0007904631845032453,
+      "vision_block_0": 0.00017925201409409842,
+      "vision_block_1": 0.00017373687786973065,
+      "vision_block_10": 0.00016610409215024344,
+      "vision_block_11": 0.000167785998810119,
+      "vision_block_12": 0.0001651296803771716,
+      "vision_block_13": 0.00016455651879543955,
+      "vision_block_14": 0.00015640076751451294,
+      "vision_block_15": 0.00014912949656749978,
+      "vision_block_16": 0.00014705597129769323,
+      "vision_block_17": 0.0001444266323838357,
+      "vision_block_18": 0.00013950201596936237,
+      "vision_block_19": 0.0001350177216464389,
+      "vision_block_2": 0.000176958859326253,
+      "vision_block_20": 0.0001357824007720498,
+      "vision_block_21": 0.00013521386478830056,
+      "vision_block_22": 0.00013959976489831216,
+      "vision_block_23": 0.00013349584359091782,
+      "vision_block_3": 0.00017455901402047984,
+      "vision_block_4": 0.00017361712482128237,
+      "vision_block_5": 0.00017180430705145976,
+      "vision_block_6": 0.00017080818976039275,
+      "vision_block_7": 0.00017160236074540114,
+      "vision_block_8": 0.00017064989039566536,
+      "vision_block_9": 0.0001669246030746243,
+      "vision_blocks": 0.000781257247101546,
+      "vision_merger": 0.00012028782110557006
+    },
+    {
+      "step": 17,
+      "lm": 0.0030618213604743085,
+      "lm_all": 0.0030618213604743085,
+      "vision_all": 0.000636242865348681,
+      "vision_block_0": 0.00014435479554836302,
+      "vision_block_1": 0.00013988130070295604,
+      "vision_block_10": 0.0001337356649277641,
+      "vision_block_11": 0.00013500582252939697,
+      "vision_block_12": 0.00013285280529229187,
+      "vision_block_13": 0.00013240337260847002,
+      "vision_block_14": 0.00012584099593105318,
+      "vision_block_15": 0.00012002343092546121,
+      "vision_block_16": 0.00011835663681231606,
+      "vision_block_17": 0.00011625083139131488,
+      "vision_block_18": 0.00011228585539921999,
+      "vision_block_19": 0.00010865817214287483,
+      "vision_block_2": 0.0001424855819990192,
+      "vision_block_20": 0.0001092498409960825,
+      "vision_block_21": 0.00010881673292625084,
+      "vision_block_22": 0.00011235385951462137,
+      "vision_block_23": 0.00010747288913134222,
+      "vision_block_3": 0.00014052761241131393,
+      "vision_block_4": 0.00013977821971891986,
+      "vision_block_5": 0.00013832672912892285,
+      "vision_block_6": 0.00013751584354637224,
+      "vision_block_7": 0.0001381233098697139,
+      "vision_block_8": 0.00013736636157917417,
+      "vision_block_9": 0.00013438731460607657,
+      "vision_blocks": 0.0006288618112107521,
+      "vision_merger": 9.663232434249112e-05
+    },
+    {
+      "step": 18,
+      "lm": 0.0024315693287871244,
+      "lm_all": 0.0024315693287871244,
+      "vision_all": 0.0005046278271798418,
+      "vision_block_0": 0.00011454578084001525,
+      "vision_block_1": 0.00011097535490768398,
+      "vision_block_10": 0.00010610421391704384,
+      "vision_block_11": 0.0001070467418602191,
+      "vision_block_12": 0.00010532634262580444,
+      "vision_block_13": 0.00010497615153805388,
+      "vision_block_14": 9.977515880481175e-05,
+      "vision_block_15": 9.51870150445044e-05,
+      "vision_block_16": 9.386535439635334e-05,
+      "vision_block_17": 9.220333602641318e-05,
+      "vision_block_18": 8.905884441212597e-05,
+      "vision_block_19": 8.616978183441257e-05,
+      "vision_block_2": 0.00011304719635837809,
+      "vision_block_20": 8.661869692880396e-05,
+      "vision_block_21": 8.629388365748454e-05,
+      "vision_block_22": 8.910432330667057e-05,
+      "vision_block_23": 8.526037938278095e-05,
+      "vision_block_3": 0.00011147786449853709,
+      "vision_block_4": 0.00011088797559288969,
+      "vision_block_5": 0.00010974265140073676,
+      "vision_block_6": 0.00010909177767306954,
+      "vision_block_7": 0.00010954985421348635,
+      "vision_block_8": 0.00010895755884400577,
+      "vision_block_9": 0.00010661059812001635,
+      "vision_blocks": 0.0004987947488775389,
+      "vision_merger": 7.650517927853744e-05
+    },
+    {
+      "step": 19,
+      "lm": 0.0019675717609452287,
+      "lm_all": 0.0019675717609452287,
+      "vision_all": 0.0005751421492084857,
+      "vision_block_0": 0.00011837652690186602,
+      "vision_block_1": 0.00012242948345042015,
+      "vision_block_10": 0.00011699789797551615,
+      "vision_block_11": 0.0001149277647501856,
+      "vision_block_12": 0.00011230319366369856,
+      "vision_block_13": 0.00011000662945173526,
+      "vision_block_14": 0.00010900871053099289,
+      "vision_block_15": 0.00010507516849883924,
+      "vision_block_16": 0.00010514842473814327,
+      "vision_block_17": 0.00010728111462857732,
+      "vision_block_18": 0.00010720163861209553,
+      "vision_block_19": 0.00010682597672429379,
+      "vision_block_2": 0.00012256924899993943,
+      "vision_block_20": 0.00010676643894307227,
+      "vision_block_21": 0.00010728023019223127,
+      "vision_block_22": 0.00011109689061994721,
+      "vision_block_23": 0.00011162994828697398,
+      "vision_block_3": 0.00012297607362224527,
+      "vision_block_4": 0.00012488358023478668,
+      "vision_block_5": 0.000124718879761748,
+      "vision_block_6": 0.00012614336766866299,
+      "vision_block_7": 0.0001249986839357966,
+      "vision_block_8": 0.00012453392961438313,
+      "vision_block_9": 0.00012210573987848756,
+      "vision_blocks": 0.0005656586464922582,
+      "vision_merger": 0.0001040134003131448
+    },
+    {
+      "step": 20,
+      "lm": 0.001552424302535799,
+      "lm_all": 0.001552424302535799,
+      "vision_all": 0.0006119012346480142,
+      "vision_block_0": 0.00011874428595144513,
+      "vision_block_1": 0.00012614539542026018,
+      "vision_block_10": 0.00012154155257246251,
+      "vision_block_11": 0.00012525750692435035,
+      "vision_block_12": 0.00012737407945610278,
+      "vision_block_13": 0.00012563295719579415,
+      "vision_block_14": 0.00012010304401801653,
+      "vision_block_15": 0.00011584583057407797,
+      "vision_block_16": 0.00011435718160709701,
+      "vision_block_17": 0.00011554662525174954,
+      "vision_block_18": 0.00011320391681776544,
+      "vision_block_19": 0.00011362638577107008,
+      "vision_block_2": 0.00012456935859639744,
+      "vision_block_20": 0.00011220086626371589,
+      "vision_block_21": 0.00011530447466213793,
+      "vision_block_22": 0.00011700096512144415,
+      "vision_block_23": 0.00011801697029338767,
+      "vision_block_3": 0.0001249242118212871,
+      "vision_block_4": 0.00012744684093135057,
+      "vision_block_5": 0.00013028642638257944,
+      "vision_block_6": 0.00013128941039073746,
+      "vision_block_7": 0.00013214690192149192,
+      "vision_block_8": 0.0001347394878722832,
+      "vision_block_9": 0.00013103633845293393,
+      "vision_blocks": 0.0006002910192485414,
+      "vision_merger": 0.00011863310319346583
+    },
+    {
+      "step": 21,
+      "lm": 0.0012657082976555197,
+      "lm_all": 0.0012657082976555197,
+      "vision_all": 0.0005570224512372543,
+      "vision_block_0": 0.00010948557808601596,
+      "vision_block_1": 0.00011167831845937268,
+      "vision_block_10": 0.00011482366900397405,
+      "vision_block_11": 0.00011388374275202824,
+      "vision_block_12": 0.00011563144776728036,
+      "vision_block_13": 0.00011740503919111261,
+      "vision_block_14": 0.00010952356928525643,
+      "vision_block_15": 0.00010344540256618748,
+      "vision_block_16": 0.00010481017131471013,
+      "vision_block_17": 0.00010508343966694927,
+      "vision_block_18": 0.00010403351491073284,
+      "vision_block_19": 0.00010330449600066088,
+      "vision_block_2": 0.00010980354984729456,
+      "vision_block_20": 0.00010450000684281045,
+      "vision_block_21": 0.000106584468938843,
+      "vision_block_22": 0.00011012610598076885,
+      "vision_block_23": 0.00011459628870002149,
+      "vision_block_3": 0.00011114955555749897,
+      "vision_block_4": 0.00011091540097352376,
+      "vision_block_5": 0.00011664931934801746,
+      "vision_block_6": 0.00011787317322440166,
+      "vision_block_7": 0.00011957883639323906,
+      "vision_block_8": 0.0001203476062225612,
+      "vision_block_9": 0.00011907107350571131,
+      "vision_blocks": 0.0005465364612628461,
+      "vision_merger": 0.00010757280182576284
+    },
+    {
+      "step": 22,
+      "lm": 0.0008635967925512959,
+      "lm_all": 0.0008635967925512959,
+      "vision_all": 0.0003798295608750286,
+      "vision_block_0": 7.468088521380124e-05,
+      "vision_block_1": 7.617370512789191e-05,
+      "vision_block_10": 7.831876391517292e-05,
+      "vision_block_11": 7.766827308248325e-05,
+      "vision_block_12": 7.883256913285858e-05,
+      "vision_block_13": 8.003614754853855e-05,
+      "vision_block_14": 7.466179859696126e-05,
+      "vision_block_15": 7.052921587759419e-05,
+      "vision_block_16": 7.146310016174446e-05,
+      "vision_block_17": 7.164016168000754e-05,
+      "vision_block_18": 7.093245556334856e-05,
+      "vision_block_19": 7.042881680072432e-05,
+      "vision_block_2": 7.490284026384873e-05,
+      "vision_block_20": 7.124290111666289e-05,
+      "vision_block_21": 7.266910415009453e-05,
+      "vision_block_22": 7.508694234318041e-05,
+      "vision_block_23": 7.811777065597278e-05,
+      "vision_block_3": 7.58078525327764e-05,
+      "vision_block_4": 7.564988282571128e-05,
+      "vision_block_5": 7.956132673130521e-05,
+      "vision_block_6": 8.039256304738237e-05,
+      "vision_block_7": 8.155872234512398e-05,
+      "vision_block_8": 8.208189746821193e-05,
+      "vision_block_9": 8.121251488607526e-05,
+      "vision_blocks": 0.000372693640465275,
+      "vision_merger": 7.327991314990348e-05
+    },
+    {
+      "step": 23,
+      "lm": 0.0005239372076606377,
+      "lm_all": 0.0005239372076606377,
+      "vision_all": 0.00023030644340835043,
+      "vision_block_0": 4.5296062631977e-05,
+      "vision_block_1": 4.6199161345456285e-05,
+      "vision_block_10": 4.750007913882264e-05,
+      "vision_block_11": 4.7100094255933475e-05,
+      "vision_block_12": 4.778958110747872e-05,
+      "vision_block_13": 4.8516210424623046e-05,
+      "vision_block_14": 4.5258825335630276e-05,
+      "vision_block_15": 4.2759997777922576e-05,
+      "vision_block_16": 4.3327107778266116e-05,
+      "vision_block_17": 4.3429932986754715e-05,
+      "vision_block_18": 4.300511960556377e-05,
+      "vision_block_19": 4.2696048987552946e-05,
+      "vision_block_2": 4.5433606378286704e-05,
+      "vision_block_20": 4.3188587930326345e-05,
+      "vision_block_21": 4.405651613683688e-05,
+      "vision_block_22": 4.552443851683742e-05,
+      "vision_block_23": 4.735218930606215e-05,
+      "vision_block_3": 4.597486699752471e-05,
+      "vision_block_4": 4.588007362711205e-05,
+      "vision_block_5": 4.825172117801905e-05,
+      "vision_block_6": 4.875486210469208e-05,
+      "vision_block_7": 4.946286097792761e-05,
+      "vision_block_8": 4.978022513496375e-05,
+      "vision_block_9": 4.925318691053659e-05,
+      "vision_blocks": 0.00022598807958640088,
+      "vision_merger": 4.438970331342919e-05
+    },
+    {
+      "step": 24,
+      "lm": 0.00023846232884129672,
+      "lm_all": 0.00023846232884129672,
+      "vision_all": 0.00010477001394578313,
+      "vision_block_0": 2.0614341298916733e-05,
+      "vision_block_1": 2.102472546860367e-05,
+      "vision_block_10": 2.161168778048547e-05,
+      "vision_block_11": 2.1429031835768757e-05,
+      "vision_block_12": 2.173629174328744e-05,
+      "vision_block_13": 2.2066708018356968e-05,
+      "vision_block_14": 2.05826497766596e-05,
+      "vision_block_15": 1.9449217540993577e-05,
+      "vision_block_16": 1.970746619142157e-05,
+      "vision_block_17": 1.97517232925188e-05,
+      "vision_block_18": 1.956126527209901e-05,
+      "vision_block_19": 1.9418727772507294e-05,
+      "vision_block_2": 2.0678880101675173e-05,
+      "vision_block_20": 1.964227730063379e-05,
+      "vision_block_21": 2.0038465232863112e-05,
+      "vision_block_22": 2.070607181727767e-05,
+      "vision_block_23": 2.1532336184531334e-05,
+      "vision_block_3": 2.0922762698462513e-05,
+      "vision_block_4": 2.0879820799026597e-05,
+      "vision_block_5": 2.1957798639204834e-05,
+      "vision_block_6": 2.2183456388874766e-05,
+      "vision_block_7": 2.2505567280582493e-05,
+      "vision_block_8": 2.264936966810976e-05,
+      "vision_block_9": 2.240922639054081e-05,
+      "vision_blocks": 0.0001028096914180093,
+      "vision_merger": 2.0172336818854098e-05
+    }
+  ],
+  "drifts": [
+    {
+      "step": 1,
+      "mean_cosine_vs_base": 1.0000000248352687,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999997019767761
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "mean_cosine_vs_base": 1.0000000695387523,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999997615814209
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999999403953552
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "mean_cosine_vs_base": 1.0000000794728596,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998807907104
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "mean_cosine_vs_base": 1.0000000844399135,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999997615814209
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999997615814209
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998211860657
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "mean_cosine_vs_base": 1.0000000198682149,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999997019767761
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999997615814209
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "mean_cosine_vs_base": 1.0000000794728596,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.0000004768371582
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999997615814209
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998211860657
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "mean_cosine_vs_base": 1.0000000596046448,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999996423721313
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998807907104
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "mean_cosine_vs_base": 1.00000003973643,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.0000004768371582
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999997615814209
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "mean_cosine_vs_base": 1.000000034769376,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999997615814209
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998211860657
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "mean_cosine_vs_base": 1.000000074505806,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998807907104
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "mean_cosine_vs_base": 1.0000000298023224,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999997615814209
+        }
+      ]
+    },
+    {
+      "step": 12,
+      "mean_cosine_vs_base": 1.0000000099341075,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999995827674866
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998807907104
+        }
+      ]
+    },
+    {
+      "step": 13,
+      "mean_cosine_vs_base": 1.000000034769376,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999997019767761
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999997019767761
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999997615814209
+        }
+      ]
+    },
+    {
+      "step": 14,
+      "mean_cosine_vs_base": 1.00000003973643,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999997615814209
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999997615814209
+        }
+      ]
+    },
+    {
+      "step": 15,
+      "mean_cosine_vs_base": 1.0000000596046448,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998211860657
+        }
+      ]
+    },
+    {
+      "step": 16,
+      "mean_cosine_vs_base": 1.0000000248352687,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999997615814209
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998807907104
+        }
+      ]
+    },
+    {
+      "step": 17,
+      "mean_cosine_vs_base": 1.0,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999997615814209
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999996423721313
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998211860657
+        }
+      ]
+    },
+    {
+      "step": 18,
+      "mean_cosine_vs_base": 0.9999999900658926,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999995231628418
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999997019767761
+        }
+      ]
+    },
+    {
+      "step": 19,
+      "mean_cosine_vs_base": 1.000000034769376,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999997615814209
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 1.0
+        }
+      ]
+    },
+    {
+      "step": 20,
+      "mean_cosine_vs_base": 1.0000000099341075,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999995231628418
+        }
+      ]
+    },
+    {
+      "step": 21,
+      "mean_cosine_vs_base": 1.0000000546375911,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999997019767761
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999999403953552
+        }
+      ]
+    },
+    {
+      "step": 22,
+      "mean_cosine_vs_base": 1.0000000596046448,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999996423721313
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998807907104
+        }
+      ]
+    },
+    {
+      "step": 23,
+      "mean_cosine_vs_base": 1.0000000645716984,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998211860657
+        }
+      ]
+    },
+    {
+      "step": 24,
+      "mean_cosine_vs_base": 1.0000000447034836,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999997615814209
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0000003576278687
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998211860657
+        }
+      ]
+    }
+  ]
+}

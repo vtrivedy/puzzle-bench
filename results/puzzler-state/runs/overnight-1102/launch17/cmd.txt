@@ -1,0 +1,9 @@
+# Launch17: same recipe as Launch16 but require_sync=True (default)
+# commit b7b195a18
+modal run --detach scripts/c0/grpo_smoke.py \
+  --model Qwen/Qwen3.5-2B --steps 12 --group 4 --prefill 0.5 \
+  --tasks match-greenhouse-contour,match-market-flat,match-shells-flat \
+  --adapter-dir /out/c0/e1_sft/adapter-20261102T064048 \
+  --max-turns 24 --max-completion 8192 --max-model-len 32768 \
+  --vision-mode lora --no-thinking
+# NOTE: omit --no-require-sync so fail-closed merge→vLLM gate is ON

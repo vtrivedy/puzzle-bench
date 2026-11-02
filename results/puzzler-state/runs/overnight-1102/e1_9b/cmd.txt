@@ -1,0 +1,4 @@
+# E1 SFT warm-start on Qwen3.5-9B (same oracle recipe as E1g3)
+# commit b7b195a18
+modal run --detach scripts/c0/e1_sft_smoke.py \
+  --model Qwen/Qwen3.5-9B --epochs 2 --repeats 2

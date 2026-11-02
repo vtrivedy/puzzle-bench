@@ -1,0 +1,522 @@
+{
+  "model": "Qwen/Qwen3.5-2B",
+  "steps": 2,
+  "group": 2,
+  "max_turns": 8,
+  "max_completion": 2048,
+  "max_model_len": 16384,
+  "enable_thinking": false,
+  "vision_mode": "lora",
+  "vllm_pin": {
+    "index_commit": "c215f14835241ea86086630e010a2fbe3e3fe951",
+    "version": "0.33.0rc1.dev466+gc215f1483",
+    "wheel_x86_64": "https://wheels.vllm.ai/c215f14835241ea86086630e010a2fbe3e3fe951/vllm-0.33.0rc1.dev466%2Bgc215f1483-cp38-abi3-manylinux_2_28_x86_64.whl"
+  },
+  "train_path": "TRL GRPOTrainer environment_factory=PuzzleToolTRLEnv",
+  "started": "2026-11-02T04:44:17Z",
+  "ok": true,
+  "vllm_installed_version": "0.33.0rc1.dev466+gc215f1483",
+  "lora_selection": {
+    "vision_mode": "lora",
+    "counts": {
+      "lm_lora": 186,
+      "vision_lora": 98,
+      "vision_full_ft": 0,
+      "lora_total": 284,
+      "all_linearish": 306
+    },
+    "examples": {
+      "lm": [
+        "model.language_model.layers.0.linear_attn.out_proj",
+        "model.language_model.layers.0.linear_attn.in_proj_qkv",
+        "model.language_model.layers.0.linear_attn.in_proj_z"
+      ],
+      "vision_lora": [
+        "model.visual.blocks.0.attn.qkv",
+        "model.visual.blocks.0.attn.proj",
+        "model.visual.blocks.0.mlp.linear_fc1"
+      ],
+      "vision_full_ft": []
+    },
+    "n_lora_targets": 284
+  },
+  "trainable": {
+    "vision_blocks": 3145728,
+    "vision_merger": 114688,
+    "vision_other": 0,
+    "language_model": 8409600,
+    "other": 0,
+    "total_trainable": 11670016,
+    "total_params": 2224911680
+  },
+  "lrs": {
+    "vision_lr": 5e-06,
+    "lm_lr": 1e-05,
+    "n_groups": 2
+  },
+  "train": {
+    "metrics": {
+      "train_runtime": 13.5341,
+      "train_samples_per_second": 0.296,
+      "train_steps_per_second": 0.148,
+      "total_flos": 0.0,
+      "train_loss": 0.0,
+      "epoch": 1.0,
+      "loss": 0.0,
+      "grad_norm": 0.0,
+      "learning_rate": 5e-06,
+      "num_tokens": 2130.0,
+      "completions/mean_length": 75.0,
+      "completions/min_length": 10.0,
+      "completions/max_length": 140.0,
+      "completions/clipped_ratio": 0.0,
+      "completions/mean_terminated_length": 75.0,
+      "completions/min_terminated_length": 10.0,
+      "completions/max_terminated_length": 140.0,
+      "tools/call_frequency": 1.5,
+      "tools/failure_frequency": 0.0,
+      "rewards/PuzzleToolTRLEnv/mean": 0.0,
+      "rewards/PuzzleToolTRLEnv/std": 0.0,
+      "reward": 0.0,
+      "reward_std": 0.0,
+      "frac_reward_zero_std": 1.0,
+      "sampling/sampling_logp_difference/mean": 0.0351489819586277,
+      "sampling/sampling_logp_difference/max": 0.6537413597106934,
+      "sampling/importance_sampling_ratio/min": 0.0244404636323452,
+      "sampling/importance_sampling_ratio/mean": 0.6894816756248474,
+      "sampling/importance_sampling_ratio/max": 1.354522943496704,
+      "entropy": 0.6429523825645447,
+      "clip_ratio/low_mean": 0.0,
+      "clip_ratio/high_mean": 0.0,
+      "clip_ratio/region_mean": 0.0,
+      "clip_ratio/low_min": 0.0,
+      "clip_ratio/high_max": 0.0,
+      "step_time": 5.980416603999998
+    },
+    "log_history_tail": [
+      {
+        "loss": 0.0,
+        "grad_norm": 0.0,
+        "learning_rate": 5e-06,
+        "num_tokens": 2130.0,
+        "completions/mean_length": 75.0,
+        "completions/min_length": 10.0,
+        "completions/max_length": 140.0,
+        "completions/clipped_ratio": 0.0,
+        "completions/mean_terminated_length": 75.0,
+        "completions/min_terminated_length": 10.0,
+        "completions/max_terminated_length": 140.0,
+        "tools/call_frequency": 1.5,
+        "tools/failure_frequency": 0.0,
+        "rewards/PuzzleToolTRLEnv/mean": 0.0,
+        "rewards/PuzzleToolTRLEnv/std": 0.0,
+        "reward": 0.0,
+        "reward_std": 0.0,
+        "frac_reward_zero_std": 1.0,
+        "sampling/sampling_logp_difference/mean": 0.0351489819586277,
+        "sampling/sampling_logp_difference/max": 0.6537413597106934,
+        "sampling/importance_sampling_ratio/min": 0.0244404636323452,
+        "sampling/importance_sampling_ratio/mean": 0.6894816756248474,
+        "sampling/importance_sampling_ratio/max": 1.354522943496704,
+        "entropy": 0.6429523825645447,
+        "clip_ratio/low_mean": 0.0,
+        "clip_ratio/high_mean": 0.0,
+        "clip_ratio/region_mean": 0.0,
+        "clip_ratio/low_min": 0.0,
+        "clip_ratio/high_max": 0.0,
+        "step_time": 5.980416603999998,
+        "epoch": 0.5,
+        "step": 1
+      },
+      {
+        "loss": 0.0,
+        "grad_norm": 0.0,
+        "learning_rate": 2.5e-06,
+        "num_tokens": 4687.0,
+        "completions/mean_length": 288.5,
+        "completions/min_length": 122.0,
+        "completions/max_length": 455.0,
+        "completions/clipped_ratio": 0.0,
+        "completions/mean_terminated_length": 288.5,
+        "completions/min_terminated_length": 122.0,
+        "completions/max_terminated_length": 455.0,
+        "tools/call_frequency": 3.0,
+        "tools/failure_frequency": 0.0,
+        "rewards/PuzzleToolTRLEnv/mean": 0.0,
+        "rewards/PuzzleToolTRLEnv/std": 0.0,
+        "reward": 0.0,
+        "reward_std": 0.0,
+        "frac_reward_zero_std": 1.0,
+        "sampling/sampling_logp_difference/mean": 0.037253402173519135,
+        "sampling/sampling_logp_difference/max": 0.5570766925811768,
+        "sampling/importance_sampling_ratio/min": 0.22376583516597748,
+        "sampling/importance_sampling_ratio/mean": 0.35319867730140686,
+        "sampling/importance_sampling_ratio/max": 0.48263150453567505,
+        "entropy": 0.8018388152122498,
+        "clip_ratio/low_mean": 0.0,
+        "clip_ratio/high_mean": 0.0,
+        "clip_ratio/region_mean": 0.0,
+        "clip_ratio/low_min": 0.0,
+        "clip_ratio/high_max": 0.0,
+        "step_time": 4.9768241180000246,
+        "epoch": 1.0,
+        "step": 2
+      },
+      {
+        "train_runtime": 13.5341,
+        "train_samples_per_second": 0.296,
+        "train_steps_per_second": 0.148,
+        "total_flos": 0.0,
+        "train_loss": 0.0,
+        "epoch": 1.0,
+        "step": 2
+      }
+    ],
+    "wall_sec": 102.32,
+    "sec_per_step": 51.15,
+    "vram_gb_smi_before": 5.013,
+    "vram_gb_smi_after": 34.444,
+    "peak_vram_gb_smi": 34.444
+  },
+  "vision_deltas": [
+    {
+      "step": 1,
+      "lm": 0.0,
+      "lm_all": 0.0,
+      "vision_all": 0.0,
+      "vision_block_0": 0.0,
+      "vision_block_1": 0.0,
+      "vision_block_10": 0.0,
+      "vision_block_11": 0.0,
+      "vision_block_12": 0.0,
+      "vision_block_13": 0.0,
+      "vision_block_14": 0.0,
+      "vision_block_15": 0.0,
+      "vision_block_16": 0.0,
+      "vision_block_17": 0.0,
+      "vision_block_18": 0.0,
+      "vision_block_19": 0.0,
+      "vision_block_2": 0.0,
+      "vision_block_20": 0.0,
+      "vision_block_21": 0.0,
+      "vision_block_22": 0.0,
+      "vision_block_23": 0.0,
+      "vision_block_3": 0.0,
+      "vision_block_4": 0.0,
+      "vision_block_5": 0.0,
+      "vision_block_6": 0.0,
+      "vision_block_7": 0.0,
+      "vision_block_8": 0.0,
+      "vision_block_9": 0.0,
+      "vision_blocks": 0.0,
+      "vision_merger": 0.0
+    },
+    {
+      "step": 2,
+      "lm": 0.0,
+      "lm_all": 0.0,
+      "vision_all": 0.0,
+      "vision_block_0": 0.0,
+      "vision_block_1": 0.0,
+      "vision_block_10": 0.0,
+      "vision_block_11": 0.0,
+      "vision_block_12": 0.0,
+      "vision_block_13": 0.0,
+      "vision_block_14": 0.0,
+      "vision_block_15": 0.0,
+      "vision_block_16": 0.0,
+      "vision_block_17": 0.0,
+      "vision_block_18": 0.0,
+      "vision_block_19": 0.0,
+      "vision_block_2": 0.0,
+      "vision_block_20": 0.0,
+      "vision_block_21": 0.0,
+      "vision_block_22": 0.0,
+      "vision_block_23": 0.0,
+      "vision_block_3": 0.0,
+      "vision_block_4": 0.0,
+      "vision_block_5": 0.0,
+      "vision_block_6": 0.0,
+      "vision_block_7": 0.0,
+      "vision_block_8": 0.0,
+      "vision_block_9": 0.0,
+      "vision_blocks": 0.0,
+      "vision_merger": 0.0
+    },
+    {
+      "step": "forced_nudge_synthetic",
+      "lm": 0.0,
+      "lm_all": 0.0,
+      "vision_all": 68.49196436772877,
+      "vision_block_0": 13.78078140065149,
+      "vision_block_1": 13.8010635240963,
+      "vision_block_10": 13.835317962739222,
+      "vision_block_11": 13.792122887641897,
+      "vision_block_12": 13.799010436610637,
+      "vision_block_13": 13.856440272491716,
+      "vision_block_14": 13.773675110124389,
+      "vision_block_15": 13.805920711474972,
+      "vision_block_16": 13.789157022593995,
+      "vision_block_17": 13.756079615008527,
+      "vision_block_18": 13.867139252064627,
+      "vision_block_19": 13.842600555463232,
+      "vision_block_2": 13.756377548252276,
+      "vision_block_20": 13.817799644594041,
+      "vision_block_21": 13.765893880894511,
+      "vision_block_22": 13.789161763360958,
+      "vision_block_23": 13.728040933805229,
+      "vision_block_3": 13.745796577403452,
+      "vision_block_4": 13.81901311752627,
+      "vision_block_5": 13.794691693474519,
+      "vision_block_6": 13.74158000209146,
+      "vision_block_7": 13.696507862898109,
+      "vision_block_8": 13.797962324094822,
+      "vision_block_9": 13.767915839617535,
+      "vision_blocks": 67.54905258479404,
+      "vision_merger": 11.325841154058192
+    }
+  ],
+  "vision_drifts": [
+    {
+      "step": 1,
+      "mean_cosine_vs_base": 0.9999999403953552,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999996423721313
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "mean_cosine_vs_base": 0.9999999403953552,
+      "per_image": [
+        {
+          "path": "match-greenhouse-contour/probe_board_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "board",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-greenhouse-contour/probe_tray_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "tray",
+          "cosine_vs_base": 0.9999999403953552
+        },
+        {
+          "path": "match-greenhouse-contour/probe_reference_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "reference",
+          "cosine_vs_base": 0.9999996423721313
+        },
+        {
+          "path": "match-greenhouse-contour/probe_piece_0.png",
+          "task_id": "match-greenhouse-contour",
+          "view": "piece",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-market-flat/probe_board_0.png",
+          "task_id": "match-market-flat",
+          "view": "board",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "match-market-flat/probe_tray_0.png",
+          "task_id": "match-market-flat",
+          "view": "tray",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "match-market-flat/probe_reference_0.png",
+          "task_id": "match-market-flat",
+          "view": "reference",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "match-market-flat/probe_piece_0.png",
+          "task_id": "match-market-flat",
+          "view": "piece",
+          "cosine_vs_base": 0.9999998211860657
+        },
+        {
+          "path": "assembly-t06/probe_board_0.png",
+          "task_id": "assembly-t06",
+          "view": "board",
+          "cosine_vs_base": 0.9999998807907104
+        },
+        {
+          "path": "assembly-t06/probe_tray_0.png",
+          "task_id": "assembly-t06",
+          "view": "tray",
+          "cosine_vs_base": 1.0
+        },
+        {
+          "path": "assembly-t06/probe_reference_0.png",
+          "task_id": "assembly-t06",
+          "view": "reference",
+          "cosine_vs_base": 1.000000238418579
+        },
+        {
+          "path": "assembly-t06/probe_piece_0.png",
+          "task_id": "assembly-t06",
+          "view": "piece",
+          "cosine_vs_base": 1.0000001192092896
+        }
+      ]
+    }
+  ],
+  "vision_delta_max_after_train": 0.0,
+  "frac_reward_zero_std": 1.0,
+  "forced_vision_nudge": {
+    "method": "inplace_lora_B_noise",
+    "synthetic": true,
+    "n_lora_B_touched": 98,
+    "n_lora_A_touched": 98,
+    "deltas": {
+      "lm": 0.0,
+      "lm_all": 0.0,
+      "vision_all": 68.49196436772877,
+      "vision_block_0": 13.78078140065149,
+      "vision_block_1": 13.8010635240963,
+      "vision_block_10": 13.835317962739222,
+      "vision_block_11": 13.792122887641897,
+      "vision_block_12": 13.799010436610637,
+      "vision_block_13": 13.856440272491716,
+      "vision_block_14": 13.773675110124389,
+      "vision_block_15": 13.805920711474972,
+      "vision_block_16": 13.789157022593995,
+      "vision_block_17": 13.756079615008527,
+      "vision_block_18": 13.867139252064627,
+      "vision_block_19": 13.842600555463232,
+      "vision_block_2": 13.756377548252276,
+      "vision_block_20": 13.817799644594041,
+      "vision_block_21": 13.765893880894511,
+      "vision_block_22": 13.789161763360958,
+      "vision_block_23": 13.728040933805229,
+      "vision_block_3": 13.745796577403452,
+      "vision_block_4": 13.81901311752627,
+      "vision_block_5": 13.794691693474519,
+      "vision_block_6": 13.74158000209146,
+      "vision_block_7": 13.696507862898109,
+      "vision_block_8": 13.797962324094822,
+      "vision_block_9": 13.767915839617535,
+      "vision_blocks": 67.54905258479404,
+      "vision_merger": 11.325841154058192
+    },
+    "warning": "merged/ after this nudge is SYNTHETIC; do not use as a real ckpt"
+  },
+  "hf_vision_cosine_vs_base": 0.9988744258880615,
+  "hf_vision_changed": true,
+  "merged_dir": "/out/grpo_smoke/Qwen_Qwen3.5-2B/merged",
+  "merged_vision_safetensors_delta": {
+    "n_visual_keys_compared": 297,
+    "n_visual_keys_changed": 98,
+    "vision_all_l2": 92.98904992758933,
+    "vision_blocks_l2": 91.02139300679406,
+    "vision_merger_l2": 19.028121860510687,
+    "base_only": [],
+    "merged_only": []
+  },
+  "vision_delta_max": 68.49196436772877,
+  "sync_proof": {
+    "method": "merge_and_unload \u2192 vLLM full weights (not LoRA hot-load)",
+    "hf_vision_cosine_vs_base": 0.9988744258880615,
+    "vllm_vision_embedding_ok": true,
+    "embed_dims": {
+      "hf_base": 1024,
+      "hf_post": 1024,
+      "vllm": 2048
+    },
+    "vllm_vs_hf_post_cosine": 0.02131660096347332,
+    "vllm_vs_base_cosine": 0.022735314443707466,
+    "vllm_vision_changed_vs_base": false,
+    "vllm_merged_ready": true,
+    "merged_image_mean_logprob": -0.3307367699453607,
+    "base_image_mean_logprob": -0.3044073355522414,
+    "image_logprob_delta": -0.0263294343931193,
+    "image_logprob_changed": true,
+    "trl_sampling_logp_difference_mean": 0.0351489819586277,
+    "trl_is_ratio_mean": 0.6894816756248474,
+    "frac_reward_zero_std": 1.0,
+    "vllm_vs_hf_cross_dim_ignored": true,
+    "gate": {
+      "ok": true,
+      "reasons_failed": [],
+      "safetensors_ok": true,
+      "image_logprob_ok": true,
+      "vllm_ready": true,
+      "supporting_same_dim_embed_changed": false
+    },
+    "ok": true
+  },
+  "finished": "2026-11-02T04:51:31Z"
+}

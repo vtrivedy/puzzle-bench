@@ -1,0 +1,46 @@
+.....s......Executing <Task finished name='Task-36' coro=<RequestResponseCycle.run_asgi() done, defined at /workspace/jigsaw-bench-c0-calibration/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py:409> result=None created at /workspace/jigsaw-bench-c0-calibration/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py:258> took 0.179 seconds
+Executing <Task finished name='Task-37' coro=<RequestResponseCycle.run_asgi() done, defined at /workspace/jigsaw-bench-c0-calibration/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py:409> result=None created at /workspace/jigsaw-bench-c0-calibration/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py:258> took 0.164 seconds
+Executing <Task finished name='Task-38' coro=<RequestResponseCycle.run_asgi() done, defined at /workspace/jigsaw-bench-c0-calibration/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py:409> result=None created at /workspace/jigsaw-bench-c0-calibration/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py:258> took 0.149 seconds
+Executing <Task finished name='Task-39' coro=<RequestResponseCycle.run_asgi() done, defined at /workspace/jigsaw-bench-c0-calibration/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py:409> result=None created at /workspace/jigsaw-bench-c0-calibration/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py:258> took 0.149 seconds
+Executing <Task finished name='Task-41' coro=<RequestResponseCycle.run_asgi() done, defined at /workspace/jigsaw-bench-c0-calibration/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py:409> result=None created at /workspace/jigsaw-bench-c0-calibration/.venv/lib/python3.12/site-packages/uvicorn/protocols/http/h11_impl.py:258> took 0.150 seconds
+..........ssss..../home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-vl17x5im'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-ssns3muw'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-cg3zj0th'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-951cpw0x'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-wkhz8i3z'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-qdteperl'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-9j5kyy78'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-zbeth5yg'>
+  _warnings.warn(warn_message, ResourceWarning)
+./home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-99zwkehp'>
+  _warnings.warn(warn_message, ResourceWarning)
+./home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-ck0k_pnt'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-44ltyitk'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-99kbgatr'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-mkh8oh7v'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-0fghsr1w'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-w4le1i7s'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-lplobeke'>
+  _warnings.warn(warn_message, ResourceWarning)
+/home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-ozkja7lt'>
+  _warnings.warn(warn_message, ResourceWarning)
+./home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/tempfile.py:940: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/c0-env-7ju77e0z'>
+  _warnings.warn(warn_message, ResourceWarning)
+......E.......Executing <Task pending name='Task-64' coro=<ProviderTests.test_images_history_and_saved_board() running at /workspace/jigsaw-bench-c0-calibration/tests/test_providers.py:336> wait_for=<Future pending cb=[Task.task_wakeup()] created at /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py:448> cb=[_run_until_complete_cb() at /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py:181] created at /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py:100> took 0.146 seconds
+Executing <Task pending name='Task-64' coro=<ProviderTests.test_images_history_and_saved_board() running at /workspace/jigsaw-bench-c0-calibration/tests/test_providers.py:336> wait_for=<Future pending cb=[Task.task_wakeup()] created at /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py:448> cb=[_run_until_complete_cb() at /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py:181] created at /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py:100> took 0.148 seconds
+Executing <Task pending name='Task-64' coro=<ProviderTests.test_images_history_and_saved_board() running at /workspace/jigsaw-bench-c0-calibration/tests/test_providers.py:336> wait_for=<Future pending cb=[Task.task_wakeup()] created at /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py:448> cb=[_run_until_complete_cb() at /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py:181] created at /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py:100> took 0.133 seconds
+.Executing <Task finished name='Task-98' coro=<ProviderTests.test_old_images_expire_without_breaking_tool_history() done, defined at /workspace/jigsaw-bench-c0-calibration/tests/test_providers.py:201> result=None created at /home/box/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py:100> took 0.167 seconds
+........exit=137

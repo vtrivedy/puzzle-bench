@@ -1,0 +1,16 @@
+I couldn't do the review. Every path you listed is under `/workspace/puzzler-state/runs/overnight-1102/`, and this session can only read inside `/workspace/jigsaw-bench-c0-calibration`. The `Read`, `ls` and `ls -R` calls on that directory were all refused. I also searched the worktree for copies (`REPORT.md`, `sync_proof.json`, `behavior_trace.json`, `sealed_comparison.json`, `launch17/`, `launch18/`, `baseline9b_r4/`) and found none.
+
+So I haven't seen the report or any of the JSON. I won't write sections 1–5 without the files: quoted overclaims, field-level number mismatches and GO/NO-GO judgments would be made up.
+
+**To unblock, pick one:**
+1. Approve the read permission for `/workspace/puzzler-state/runs/overnight-1102/` when it prompts again, or add that directory to this session's allowed directories.
+2. Copy the run folder into the worktree, e.g. to `review-input/`, which I won't commit. I'll treat it as data only.
+3. Paste `REPORT.md` and the six JSON files here.
+
+**What I'll check once I can read them, following your rules:**
+- **C0 0.3438:** every mention must call it INVALID. I'll flag any table, row or sentence that uses it as a baseline, a delta anchor or a "calibrated" number.
+- **12 GRPO steps:** any wording like "trained", "skill run" or "GRPO improves" gets rewritten to "12-step GRPO smoke run; tests the pipeline, not a finished skill run."
+- **Probe cosine ≈ 1.0:** this can't count as evidence that vision was learned. A cosine near 1 is also what you'd see if the features barely changed or collapsed. I'll ask for a blind or shuffled-image control before any vision claim.
+- **E1 warm-start vs cold tools-only:** any comparison that treats an E1-SFT-initialized policy as tools-only gets labeled "warm-start (E1 SFT init)". Otherwise the harness effect is mixed up with the effect of the starting checkpoint.
+- **Numbers:** I'll check each figure in the report against its JSON path and field. That covers the values, the n, and which kind of CI (or none). It also covers the commit and `installed_digest`, and whether the 2B launch17 and 9B launch18 results are being mixed up.
+- **`sync_proof.json`:** I'll check it against the recent kwargs fix (`0e431f49b`), since proof generated before that fix may be stale.

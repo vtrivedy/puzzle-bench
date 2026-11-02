@@ -1,0 +1,31 @@
+I'll fill the test result into the findings once the run finishes.
+
+I've written `/workspace/puzzler-state/runs/c0/opus_review/FINDINGS_v5.md`. I didn't change any training code. Another session kept committing and editing the branch while I reviewed, so the file ends with an addendum describing the state at the end.
+
+**Verdicts:**
+- **RoPE-safe logps patch:**
+  - `c0828b46c` is **NO-GO**. It caused the launch11 crash.
+  - `949f95917`, which landed mid-review, plus `d1bc06e80` are a **conditional GO**. Running each sample's forward separately at full width is the right fix.
+  - The real cause of launch10 isn't the left-padding named in the commit message. Qwen3.5's `get_rope_index` steps through image grids with one shared iterator across the batch. `mask_truncated_completions=True` hides the image tokens of rollouts that hit the turn cap after calling `view`, so the next row picks up the wrong grid.
+  - Still needed: one check that per-row log-probs match TRL's batched ones on a batch where both run, and logging of how often the image-drop guard fires.
+- **Multimodal E1:** the plumbing works but the training is **NO-GO**.
+  - **C1:** the SFT loss covers every token, including about 700 image placeholder tokens per row. Most of the gradient reaching the vision LoRA comes from that meaningless objective. The e1f loss of 4.96 (it doesn't fall) against e1c's 1.31 fits this. The minimal fix is one line: `labels[mm_token_type_ids != 0] = -100`.
+  - **H1:** the SFT examples don't match what GRPO shows or parses. The image is in the user turn instead of a `view` result, tool calls are plain-text `call edit_board {...}` instead of Qwen's native format, and the argument is `placements` instead of `placements_json`.
+- **Adapter warm-start:** **conditional GO.** The weights match for `lora` mode at r=8.
+  - Loading fails silently: the mismatched-key result is never checked.
+  - There's no record of which adapter was loaded. Every E1 run overwrites the same folder, even failed ones.
+  - The sync-proof and drift baselines are taken before the adapter loads, so changes from E1 get credited to GRPO.
+
+**Other findings:**
+- **H2:** launch10's "learning signal" was one rollout scoring −1/16 (it moved a prefilled piece off) against one scoring 0. That's a destroy-versus-do-nothing contrast, not progress. Phase B should require at least one positive reward change.
+- **M6:** `jigsawbench check` fails at HEAD. Commit `693e56905` edited all 36 task `grader.py` files without rehashing. The concurrent WIP is rehashing now.
+
+**New critical in the addendum:** the uncommitted WIP moves `n01`, `l099` and `l404` from train to eval. The existing E1 adapters (e1c, e1f) were trained on the oracle answers for those boards. Any GRPO run warm-started from them would be contaminated on 3 of the 5 eval tasks. E1 needs retraining under the new split, with a guard that the adapter's tasks don't overlap eval. The split change itself should be logged under Decisions in the PR.
+
+**Not verified:** the unit tests ran against the dirty worktree for over 20 minutes without printing a summary (log at `opus_review/unittest_v5.log`), so I'm not claiming a result. They need a rerun on a clean commit.
+
+I still have no unit-test result. The rerun was killed (exit 137) after about 30 minutes, before it printed a summary. An earlier run, also cut off, showed one error (`E`) in its progress dots. I've recorded both in `FINDINGS_v5.md`.
+
+Run the tests again on a clean commit once the other session has committed its edits. They can't be trusted on the current worktree, which has uncommitted changes to `grpo_smoke.py`, `e1_sft_smoke.py`, `trl_env.py` and the hash manifest.
+
+The rest of `FINDINGS_v5.md` is as I last summarised.

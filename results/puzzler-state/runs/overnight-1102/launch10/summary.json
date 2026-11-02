@@ -1,0 +1,27 @@
+{
+  "app": "ap-QttZFZAKd1ZqR3v3ge2waP",
+  "adapter": "/out/c0/e1_sft/adapter",
+  "result": "RoPE crash after step 2",
+  "steps": [
+    {
+      "loss": "0",
+      "reward": "0",
+      "reward_std": "0",
+      "frac_reward_zero_std": "1",
+      "tools/call_frequency": "3.5",
+      "completions/min_length": "116",
+      "completions/max_length": "149"
+    },
+    {
+      "loss": "0.1381",
+      "reward": "-0.03125",
+      "reward_std": "0.04419",
+      "frac_reward_zero_std": "0",
+      "tools/call_frequency": "4.5",
+      "completions/min_length": "217",
+      "completions/max_length": "657"
+    }
+  ],
+  "learning_signal_seen": true,
+  "note": "E1c LM-only adapter; step2 reward_std=0.044 frac_zero_std=0 then RoPE on divergent completion lengths"
+}

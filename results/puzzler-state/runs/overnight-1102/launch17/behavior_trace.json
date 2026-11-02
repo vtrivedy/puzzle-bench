@@ -1,0 +1,130 @@
+{
+  "source": "modal_launch17.log",
+  "n_steps": 12,
+  "early_mean": {
+    "reward": 0.0208325,
+    "reward_std": 0.0997475,
+    "tools/call_frequency": 10.3125,
+    "tools/failure_frequency": 0.062125,
+    "completions/clipped_ratio": 0.3125,
+    "entropy": 0.6811
+  },
+  "late_mean": {
+    "reward": -0.041667499999999996,
+    "reward_std": 0.1038325,
+    "tools/call_frequency": 8.125,
+    "tools/failure_frequency": 0.10455,
+    "completions/clipped_ratio": 0.125,
+    "entropy": 0.652925
+  },
+  "per_step": [
+    {
+      "reward": -0.04167,
+      "reward_std": 0.08333,
+      "tools/call_frequency": 8.0,
+      "tools/failure_frequency": 0.0625,
+      "completions/clipped_ratio": 0.0,
+      "entropy": 0.665,
+      "step": 1
+    },
+    {
+      "reward": 0.0,
+      "reward_std": 0.1361,
+      "tools/call_frequency": 14.5,
+      "tools/failure_frequency": 0.0,
+      "completions/clipped_ratio": 0.25,
+      "entropy": 0.5353,
+      "step": 2
+    },
+    {
+      "reward": 0.08333,
+      "reward_std": 0.09623,
+      "tools/call_frequency": 10.75,
+      "tools/failure_frequency": 0.186,
+      "completions/clipped_ratio": 0.25,
+      "entropy": 0.7685,
+      "step": 3
+    },
+    {
+      "reward": 0.04167,
+      "reward_std": 0.08333,
+      "tools/call_frequency": 8.0,
+      "tools/failure_frequency": 0.0,
+      "completions/clipped_ratio": 0.75,
+      "entropy": 0.7556,
+      "step": 4
+    },
+    {
+      "reward": 0.08333,
+      "reward_std": 0.09623,
+      "tools/call_frequency": 10.75,
+      "tools/failure_frequency": 0.04651,
+      "completions/clipped_ratio": 0.0,
+      "entropy": 0.6809,
+      "step": 5
+    },
+    {
+      "reward": -0.125,
+      "reward_std": 0.25,
+      "tools/call_frequency": 10.25,
+      "tools/failure_frequency": 0.09756,
+      "completions/clipped_ratio": 0.5,
+      "entropy": 0.6763,
+      "step": 6
+    },
+    {
+      "reward": 0.04167,
+      "reward_std": 0.1596,
+      "tools/call_frequency": 15.0,
+      "tools/failure_frequency": 0.1333,
+      "completions/clipped_ratio": 0.25,
+      "entropy": 0.6912,
+      "step": 7
+    },
+    {
+      "reward": 0.125,
+      "reward_std": 0.1596,
+      "tools/call_frequency": 9.25,
+      "tools/failure_frequency": 0.02703,
+      "completions/clipped_ratio": 0.25,
+      "entropy": 0.6286,
+      "step": 8
+    },
+    {
+      "reward": 0.08333,
+      "reward_std": 0.09623,
+      "tools/call_frequency": 7.25,
+      "tools/failure_frequency": 0.1034,
+      "completions/clipped_ratio": 0.0,
+      "entropy": 0.6733,
+      "step": 9
+    },
+    {
+      "reward": 0.0,
+      "reward_std": 0.0,
+      "tools/call_frequency": 4.5,
+      "tools/failure_frequency": 0.0,
+      "completions/clipped_ratio": 0.0,
+      "entropy": 0.654,
+      "step": 10
+    },
+    {
+      "reward": 0.0,
+      "reward_std": 0.0,
+      "tools/call_frequency": 13.5,
+      "tools/failure_frequency": 0.3148,
+      "completions/clipped_ratio": 0.0,
+      "entropy": 0.6193,
+      "step": 11
+    },
+    {
+      "reward": -0.25,
+      "reward_std": 0.3191,
+      "tools/call_frequency": 7.25,
+      "tools/failure_frequency": 0.0,
+      "completions/clipped_ratio": 0.5,
+      "entropy": 0.6651,
+      "step": 12
+    }
+  ]
+}

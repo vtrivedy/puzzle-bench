@@ -1,0 +1,69 @@
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/vtrivedy/main/ap-vOONLwThPDs6ct9XHZDVaZ
+Building image im-lyV6Fn3Df9pft3GRjqpwbf
+
+Using legacy Image Builder version. We suggest upgrading at https://modal.com/settings/image-config.
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 2.86s
+
+Built image im-lyV6Fn3Df9pft3GRjqpwbf in 4.54s
+
+
+✓ Created objects.
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/scripts/c0/sync_recheck.py
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/jigsawbench
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/pyproject.toml
+├── ✓ Uploaded /workspace/jigsaw-bench-c0-calibration/scripts/c0
+└── ✓ Created Function recheck.
+sync_recheck model=Qwen/Qwen3.5-9B
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.8.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+
+[1AFetching 16 files:   0%|          | 0/16 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+[1AFetching 16 files:   6%|▋         | 1/16 [00:00<00:02,  5.51it/s]
+[1AFetching 16 files:  12%|█▎        | 2/16 [00:00<00:02,  6.76it/s]
+[1AFetching 16 files:  50%|█████     | 8/16 [00:00<00:00, 24.76it/s]
+[1AFetching 16 files:  69%|██████▉   | 11/16 [00:00<00:00, 17.08it/s]
+[1AFetching 16 files:  75%|███████▌  | 12/16 [00:19<00:00, 17.08it/s]
+[1AFetching 16 files:  81%|████████▏ | 13/16 [00:47<00:18,  6.15s/it]
+[1AFetching 16 files:  88%|████████▊ | 14/16 [00:48<00:10,  5.41s/it]
+[1AFetching 16 files:  88%|████████▊ | 14/16 [01:00<00:10,  5.41s/it]
+[1AFetching 16 files:  94%|█████████▍| 15/16 [01:01<00:06,  6.72s/it]
+[1AFetching 16 files: 100%|██████████| 16/16 [01:02<00:00,  5.57s/it]
+[1AFetching 16 files: 100%|██████████| 16/16 [01:02<00:00,  3.90s/it]
+{
+  "ok": true,
+  "gate": {
+    "ok": true,
+    "reasons_failed": [],
+    "safetensors_ok": true,
+    "image_logprob_ok": true,
+    "vllm_ready": true,
+    "supporting_same_dim_embed_changed": false
+  },
+  "delta": 0.00020092599153542778
+}
+local copy → 
+/workspace/puzzler-state/runs/overnight-1102/launch18/sync_recheck.json ok= True
+[modal-client] 2026-11-02T04:11:02-0500 Timed out waiting for final app logs.
+✓ App completed. View run at 
+https://modal.com/apps/vtrivedy/main/ap-vOONLwThPDs6ct9XHZDVaZ

@@ -1,0 +1,1 @@
+If report.forced_vision_nudge.synthetic is true, this merged/ dir is NOT a real training checkpoint.
