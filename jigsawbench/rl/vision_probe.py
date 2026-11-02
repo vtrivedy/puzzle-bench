@@ -108,6 +108,23 @@ def _get_visual(model):
     raise AttributeError('Could not locate .visual on model')
 
 
+
+def unwrap_vision_tensor(out):
+    """Normalize visual forward output to a Tensor (handles HF ModelOutput)."""
+    # BaseModelOutputWithPooling / ModelOutput: prefer last_hidden_state / pooler_output
+    if hasattr(out, 'last_hidden_state') and out.last_hidden_state is not None:
+        out = out.last_hidden_state
+    elif hasattr(out, 'pooler_output') and out.pooler_output is not None:
+        out = out.pooler_output
+    elif hasattr(out, 'to_tuple'):
+        out = out.to_tuple()[0]
+    if isinstance(out, (tuple, list)):
+        out = out[0]
+    if not hasattr(out, 'ndim'):
+        raise TypeError(f'vision output is not a Tensor: {type(out)}')
+    return out
+
+
 @torch.no_grad()
 def encode_probe_embeddings(
     model,
@@ -143,8 +160,7 @@ def encode_probe_embeddings(
             out = visual(pixel_values, **kwargs)
         except TypeError:
             out = visual(pixel_values)
-        if isinstance(out, tuple):
-            out = out[0]
+        out = unwrap_vision_tensor(out)
         # pool: mean over token dim
         if out.ndim == 3:
             pooled = out.float().mean(dim=1).squeeze(0)
