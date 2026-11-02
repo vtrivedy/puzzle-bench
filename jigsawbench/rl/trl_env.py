@@ -13,6 +13,7 @@ Contract (TRL OpenEnv / GRPO docs, verified 2026-11-01):
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import io
 import json
@@ -102,6 +103,24 @@ class PuzzleToolTRLEnv:
         self.max_pixels: int = IMAGE_MAX_PIXELS
         self.prefill_meta: dict | None = None
         self.prefill_baseline: float = 0.0
+        self.submitted: bool = False
+        self.tool_names: list[str] = []
+        self.n_images_returned: int = 0
+        self._locks: dict[int, asyncio.Lock] = {}
+
+    async def _call(self, name: str, args: dict):
+        """Run one env call off the event loop, in call order.
+
+        TRL gathers every tool call of a turn concurrently; the per-loop FIFO
+        lock keeps e.g. [edit_board, view] sequential on the shared board.
+        """
+        loop = asyncio.get_running_loop()
+        lock = self._locks.setdefault(id(loop), asyncio.Lock())
+        async with lock:
+            env = self._require()
+            self.n_tool_calls += 1
+            self.tool_names.append(name)
+            return await asyncio.to_thread(env.call, name, args)
 
     def reset(self, task_id: str | None = None, prompt: Any = None, **kwargs) -> str | None:
         """Open a fresh puzzle. When train_dataset supplies `prompt`, return None.
@@ -125,6 +144,9 @@ class PuzzleToolTRLEnv:
         self.done = False
         self.grade = {}
         self.n_tool_calls = 0
+        self.submitted = False
+        self.tool_names = []
+        self.n_images_returned = 0
         task_dir = TASKS_ROOT / tid
         if not task_dir.is_dir():
             raise FileNotFoundError(f'task dir missing: {task_dir}')
@@ -217,18 +239,16 @@ class PuzzleToolTRLEnv:
             raise ValueError('Episode complete.')
         return self._env
 
-    def status(self) -> str:
+    async def status(self) -> str:
         """Return JSON board status (placed / unplaced piece ids, grid size).
 
         Returns:
             Status JSON string.
         """
-        env = self._require()
-        self.n_tool_calls += 1
-        r = env.call('status', {})
+        r = await self._call('status', {})
         return _tool_result_to_trl(r.content)  # type: ignore[return-value]
 
-    def view(self, target: str = 'board', page: int = 0, ids: str | None = None,
+    async def view(self, target: str = 'board', page: int = 0, ids: str | None = None,
              layout: str = 'individual') -> list | str:
         """Render a puzzle view as image (+ short text).
 
@@ -241,8 +261,6 @@ class PuzzleToolTRLEnv:
         Returns:
             Multimodal content blocks (image + text) or text on error.
         """
-        env = self._require()
-        self.n_tool_calls += 1
         args: dict[str, Any] = {'target': target}
         if target == 'tray':
             args['page'] = int(page)
@@ -251,12 +269,13 @@ class PuzzleToolTRLEnv:
             args['layout'] = layout or 'individual'
             if ids:
                 args['ids'] = [x.strip() for x in str(ids).split(',') if x.strip()]
-        r = env.call('view', args)
-        if r.is_error:
-            return _tool_result_to_trl(r.content)
-        return _tool_result_to_trl(r.content)
+        r = await self._call('view', args)
+        out = _tool_result_to_trl(r.content)
+        if isinstance(out, list):
+            self.n_images_returned += sum(1 for b in out if b.get('type') == 'image')
+        return out
 
-    def edit_board(self, placements_json: str) -> str:
+    async def edit_board(self, placements_json: str) -> str:
         """Place or move pieces on the board.
 
         Args:
@@ -266,28 +285,26 @@ class PuzzleToolTRLEnv:
         Returns:
             Tool response text (JSON or error).
         """
-        env = self._require()
-        self.n_tool_calls += 1
+        self._require()
         try:
             placements = json.loads(placements_json)
         except json.JSONDecodeError as exc:
             return f'Invalid placements_json: {exc}'
         if not isinstance(placements, list):
             return 'placements_json must be a JSON list'
-        r = env.call('edit_board', {'placements': placements})
+        r = await self._call('edit_board', {'placements': placements})
         out = _tool_result_to_trl(r.content)
         return out if isinstance(out, str) else json.dumps({'ok': not r.is_error})
 
-    def submit(self) -> str:
+    async def submit(self) -> str:
         """Submit the current board for grading.
 
         Returns:
             Short confirmation. Generation should stop when the model emits a
             non-tool turn afterward (TRL agent loop). get_reward() reads grade.
         """
-        env = self._require()
-        self.n_tool_calls += 1
-        r = env.call('submit', {})
+        await self._call('submit', {})
+        self.submitted = True
         self._finalize_grade()
         return (
             f'Submitted. oriented_accuracy={self.oriented_accuracy:.4f} '

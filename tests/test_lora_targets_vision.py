@@ -1,6 +1,8 @@
 """Vision-trainable LoRA targeting + TRL env smoke (CPU, no model weights)."""
 from __future__ import annotations
 
+import asyncio
+
 import unittest
 from pathlib import Path
 
@@ -142,6 +144,49 @@ class TestLoraTargets(unittest.TestCase):
         self.assertEqual(cfg.r, 4)
 
 
+
+
+class _Fake4BLayer(nn.Module):
+    """Qwen3.5 hybrid layer: GDN linear_attn OR full self_attn, plus mlp."""
+    def __init__(self, layer_type: str):
+        super().__init__()
+        if layer_type == 'linear_attention':
+            self.linear_attn = _FakeLinearAttn()
+        else:
+            self.self_attn = _FakeSelfAttn()
+        self.mlp = _FakeLmMLP()
+
+
+class _Fake4BLM(nn.Module):
+    # Qwen/Qwen3.5-4B config.layer_types: (3x linear_attention, full_attention) x 8
+    LAYER_TYPES = (['linear_attention'] * 3 + ['full_attention']) * 8
+
+    def __init__(self):
+        super().__init__()
+        self.layers = nn.ModuleList([_Fake4BLayer(t) for t in self.LAYER_TYPES])
+
+
+class FakeQwen35_4B(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.visual = _FakeVisual()
+        self.language_model = _Fake4BLM()
+        self.lm_head = nn.Linear(8, 32)
+
+
+class TestQwen35_4BTargets(unittest.TestCase):
+    def test_every_gdn_and_full_attn_layer_plus_vision(self):
+        sel = select_lora_targets(FakeQwen35_4B(), vision_trainable=True, vision_mode='lora')
+        names = sel['lora_target_modules']
+        self.assertEqual(sum(1 for n in names if n.endswith('linear_attn.in_proj_qkv')), 24)
+        self.assertEqual(sum(1 for n in names if '.linear_attn.' in n), 24 * 5)
+        self.assertEqual(sum(1 for n in names if n.endswith('self_attn.q_proj')), 8)
+        self.assertEqual(sum(1 for n in names if n.endswith('mlp.down_proj') and 'visual' not in n), 32)
+        self.assertEqual(sum(1 for n in names if 'visual.blocks' in n), 2 * 4)
+        self.assertEqual(sum(1 for n in names if 'visual.merger' in n), 2)
+        self.assertFalse(any('patch_embed' in n or 'lm_head' in n for n in names))
+
+
 class TestProbeSet(unittest.TestCase):
     def test_probe_set_committed(self):
         man = load_probe_manifest()
@@ -159,12 +204,12 @@ class TestTRLEnv(unittest.TestCase):
         prompt = env.reset(task_id=DEFAULT_TASK_IDS[0])
         self.assertIsInstance(prompt, str)
         self.assertIn('jigsaw', prompt.lower())
-        st = env.status()
+        st = asyncio.run(env.status())
         self.assertIsInstance(st, str)
         # dataset-style reset returns None
         env2 = PuzzleToolTRLEnv()
         self.assertIsNone(env2.reset(task_id=DEFAULT_TASK_IDS[0], prompt=[{'role': 'user', 'content': 'x'}]))
-        env2.submit()
+        asyncio.run(env2.submit())
         self.assertGreaterEqual(env2.get_reward(), 0.0)
         for e in (env, env2):
             if e._env is not None:

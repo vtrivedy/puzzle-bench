@@ -1,0 +1,68 @@
+{
+  "note": "E2-fast: Qwen3.5-4B + TRL GRPO. Reuse c0 grpo_smoke GDN/vLLM pin. Vision LoRA ON. Sealed split unchanged.",
+  "model": "Qwen/Qwen3.5-4B",
+  "model_fallback": null,
+  "recipe_sources": [
+    "scripts/c0/grpo_smoke.py (image + VLLM_PIN c215f148 + install_gdn_kernels)",
+    "trl docs: openenv.md, vllm_integration.md, reducing_memory_usage.md#vllm-sleep-mode, grpo_trainer.md (dapo)",
+    "trl examples: grpo_browsergym, grpo_carla (environment_factory multimodal)",
+    "/workspace/puzzler-state/runs/e2/debate/CONSENSUS.md"
+  ],
+  "train_tasks": [
+    "match-greenhouse-contour",
+    "match-market-flat",
+    "match-shells-flat",
+    "assembly-w04",
+    "assembly-l404"
+  ],
+  "eval_tasks": [
+    "match-signs-contour",
+    "assembly-t06",
+    "assembly-n02",
+    "assembly-n01",
+    "assembly-l099"
+  ],
+  "curriculum_prefill_fraction": 0.5,
+  "rl_reward": "oriented_accuracy",
+  "enable_thinking": true,
+  "max_tool_calling_iterations": 48,
+  "max_tokens_per_turn": 8192,
+  "max_completion_tokens_episode": 24576,
+  "image_max_pixels": 589824,
+  "image_max_side": 768,
+  "trl": {
+    "max_completion_length": 24576,
+    "vllm_max_model_length": 65536,
+    "mask_truncated_completions": true,
+    "num_generations": 8,
+    "prompts_per_update": 2,
+    "beta": 0.0,
+    "loss_type": "dapo",
+    "importance_sampling_level": "token",
+    "epsilon": 0.2,
+    "epsilon_high": 0.28,
+    "vllm_mode": "colocate",
+    "vllm_enable_sleep_mode": true,
+    "vllm_gpu_memory_utilization": 0.55,
+    "vllm_importance_sampling_correction": true,
+    "vllm_importance_sampling_mode": "token_truncate",
+    "vllm_importance_sampling_clip_max": 3.0,
+    "learning_rate": 1e-05,
+    "lr_source": "CONSENSUS / LoRA Without Regret",
+    "weight_decay": 0.1,
+    "adam_beta2": 0.99,
+    "lr_scheduler_type": "constant_with_warmup",
+    "warmup_steps": 10,
+    "max_grad_norm": 1.0,
+    "disable_dropout": true
+  },
+  "lora": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "r_source": "CONSENSUS",
+    "vision_tower_frozen": false,
+    "vision_trainable": true,
+    "vision_mode": "lora"
+  }
+}
