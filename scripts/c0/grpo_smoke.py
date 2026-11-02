@@ -555,7 +555,11 @@ def smoke(
         st_delta = {'error': f'{type(exc).__name__}: {exc}'}
     report['merged_vision_safetensors_delta'] = st_delta
     # Free trainer / peft before spinning a fresh vLLM on merged weights
-    del trainer, model, base, peft_m, opt, peft_save, _orig_logps, _rope_safe_logps
+    del trainer, model, base, peft_m, opt
+    try:
+        del peft_save
+    except NameError:
+        pass
     torch.cuda.empty_cache()
 
     # ---- vLLM full-weight load of MERGED ckpt; vision embed + logprob proofs ----
