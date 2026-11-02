@@ -51,8 +51,8 @@ RESOURCE_READERS = {'list_mcp_resources', 'list_mcp_resource_templates', 'read_m
 
 
 # Claude Code 2.1.292 shrinks images past 2000 px a side and re-encodes any image over 512,000 bytes
-# as JPEG; no setting turns either off.
-REENCODES_IMAGES = {'MockClaudeCode'}
+# as JPEG; Codex 0.163.0 shrinks images past 2048 px. The check reports these changes, not fails them.
+CHANGES_IMAGES = {'MockClaudeCode', 'MockCodex'}
 
 
 def harness(trial):
@@ -83,7 +83,7 @@ def check(trial):
     if max(r.get('largest_image_bytes', 0) for r in rows) < 50_000:
         problems.append('no real-size image reached the model inline')
     sent, received = image_path(trial, rows)
-    if sent not in received and harness(trial) not in REENCODES_IMAGES:
+    if sent not in received and harness(trial) not in CHANGES_IMAGES:
         problems.append('the view reached the model changed: ' + ', '.join(
             f"{v['format']} {v['bytes']:,} bytes" for v in received.values()))
     if 'tools_only' not in next(r for r in rows if r.get('api') and r['tools'] == offered).get('notes', []):
