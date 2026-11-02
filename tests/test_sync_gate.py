@@ -57,3 +57,29 @@ class TestSyncGate(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class MemoryAndLinkTests(unittest.TestCase):
+    def test_adaptive_budget_and_insufficient_memory(self):
+        from jigsawbench.rl.merge_sync import adaptive_gpu_utilization
+        self.assertAlmostEqual(adaptive_gpu_utilization(33 << 30, 80 << 30), 33/80 - .03)
+        with self.assertRaisesRegex(RuntimeError, 'insufficient free'):
+            adaptive_gpu_utilization(10 << 30, 80 << 30)
+
+    def test_publication_requires_exact_adapter_merge_link(self):
+        import tempfile
+        from pathlib import Path
+        from jigsawbench.rl.merge_sync import safetensors_digest, write_sync_report, require_checked_adapter
+        with tempfile.TemporaryDirectory() as d:
+            adapter, merged = Path(d)/'adapter', Path(d)/'merged'
+            adapter.mkdir(); merged.mkdir()
+            (adapter/'adapter_model.safetensors').write_bytes(b'trained')
+            (merged/'model.safetensors').write_bytes(b'merged')
+            link = dict(adapter_trained_sha256=safetensors_digest(adapter), merged_sha256=safetensors_digest(merged))
+            write_sync_report(merged/'merge_link.json', link)
+            proof = dict(ok=True, **link)
+            self.assertEqual(require_checked_adapter(adapter, merged, proof), link)
+            with self.assertRaises(RuntimeError):
+                require_checked_adapter(adapter, merged, dict(proof, ok=False))
+            (adapter/'adapter_model.safetensors').write_bytes(b'other')
+            with self.assertRaisesRegex(RuntimeError, 'hash link mismatch'):
+                require_checked_adapter(adapter, merged, proof)

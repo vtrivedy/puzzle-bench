@@ -104,6 +104,8 @@ def smoke(
     except Exception:
         from transformers import AutoModelForCausalLM as ModelCls
     from peft import get_peft_model, PeftModel
+    if not require_sync_proof:
+        raise ValueError('E2 requires hash-linked sync proof; skipping is forbidden')
     from trl import GRPOConfig, GRPOTrainer
     from transformers import TrainerCallback
 
@@ -120,7 +122,7 @@ def smoke(
         merge_lora_to_dir, hf_vision_embedding_fingerprint, cosine,
         try_vllm_vision_embedding, multimodal_mean_logprob_vllm, write_sync_report,
     vision_safetensors_l2_delta,
-    evaluate_sync_gate,
+    evaluate_sync_gate, measured_gpu_utilization, verify_merge_link, safetensors_digest,
 )
 
     # Map HF secret env names (Modal secret `hf-token` key varies)
@@ -584,12 +586,15 @@ def smoke(
             sha = h.hexdigest()
             (adapter_out / 'ADAPTER_SHA256').write_text(sha + '\n')
         report['adapter_trained_dir'] = str(adapter_out)
-        report['adapter_trained_sha256'] = sha
+        report['adapter_trained_sha256'] = safetensors_digest(adapter_out)
         vol.commit()
         print(f'Saved trained adapter → {adapter_out} sha256={sha}', flush=True)
     except Exception as exc:
         report['adapter_trained_error'] = f'{type(exc).__name__}: {exc}'
-        print(f'WARN: failed to save trained adapter: {exc}', flush=True)
+        report['ok'] = False
+        _write(out / 'report.json', report)
+        vol.commit()
+        raise RuntimeError('cannot prove sync without saved trained adapter') from exc
 
 
     # ---- If GRPO saw zero reward variance, force a tiny vision LoRA step so
@@ -630,48 +635,6 @@ def smoke(
         'rule': 'at least one step with reward max>0 or mean reward>0 (positive Δ over prefill)',
         'passed': bool(pos_delta),
     }
-    if (
-        require_sync_proof
-        and vision_delta_max_train == 0.0
-        and vision_mode != 'frozen'
-    ):
-        # SMOKE-ONLY synthetic proof. PEFT keeps lora_B at 0, so mean(p**2)
-        # AdamW steps leave merged W+BA unchanged. Bypass the optimizer and
-        # inject noise into vision lora_B (and a touch of lora_A) in-place.
-        print('SMOKE: zero vision delta after train (likely zero-std rewards); '
-              'injecting synthetic noise into vision lora_B for sync proof '
-              '(NOT a real training update; merged/ is synthetic)', flush=True)
-        peft_tmp = trainer.model
-        if hasattr(peft_tmp, 'module'):
-            peft_tmp = peft_tmp.module
-        before_nudge = snapshot_trainable_weights(peft_tmp)
-        n_B = n_A = 0
-        with torch.no_grad():
-            for n, p in peft_tmp.named_parameters():
-                if not p.requires_grad or 'visual' not in n:
-                    continue
-                nl = n.lower()
-                if 'lora_b' in nl:
-                    p.add_(0.05 * torch.randn_like(p))
-                    n_B += 1
-                elif 'lora_a' in nl:
-                    p.add_(0.01 * torch.randn_like(p))
-                    n_A += 1
-        nudge_deltas = weight_delta_norms(before_nudge, peft_tmp)
-        report['forced_vision_nudge'] = {
-            'method': 'inplace_lora_B_noise',
-            'synthetic': True,
-            'n_lora_B_touched': n_B,
-            'n_lora_A_touched': n_A,
-            'deltas': nudge_deltas,
-            'warning': 'merged/ after this nudge is SYNTHETIC; do not use as a real ckpt',
-        }
-        if n_B == 0:
-            report['forced_vision_nudge']['error'] = 'no vision lora_B params found'
-        cb.deltas.append({'step': 'forced_nudge_synthetic', **nudge_deltas})
-        _write(out / 'vision_deltas.json', {'deltas': cb.deltas, 'drifts': cb.drifts})
-        vol.commit()
-
     # ---- Merge LoRA (vision+LM) and prove HF vision embedding moved ----
     merged_dir = out / 'merged'
     # trainer.model is the peft model
@@ -684,203 +647,184 @@ def smoke(
     report['hf_vision_changed'] = hf_cos < 0.9999
 
 
-    if not require_sync_proof:
-        sync_report = {
-            'method': 'skipped (require_sync_proof=False; relaunch6 already proved merge→vLLM)',
-            'hf_vision_cosine_vs_base': hf_cos,
-            'ok': True,
-            'skipped': True,
-        }
-        metrics_early = report['train'].get('metrics') or {}
-        sync_report['trl_sampling_logp_difference_mean'] = metrics_early.get(
-            'sampling/sampling_logp_difference/mean'
-        )
-        sync_report['trl_is_ratio_mean'] = metrics_early.get('sampling/importance_sampling_ratio/mean')
-        sync_report['frac_reward_zero_std'] = metrics_early.get('frac_reward_zero_std')
-        report['sync_proof'] = sync_report
-        report['merged_vision_safetensors_delta'] = {'skipped': True}
-        write_sync_report(out / 'sync_proof.json', sync_report)
-    else:
-        merge_lora_to_dir(peft_m, merged_dir, processing_class=processor)
-        report['merged_dir'] = str(merged_dir)
-        # Fail-closed: merged safetensors must differ from base on visual.* keys
-        try:
-            st_delta = vision_safetensors_l2_delta(local, merged_dir)
-        except Exception as exc:
-            st_delta = {'error': f'{type(exc).__name__}: {exc}'}
-        report['merged_vision_safetensors_delta'] = st_delta
-        (out / 'merged_SYNTHETIC_IF_NUDGED.txt').write_text(
-            'If report.forced_vision_nudge.synthetic is true, this merged/ dir is '
-            'NOT a real training checkpoint.\n'
-        )
+    merge_lora_to_dir(peft_m, merged_dir, processing_class=processor, adapter_dir=adapter_out)
+    merge_link = verify_merge_link(adapter_out, merged_dir)
+    report.update(merge_link)
+    report['merged_dir'] = str(merged_dir)
+    # Fail-closed: merged safetensors must differ from base on visual.* keys
+    try:
+        st_delta = vision_safetensors_l2_delta(local, merged_dir)
+    except Exception as exc:
+        st_delta = {'error': f'{type(exc).__name__}: {exc}'}
+    report['merged_vision_safetensors_delta'] = st_delta
+    # Free trainer / peft before spinning a fresh vLLM on merged weights
+    del trainer, model, base, peft_m, opt, peft_save, _orig_logps, _rope_safe_logps
+    torch.cuda.empty_cache()
 
-        # Free trainer / peft before spinning a fresh vLLM on merged weights
-        del trainer, model, base, peft_m, opt
+    # ---- vLLM full-weight load of MERGED ckpt; vision embed + logprob proofs ----
+    sync_report: dict = {
+        'method': 'merge_and_unload → vLLM full weights (not LoRA hot-load)',
+        'hf_vision_cosine_vs_base': hf_cos,
+        **merge_link,
+    }
+    try:
+        from vllm import LLM, SamplingParams
+        from openai import OpenAI
+        import urllib.request
+
+        # In-process LLM for vision embed access
+        llm = LLM(
+            model=str(merged_dir),
+            trust_remote_code=True,
+            max_model_len=min(8192, max_model_len),
+            gpu_memory_utilization=measured_gpu_utilization(),
+            limit_mm_per_prompt={'image': 4},
+        )
+        vllm_emb = try_vllm_vision_embedding(llm, sync_img['image'], processor)
+        if vllm_emb is not None:
+            sync_report['vllm_vision_embedding_ok'] = True
+            sync_report['embed_dims'] = {
+                'hf_base': len(base_vis_fp),
+                'hf_post': len(post_vis_fp),
+                'vllm': len(vllm_emb),
+            }
+            sync_report['vllm_vs_hf_post_cosine'] = cosine(vllm_emb, post_vis_fp)
+            sync_report['vllm_vs_base_cosine'] = cosine(vllm_emb, base_vis_fp)
+            sync_report['vllm_vision_changed_vs_base'] = sync_report['vllm_vs_base_cosine'] < 0.9999
+        else:
+            sync_report['vllm_vision_embedding_ok'] = False
+            sync_report['vllm_vision_embedding_note'] = (
+                'Could not reach .visual inside vLLM worker; falling back to image logprob delta'
+            )
+        del llm
         torch.cuda.empty_cache()
 
-        # ---- vLLM full-weight load of MERGED ckpt; vision embed + logprob proofs ----
-        sync_report: dict = {
-            'method': 'merge_and_unload → vLLM full weights (not LoRA hot-load)',
-            'hf_vision_cosine_vs_base': hf_cos,
-        }
-        try:
-            from vllm import LLM, SamplingParams
-            from openai import OpenAI
-            import urllib.request
-
-            # In-process LLM for vision embed access
-            llm = LLM(
-                model=str(merged_dir),
-                trust_remote_code=True,
-                max_model_len=min(8192, max_model_len),
-                gpu_memory_utilization=0.45,
-                limit_mm_per_prompt={'image': 4},
+        # Also: base vs merged image-conditioned logprobs via OpenAI server on merged
+        port = 8771
+        log_path = out / 'vllm_merged.log'
+        cmd = [
+            'python', '-m', 'vllm.entrypoints.openai.api_server',
+            '--model', str(merged_dir), '--port', str(port),
+            '--max-model-len', str(min(8192, max_model_len)),
+            '--gpu-memory-utilization', str(measured_gpu_utilization()),
+            '--trust-remote-code',
+            '--limit-mm-per-prompt', '{"image":4}',
+        ]
+        log_f = open(log_path, 'w')
+        proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT)
+        ready = False
+        t1 = time.time()
+        while time.time() - t1 < 600:
+            try:
+                with urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=2) as r:
+                    if r.status == 200:
+                        ready = True
+                        break
+            except Exception:
+                time.sleep(2)
+        sync_report['vllm_merged_ready'] = ready
+        if ready:
+            client = OpenAI(base_url=f'http://127.0.0.1:{port}/v1', api_key='EMPTY')
+            lp_merged = multimodal_mean_logprob_vllm(
+                client, str(merged_dir), Path(sync_img['abs_path']),
+                'Describe the puzzle board briefly.',
             )
-            vllm_emb = try_vllm_vision_embedding(llm, sync_img['image'], processor)
-            if vllm_emb is not None:
-                sync_report['vllm_vision_embedding_ok'] = True
-                sync_report['embed_dims'] = {
-                    'hf_base': len(base_vis_fp),
-                    'hf_post': len(post_vis_fp),
-                    'vllm': len(vllm_emb),
-                }
-                sync_report['vllm_vs_hf_post_cosine'] = cosine(vllm_emb, post_vis_fp)
-                sync_report['vllm_vs_base_cosine'] = cosine(vllm_emb, base_vis_fp)
-                sync_report['vllm_vision_changed_vs_base'] = sync_report['vllm_vs_base_cosine'] < 0.9999
-            else:
-                sync_report['vllm_vision_embedding_ok'] = False
-                sync_report['vllm_vision_embedding_note'] = (
-                    'Could not reach .visual inside vLLM worker; falling back to image logprob delta'
-                )
-            del llm
-            torch.cuda.empty_cache()
+            sync_report['merged_image_mean_logprob'] = lp_merged
+        proc.terminate()
+        try:
+            proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        log_f.close()
+        torch.cuda.empty_cache()
 
-            # Also: base vs merged image-conditioned logprobs via OpenAI server on merged
-            port = 8771
-            log_path = out / 'vllm_merged.log'
-            cmd = [
-                'python', '-m', 'vllm.entrypoints.openai.api_server',
-                '--model', str(merged_dir), '--port', str(port),
-                '--max-model-len', str(min(8192, max_model_len)),
-                '--gpu-memory-utilization', '0.5',
-                '--trust-remote-code',
-                '--limit-mm-per-prompt', '{"image":4}',
-            ]
-            log_f = open(log_path, 'w')
-            proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT)
-            ready = False
-            t1 = time.time()
-            while time.time() - t1 < 600:
-                try:
-                    with urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=2) as r:
-                        if r.status == 200:
-                            ready = True
-                            break
-                except Exception:
-                    time.sleep(2)
-            sync_report['vllm_merged_ready'] = ready
-            if ready:
-                client = OpenAI(base_url=f'http://127.0.0.1:{port}/v1', api_key='EMPTY')
-                lp_merged = multimodal_mean_logprob_vllm(
-                    client, str(merged_dir), Path(sync_img['abs_path']),
-                    'Describe the puzzle board briefly.',
-                )
-                sync_report['merged_image_mean_logprob'] = lp_merged
-            proc.terminate()
+        # Base weights server for comparison
+        cmd_base = [
+            'python', '-m', 'vllm.entrypoints.openai.api_server',
+            '--model', local, '--port', str(port),
+            '--max-model-len', str(min(8192, max_model_len)),
+            '--gpu-memory-utilization', str(measured_gpu_utilization()),
+            '--trust-remote-code',
+            '--limit-mm-per-prompt', '{"image":4}',
+        ]
+        log_f = open(out / 'vllm_base.log', 'w')
+        proc = subprocess.Popen(cmd_base, stdout=log_f, stderr=subprocess.STDOUT)
+        ready = False
+        t1 = time.time()
+        while time.time() - t1 < 600:
             try:
-                proc.wait(timeout=60)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-            log_f.close()
-            torch.cuda.empty_cache()
-
-            # Base weights server for comparison
-            cmd_base = [
-                'python', '-m', 'vllm.entrypoints.openai.api_server',
-                '--model', local, '--port', str(port),
-                '--max-model-len', str(min(8192, max_model_len)),
-                '--gpu-memory-utilization', '0.5',
-                '--trust-remote-code',
-                '--limit-mm-per-prompt', '{"image":4}',
-            ]
-            log_f = open(out / 'vllm_base.log', 'w')
-            proc = subprocess.Popen(cmd_base, stdout=log_f, stderr=subprocess.STDOUT)
-            ready = False
-            t1 = time.time()
-            while time.time() - t1 < 600:
-                try:
-                    with urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=2) as r:
-                        if r.status == 200:
-                            ready = True
-                            break
-                except Exception:
-                    time.sleep(2)
-            if ready:
-                client = OpenAI(base_url=f'http://127.0.0.1:{port}/v1', api_key='EMPTY')
-                lp_base = multimodal_mean_logprob_vllm(
-                    client, local, Path(sync_img['abs_path']),
-                    'Describe the puzzle board briefly.',
+                with urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=2) as r:
+                    if r.status == 200:
+                        ready = True
+                        break
+            except Exception:
+                time.sleep(2)
+        if ready:
+            client = OpenAI(base_url=f'http://127.0.0.1:{port}/v1', api_key='EMPTY')
+            lp_base = multimodal_mean_logprob_vllm(
+                client, local, Path(sync_img['abs_path']),
+                'Describe the puzzle board briefly.',
+            )
+            sync_report['base_image_mean_logprob'] = lp_base
+            if sync_report.get('merged_image_mean_logprob') is not None and lp_base is not None:
+                sync_report['image_logprob_delta'] = (
+                    sync_report['merged_image_mean_logprob'] - lp_base
                 )
-                sync_report['base_image_mean_logprob'] = lp_base
-                if sync_report.get('merged_image_mean_logprob') is not None and lp_base is not None:
-                    sync_report['image_logprob_delta'] = (
-                        sync_report['merged_image_mean_logprob'] - lp_base
-                    )
-                    sync_report['image_logprob_changed'] = abs(sync_report['image_logprob_delta']) > 1e-4
-            proc.terminate()
-            try:
-                proc.wait(timeout=60)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-            log_f.close()
-        except Exception as exc:
-            sync_report['error'] = f'{type(exc).__name__}: {exc}'
+                sync_report['image_logprob_changed'] = abs(sync_report['image_logprob_delta']) > 1e-4
+        proc.terminate()
+        try:
+            proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        log_f.close()
+    except Exception as exc:
+        sync_report['error'] = f'{type(exc).__name__}: {exc}'
 
-        # Parity: TRL logs sampling/sampling_logp_difference when IS correction on
-        metrics = report['train'].get('metrics') or {}
-        sync_report['trl_sampling_logp_difference_mean'] = metrics.get(
-            'sampling/sampling_logp_difference/mean'
-        )
-        sync_report['trl_is_ratio_mean'] = metrics.get('sampling/importance_sampling_ratio/mean')
-        sync_report['frac_reward_zero_std'] = metrics.get('frac_reward_zero_std')
+    # Parity: TRL logs sampling/sampling_logp_difference when IS correction on
+    metrics = report['train'].get('metrics') or {}
+    sync_report['trl_sampling_logp_difference_mean'] = metrics.get(
+        'sampling/sampling_logp_difference/mean'
+    )
+    sync_report['trl_is_ratio_mean'] = metrics.get('sampling/importance_sampling_ratio/mean')
+    sync_report['frac_reward_zero_std'] = metrics.get('frac_reward_zero_std')
 
-        # Same-dim only: cross-dim HF↔vLLM cosine is meaningless (1024 vs 2048)
-        dims = sync_report.get('embed_dims') or {}
-        same_dim = (
-            dims.get('hf_post') is not None
-            and dims.get('vllm') is not None
-            and dims.get('hf_post') == dims.get('vllm')
-        )
-        if not same_dim:
-            sync_report['vllm_vision_changed_vs_base'] = False
-            sync_report['vllm_vs_hf_cross_dim_ignored'] = True
+    # Same-dim only: cross-dim HF↔vLLM cosine is meaningless (1024 vs 2048)
+    dims = sync_report.get('embed_dims') or {}
+    same_dim = (
+        dims.get('hf_post') is not None
+        and dims.get('vllm') is not None
+        and dims.get('hf_post') == dims.get('vllm')
+    )
+    if not same_dim:
+        sync_report['vllm_vision_changed_vs_base'] = False
+        sync_report['vllm_vs_hf_cross_dim_ignored'] = True
 
-        vision_delta_max = 0.0
-        for d in (cb.deltas or []):
-            for k in ('vision_all', 'vision_blocks', 'vision_merger'):
-                if k in d:
-                    vision_delta_max = max(vision_delta_max, float(d[k]))
-        report['vision_delta_max'] = vision_delta_max
-        if not report.get('hf_vision_changed') and vision_delta_max > 0.0:
-            report['hf_vision_changed'] = True
-            report['hf_vision_changed_via'] = 'weight_delta'
+    vision_delta_max = 0.0
+    for d in (cb.deltas or []):
+        for k in ('vision_all', 'vision_blocks', 'vision_merger'):
+            if k in d:
+                vision_delta_max = max(vision_delta_max, float(d[k]))
+    report['vision_delta_max'] = vision_delta_max
+    if not report.get('hf_vision_changed') and vision_delta_max > 0.0:
+        report['hf_vision_changed'] = True
+        report['hf_vision_changed_via'] = 'weight_delta'
 
-        gate = evaluate_sync_gate(
-            vision_mode=vision_mode,
-            hf_vision_changed=bool(report.get('hf_vision_changed')),
-            safetensors_delta=report.get('merged_vision_safetensors_delta'),
-            image_logprob_changed=sync_report.get('image_logprob_changed'),
-            vllm_merged_ready=sync_report.get('vllm_merged_ready'),
-            sync_error=sync_report.get('error'),
-            embed_dims_match=same_dim,
-            vllm_vision_changed_same_dim=(
-                same_dim and bool(sync_report.get('vllm_vision_changed_vs_base'))
-            ),
-        )
-        sync_report['gate'] = gate
-        sync_report['ok'] = bool(gate.get('ok'))
-        report['sync_proof'] = sync_report
-        write_sync_report(out / 'sync_proof.json', sync_report)
+    gate = evaluate_sync_gate(
+        vision_mode=vision_mode,
+        hf_vision_changed=bool(report.get('hf_vision_changed')),
+        safetensors_delta=report.get('merged_vision_safetensors_delta'),
+        image_logprob_changed=sync_report.get('image_logprob_changed'),
+        vllm_merged_ready=sync_report.get('vllm_merged_ready'),
+        sync_error=sync_report.get('error'),
+        embed_dims_match=same_dim,
+        vllm_vision_changed_same_dim=(
+            same_dim and bool(sync_report.get('vllm_vision_changed_vs_base'))
+        ),
+    )
+    sync_report['gate'] = gate
+    sync_report['ok'] = bool(gate.get('ok'))
+    report['sync_proof'] = sync_report
+    write_sync_report(out / 'sync_proof.json', sync_report)
 
     metrics = report.get('train', {}).get('metrics') or {}
     train_loss = metrics.get('train_loss')
@@ -892,15 +836,9 @@ def smoke(
         or (report['trainable']['vision_blocks'] + report['trainable']['vision_merger'] > 0)
     )
     sync_ok = bool(sync_report.get('ok')) if vision_mode != 'frozen' else True
-    if not require_sync_proof:
-        # Curriculum / G=8 signal smokes may skip merge→vLLM proof (already GO on relaunch6).
-        sync_ok = True
-        report['sync_proof_required'] = False
-    # When sync proof is required, HF vision must have moved (real train or synthetic nudge).
-    # When skipped, do not waive on prefill — learning-signal smokes report metrics only.
+    # Required sync evidence must come from real trained weights.
     vision_moved_ok = (
         vision_mode == 'frozen'
-        or (not require_sync_proof)
         or (report.get('hf_vision_changed') is True)
     )
     report['ok'] = bool(
@@ -946,6 +884,8 @@ def smoke(
     report['finished'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
     _write(out / 'report.json', report)
     vol.commit()
+    if not sync_ok:
+        raise RuntimeError(f'hash-linked sync gate failed: {sync_report}')
     return report
 
 

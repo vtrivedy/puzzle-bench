@@ -20,13 +20,78 @@ def _torch():
     return torch
 
 
-def merge_lora_to_dir(peft_model, out_dir: Path, processing_class=None) -> Path:
+def adaptive_gpu_utilization(free_bytes: int, total_bytes: int, *, target: float = 0.5,
+                             headroom: float = 0.03, min_working_bytes: int = 24 << 30) -> float:
+    """Budget from free memory, reserving headroom; reject an unusable budget."""
+    if total_bytes <= 0 or not 0 <= free_bytes <= total_bytes or not 0.05 <= target <= 1:
+        raise ValueError('invalid GPU memory budget')
+    util = min(target, free_bytes / total_bytes - headroom)
+    if util < 0.05 or util * total_bytes < min_working_bytes:
+        raise RuntimeError(f'insufficient free GPU memory: free={free_bytes}, total={total_bytes}, '
+                           f'min_working_bytes={min_working_bytes}, headroom={headroom}')
+    return util
+
+
+def measured_gpu_utilization(target: float = 0.5) -> float:
+    import gc
+    torch = _torch()
+    for attempt in range(2):
+        gc.collect()
+        torch.cuda.empty_cache()
+        free, total = torch.cuda.mem_get_info()
+        try:
+            return adaptive_gpu_utilization(free, total, target=target)
+        except RuntimeError:
+            if attempt:
+                raise
+
+
+def safetensors_digest(directory: Path) -> str:
+    """Hash names and streaming content of every shard; reject missing weights."""
+    import hashlib
+    root = Path(directory)
+    files = sorted(root.rglob('*.safetensors'))
+    if not files:
+        raise ValueError(f'no safetensors in {root}')
+    h = hashlib.sha256()
+    for path in files:
+        h.update(str(path.relative_to(root)).encode() + b'\0')
+        shard = hashlib.sha256()
+        with path.open('rb') as f:
+            for chunk in iter(lambda: f.read(1 << 20), b''):
+                shard.update(chunk)
+        h.update(shard.digest())
+    return h.hexdigest()
+
+
+def verify_merge_link(adapter_dir: Path, merged_dir: Path) -> dict:
+    link = json.loads((Path(merged_dir) / 'merge_link.json').read_text())
+    expected = {'adapter_trained_sha256': safetensors_digest(adapter_dir),
+                'merged_sha256': safetensors_digest(merged_dir)}
+    if link != expected:
+        raise RuntimeError('adapter/merged hash link mismatch')
+    return expected
+
+
+def require_checked_adapter(adapter_dir: Path, merged_dir: Path, proof: dict) -> dict:
+    """Publication gate: the adapter must be the source of the checked merge."""
+    link = verify_merge_link(adapter_dir, merged_dir)
+    if not proof.get('ok') or any(proof.get(k) != v for k, v in link.items()):
+        raise RuntimeError('adapter has no matching successful sync proof')
+    return link
+
+
+def merge_lora_to_dir(peft_model, out_dir: Path, processing_class=None, *, adapter_dir: Path) -> Path:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    adapter_sha = safetensors_digest(adapter_dir)
     merged = peft_model.merge_and_unload()
     merged.save_pretrained(str(out_dir), safe_serialization=True)
     if processing_class is not None:
         processing_class.save_pretrained(str(out_dir))
+    write_sync_report(out_dir / 'merge_link.json', {
+        'adapter_trained_sha256': adapter_sha, 'merged_sha256': safetensors_digest(out_dir),
+    })
     return out_dir
 
 

@@ -70,7 +70,7 @@ def recheck(model_id: str = 'Qwen/Qwen3.5-9B', max_model_len: int = 8192) -> dic
     from huggingface_hub import snapshot_download
     from openai import OpenAI
     from jigsawbench.rl.merge_sync import (
-        evaluate_sync_gate,
+        evaluate_sync_gate, measured_gpu_utilization, verify_merge_link,
         multimodal_mean_logprob_vllm,
         vision_safetensors_l2_delta,
         write_sync_report,
@@ -90,6 +90,7 @@ def recheck(model_id: str = 'Qwen/Qwen3.5-9B', max_model_len: int = 8192) -> dic
         if nudge.get('synthetic'):
             raise RuntimeError('refusing sync_recheck on SYNTHETIC nudged merged/')
 
+    merge_link = verify_merge_link(out / 'adapter_trained', merged)
     local = snapshot_download(model_id)
     probes = load_probe_images()
     sync_img = next(p for p in probes if p['view'] == 'board')
@@ -101,7 +102,7 @@ def recheck(model_id: str = 'Qwen/Qwen3.5-9B', max_model_len: int = 8192) -> dic
             'python', '-m', 'vllm.entrypoints.openai.api_server',
             '--model', model_path, '--port', str(port),
             '--max-model-len', str(max_model_len),
-            '--gpu-memory-utilization', str(gpu_util),
+            '--gpu-memory-utilization', str(measured_gpu_utilization(target=gpu_util)),
             '--trust-remote-code',
             '--limit-mm-per-prompt', '{"image":4}',
         ]
@@ -133,6 +134,7 @@ def recheck(model_id: str = 'Qwen/Qwen3.5-9B', max_model_len: int = 8192) -> dic
         'model_id': model_id,
         'merged_dir': str(merged),
         'fresh_container': True,
+        **merge_link,
     }
 
     try:
@@ -192,6 +194,7 @@ def recheck(model_id: str = 'Qwen/Qwen3.5-9B', max_model_len: int = 8192) -> dic
         write_sync_report(out / 'sync_proof.json', sync_report)
         if report_path.exists():
             prev = json.loads(report_path.read_text())
+            prev.update(merge_link)
             prev['sync_proof'] = sync_report
             prev['sync_recheck'] = {'ok': True, 'fresh_container': True}
             # ok becomes true only if prior phase_b passed
@@ -203,6 +206,8 @@ def recheck(model_id: str = 'Qwen/Qwen3.5-9B', max_model_len: int = 8192) -> dic
 
     vol.commit()
     print(json.dumps({'ok': sync_report['ok'], 'gate': gate, 'delta': sync_report.get('image_logprob_delta')}, indent=2), flush=True)
+    if not sync_report['ok']:
+        raise RuntimeError(f'sync recheck failed: {sync_report}')
     return sync_report
 
 
