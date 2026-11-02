@@ -9,7 +9,15 @@ import json
 from pathlib import Path
 from typing import Any
 
-import torch
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import torch as torch  # noqa: F401
+
+
+def _torch():
+    import torch
+    return torch
 
 
 def merge_lora_to_dir(peft_model, out_dir: Path, processing_class=None) -> Path:
@@ -22,33 +30,39 @@ def merge_lora_to_dir(peft_model, out_dir: Path, processing_class=None) -> Path:
     return out_dir
 
 
-@torch.no_grad()
 def hf_vision_embedding_fingerprint(model, processor, image) -> list[float]:
-    from jigsawbench.rl.vision_probe import _get_visual
-    visual = _get_visual(model)
-    device = next(visual.parameters()).device
-    inputs = processor(images=[image], return_tensors='pt')
-    pixel_values = inputs['pixel_values'].to(device)
-    kwargs = {}
-    if 'image_grid_thw' in inputs and inputs['image_grid_thw'] is not None:
-        kwargs['grid_thw'] = inputs['image_grid_thw'].to(device)
-    try:
-        out = visual(pixel_values, **kwargs)
-    except TypeError:
-        out = visual(pixel_values)
-    from jigsawbench.rl.vision_probe import unwrap_vision_tensor
-    out = unwrap_vision_tensor(out)
-    if out.ndim == 3:
-        pooled = out.float().mean(dim=1).squeeze(0)
-    elif out.ndim == 2:
-        pooled = out.float().mean(dim=0)
-    else:
-        pooled = out.float().reshape(-1)
-    pooled = torch.nn.functional.normalize(pooled, dim=0)
-    return pooled.cpu().tolist()
+    torch = _torch()
+    from jigsawbench.rl.vision_probe import _get_visual, unwrap_vision_tensor
+    was_training = bool(getattr(model, 'training', False))
+    model.eval()
+    with torch.no_grad():
+        visual = _get_visual(model)
+        device = next(visual.parameters()).device
+        inputs = processor(images=[image], return_tensors='pt')
+        pixel_values = inputs['pixel_values'].to(device)
+        kwargs = {}
+        if 'image_grid_thw' in inputs and inputs['image_grid_thw'] is not None:
+            kwargs['grid_thw'] = inputs['image_grid_thw'].to(device)
+        try:
+            out = visual(pixel_values, **kwargs)
+        except TypeError:
+            out = visual(pixel_values)
+        out = unwrap_vision_tensor(out)
+        if out.ndim == 3:
+            pooled = out.float().mean(dim=1).squeeze(0)
+        elif out.ndim == 2:
+            pooled = out.float().mean(dim=0)
+        else:
+            pooled = out.float().reshape(-1)
+        pooled = torch.nn.functional.normalize(pooled, dim=0)
+        out_list = pooled.cpu().tolist()
+    if was_training:
+        model.train()
+    return out_list
 
 
 def cosine(a: list[float], b: list[float]) -> float:
+    torch = _torch()
     ta = torch.tensor(a, dtype=torch.float32)
     tb = torch.tensor(b, dtype=torch.float32)
     if ta.numel() != tb.numel():
@@ -65,6 +79,7 @@ def cosine(a: list[float], b: list[float]) -> float:
 
 
 def try_vllm_vision_embedding(llm, image, processor) -> list[float] | None:
+    torch = _torch()
     """Best-effort: reach into vLLM worker for .visual forward on a fixed image."""
     try:
         engine = getattr(llm, 'llm_engine', None) or getattr(llm, 'engine', None)
@@ -146,3 +161,95 @@ def multimodal_mean_logprob_vllm(client, model: str, image_path: Path, text: str
 def write_sync_report(path: Path, report: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, indent=2) + '\n')
+
+
+def vision_safetensors_l2_delta(base_dir, merged_dir) -> dict:
+    torch = _torch()  # noqa: F841 — safetensors framework=pt
+    """L2 delta of visual.* tensors between two HF checkpoints (fail-closed proof)."""
+    from safetensors import safe_open
+    base_dir = Path(base_dir)
+    merged_dir = Path(merged_dir)
+
+    def _st_files(d: Path) -> list[Path]:
+        files = sorted(d.glob('*.safetensors'))
+        if not files:
+            single = d / 'model.safetensors'
+            if single.is_file():
+                files = [single]
+        return files
+
+    def _load_visual(d: Path) -> dict:
+        out = {}
+        for f in _st_files(d):
+            with safe_open(str(f), framework='pt') as st:
+                for k in st.keys():
+                    if 'visual' in k:
+                        out[k] = st.get_tensor(k).float()
+        return out
+
+    b = _load_visual(base_dir)
+    m = _load_visual(merged_dir)
+    common = sorted(set(b) & set(m))
+    blocks_sq = 0.0
+    merger_sq = 0.0
+    all_sq = 0.0
+    n_changed = 0
+    for k in common:
+        d = (m[k] - b[k]).norm().item()
+        if d > 0:
+            n_changed += 1
+        all_sq += d * d
+        if 'merger' in k:
+            merger_sq += d * d
+        elif 'blocks' in k:
+            blocks_sq += d * d
+    import math
+    return {
+        'n_visual_keys_compared': len(common),
+        'n_visual_keys_changed': n_changed,
+        'vision_all_l2': math.sqrt(all_sq),
+        'vision_blocks_l2': math.sqrt(blocks_sq),
+        'vision_merger_l2': math.sqrt(merger_sq),
+        'base_only': sorted(set(b) - set(m))[:8],
+        'merged_only': sorted(set(m) - set(b))[:8],
+    }
+
+
+def evaluate_sync_gate(
+    *,
+    vision_mode: str,
+    hf_vision_changed: bool,
+    safetensors_delta: dict | None,
+    image_logprob_changed: bool | None,
+    vllm_merged_ready: bool | None,
+    sync_error: str | None,
+    embed_dims_match: bool | None = None,
+    vllm_vision_changed_same_dim: bool | None = None,
+) -> dict:
+    """Pure fail-closed gate. vLLM must observe the merge; LoRA delta alone is not enough."""
+    if vision_mode == 'frozen':
+        return {'ok': True, 'reason': 'frozen_ablation'}
+    reasons = []
+    st = safetensors_delta or {}
+    st_ok = float(st.get('vision_all_l2') or 0.0) > 1e-4 and int(st.get('n_visual_keys_changed') or 0) > 0
+    if not st_ok:
+        reasons.append('merged_safetensors_vision_unchanged')
+    if not hf_vision_changed and not st_ok:
+        reasons.append('hf_vision_fingerprint_unchanged')
+    if not vllm_merged_ready:
+        reasons.append('vllm_merged_not_ready')
+    if not image_logprob_changed:
+        reasons.append('image_logprob_unchanged')
+    if sync_error:
+        reasons.append(f'sync_error:{sync_error}')
+    # Same-dim embed change is supporting evidence only
+    ok = st_ok and bool(image_logprob_changed) and bool(vllm_merged_ready) and not sync_error
+    return {
+        'ok': ok,
+        'reasons_failed': reasons,
+        'safetensors_ok': st_ok,
+        'image_logprob_ok': bool(image_logprob_changed),
+        'vllm_ready': bool(vllm_merged_ready),
+        'supporting_same_dim_embed_changed': bool(vllm_vision_changed_same_dim),
+    }
+

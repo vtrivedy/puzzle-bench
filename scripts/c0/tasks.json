@@ -54,7 +54,7 @@
   "rl_reward": "oriented_accuracy",
   "harbor_reward": "exact_completion_binary",
   "trl": {
-    "max_completion_length": 49152,
+    "max_completion_length": 16384,
     "vllm_max_model_length": 131072,
     "mask_truncated_completions": true,
     "chat_template_kwargs": {
@@ -74,7 +74,8 @@
     "log_completions": true,
     "vllm_mode": "colocate",
     "lm_lr": 1e-05,
-    "vision_lr": 5e-06
+    "vision_lr": 5e-06,
+    "vllm_max_model_len": 131072
   },
   "lora": {
     "vision_tower_frozen": false,
@@ -175,5 +176,14 @@
   },
   "vision_probe_set": "jigsawbench/data/vision_probe_set",
   "train_enable_thinking": false,
-  "_thinking_decision": "train_enable_thinking=false: smoke on hard C0 gave reward=0 / frac_reward_zero_std=1 with thinking OFF; ON would burn tokens without changing zero-std until curriculum softens. Flip to true in one place here."
+  "_thinking_decision": "train_enable_thinking=false: smoke on hard C0 gave reward=0 / frac_reward_zero_std=1 with thinking OFF; ON would burn tokens without changing zero-std until curriculum softens. Flip to true in one place here.",
+  "vllm_max_model_len": 131072,
+  "_vram_probe": {
+    "app": "ap-sOgmZMGzsyBd121fQnRZir",
+    "train_max_seq_ok": 16384,
+    "train_seq_oom": 32768,
+    "vllm_max_model_len_ok": 131072,
+    "peak_train_gb_at_16k": 77.335,
+    "peak_vllm_gb_at_131k": 64.202
+  }
 }

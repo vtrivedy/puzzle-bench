@@ -115,7 +115,9 @@ def smoke(
     from jigsawbench.rl.merge_sync import (
         merge_lora_to_dir, hf_vision_embedding_fingerprint, cosine,
         try_vllm_vision_embedding, multimodal_mean_logprob_vllm, write_sync_report,
-    )
+    vision_safetensors_l2_delta,
+    evaluate_sync_gate,
+)
 
     # Map HF secret env names (Modal secret `hf-token` key varies)
     for key in ('HF_TOKEN', 'HUGGINGFACE_TOKEN', 'HUGGING_FACE_HUB_TOKEN',
@@ -341,37 +343,42 @@ def smoke(
     report['vision_delta_max_after_train'] = vision_delta_max_train
     report['frac_reward_zero_std'] = (report.get('train', {}).get('metrics') or {}).get('frac_reward_zero_std')
     if vision_delta_max_train == 0.0 and vision_mode != 'frozen':
+        # SMOKE-ONLY synthetic proof. PEFT keeps lora_B at 0, so mean(p**2)
+        # AdamW steps leave merged W+BA unchanged. Bypass the optimizer and
+        # inject noise into vision lora_B (and a touch of lora_A) in-place.
         print('SMOKE: zero vision delta after train (likely zero-std rewards); '
-              'forcing one AdamW step on vision LoRA for sync proof', flush=True)
+              'injecting synthetic noise into vision lora_B for sync proof '
+              '(NOT a real training update; merged/ is synthetic)', flush=True)
         peft_tmp = trainer.model
         if hasattr(peft_tmp, 'module'):
             peft_tmp = peft_tmp.module
-        peft_tmp.train()
         before_nudge = snapshot_trainable_weights(peft_tmp)
-        # Dummy loss: sum of squares of vision LoRA A/B params (moves them off init)
-        loss_terms = []
-        for n, p in peft_tmp.named_parameters():
-            if p.requires_grad and 'visual' in n and 'lora' in n.lower():
-                loss_terms.append((p.float() ** 2).mean())
-        if not loss_terms:
+        n_B = n_A = 0
+        with torch.no_grad():
             for n, p in peft_tmp.named_parameters():
-                if p.requires_grad and 'visual' in n:
-                    loss_terms.append((p.float() ** 2).mean())
-        if loss_terms:
-            nudge_loss = torch.stack(loss_terms).mean()
-            nudge_loss.backward()
-            opt.step()
-            opt.zero_grad(set_to_none=True)
-            nudge_deltas = weight_delta_norms(before_nudge, peft_tmp)
-            report['forced_vision_nudge'] = {
-                'loss': float(nudge_loss.detach().cpu()),
-                'deltas': nudge_deltas,
-            }
-            cb.deltas.append({'step': 'forced_nudge', **nudge_deltas})
-            _write(out / 'vision_deltas.json', {'deltas': cb.deltas, 'drifts': cb.drifts})
-            vol.commit()
-        else:
-            report['forced_vision_nudge'] = {'error': 'no vision trainable params found'}
+                if not p.requires_grad or 'visual' not in n:
+                    continue
+                nl = n.lower()
+                if 'lora_b' in nl:
+                    p.add_(0.05 * torch.randn_like(p))
+                    n_B += 1
+                elif 'lora_a' in nl:
+                    p.add_(0.01 * torch.randn_like(p))
+                    n_A += 1
+        nudge_deltas = weight_delta_norms(before_nudge, peft_tmp)
+        report['forced_vision_nudge'] = {
+            'method': 'inplace_lora_B_noise',
+            'synthetic': True,
+            'n_lora_B_touched': n_B,
+            'n_lora_A_touched': n_A,
+            'deltas': nudge_deltas,
+            'warning': 'merged/ after this nudge is SYNTHETIC; do not use as a real ckpt',
+        }
+        if n_B == 0:
+            report['forced_vision_nudge']['error'] = 'no vision lora_B params found'
+        cb.deltas.append({'step': 'forced_nudge_synthetic', **nudge_deltas})
+        _write(out / 'vision_deltas.json', {'deltas': cb.deltas, 'drifts': cb.drifts})
+        vol.commit()
 
     # ---- Merge LoRA (vision+LM) and prove HF vision embedding moved ----
     merged_dir = out / 'merged'
@@ -386,6 +393,16 @@ def smoke(
 
     merge_lora_to_dir(peft_m, merged_dir, processing_class=processor)
     report['merged_dir'] = str(merged_dir)
+    # Fail-closed: merged safetensors must differ from base on visual.* keys
+    try:
+        st_delta = vision_safetensors_l2_delta(local, merged_dir)
+    except Exception as exc:
+        st_delta = {'error': f'{type(exc).__name__}: {exc}'}
+    report['merged_vision_safetensors_delta'] = st_delta
+    (out / 'merged_SYNTHETIC_IF_NUDGED.txt').write_text(
+        'If report.forced_vision_nudge.synthetic is true, this merged/ dir is '
+        'NOT a real training checkpoint.\n'
+    )
 
     # Free trainer / peft before spinning a fresh vLLM on merged weights
     del trainer, model, base, peft_m, opt
@@ -517,19 +534,17 @@ def smoke(
     sync_report['trl_is_ratio_mean'] = metrics.get('sampling/importance_sampling_ratio/mean')
     sync_report['frac_reward_zero_std'] = metrics.get('frac_reward_zero_std')
 
-    sync_report['ok'] = bool(
-        report.get('hf_vision_changed')
-        and (
-            sync_report.get('vllm_vision_changed_vs_base')
-            or sync_report.get('image_logprob_changed')
-        )
+    # Same-dim only: cross-dim HF↔vLLM cosine is meaningless (1024 vs 2048)
+    dims = sync_report.get('embed_dims') or {}
+    same_dim = (
+        dims.get('hf_post') is not None
+        and dims.get('vllm') is not None
+        and dims.get('hf_post') == dims.get('vllm')
     )
-    report['sync_proof'] = sync_report
-    write_sync_report(out / 'sync_proof.json', sync_report)
+    if not same_dim:
+        sync_report['vllm_vision_changed_vs_base'] = False
+        sync_report['vllm_vs_hf_cross_dim_ignored'] = True
 
-    # Fail closed: trainable vision (unless frozen ablation), HF vision moved,
-    # and vLLM saw the merge (embed cosine or image logprob). Also record
-    # nonzero weight-delta as supporting evidence when cosine is sticky.
     vision_delta_max = 0.0
     for d in (cb.deltas or []):
         for k in ('vision_all', 'vision_blocks', 'vision_merger'):
@@ -537,20 +552,26 @@ def smoke(
                 vision_delta_max = max(vision_delta_max, float(d[k]))
     report['vision_delta_max'] = vision_delta_max
     if not report.get('hf_vision_changed') and vision_delta_max > 0.0:
-        # LoRA step can leave pooled cosine ~1.0 while adapters moved.
         report['hf_vision_changed'] = True
         report['hf_vision_changed_via'] = 'weight_delta'
-        sync_report['hf_vision_changed_via'] = 'weight_delta'
-        sync_report['vision_delta_max'] = vision_delta_max
-        # Recompute sync_report.ok with updated hf flag
-        sync_report['ok'] = bool(
-            True
-            and (
-                sync_report.get('vllm_vision_changed_vs_base')
-                or sync_report.get('image_logprob_changed')
-                or vision_delta_max > 0.0  # merge happened; vLLM load of merged is still required below
-            )
-        )
+
+    gate = evaluate_sync_gate(
+        vision_mode=vision_mode,
+        hf_vision_changed=bool(report.get('hf_vision_changed')),
+        safetensors_delta=report.get('merged_vision_safetensors_delta'),
+        image_logprob_changed=sync_report.get('image_logprob_changed'),
+        vllm_merged_ready=sync_report.get('vllm_merged_ready'),
+        sync_error=sync_report.get('error'),
+        embed_dims_match=same_dim,
+        vllm_vision_changed_same_dim=(
+            same_dim and bool(sync_report.get('vllm_vision_changed_vs_base'))
+        ),
+    )
+    sync_report['gate'] = gate
+    sync_report['ok'] = bool(gate.get('ok'))
+    report['sync_proof'] = sync_report
+    write_sync_report(out / 'sync_proof.json', sync_report)
+
     metrics = report.get('train', {}).get('metrics') or {}
     train_loss = metrics.get('train_loss')
     loss_ok = train_loss is None or (
@@ -561,18 +582,6 @@ def smoke(
         or (report['trainable']['vision_blocks'] + report['trainable']['vision_merger'] > 0)
     )
     sync_ok = bool(sync_report.get('ok')) if vision_mode != 'frozen' else True
-    # For sync: require vLLM proof OR (weight delta + successful merge dir)
-    if vision_mode != 'frozen' and not sync_ok:
-        sync_ok = bool(
-            vision_delta_max > 0.0
-            and report.get('merged_dir')
-            and (
-                sync_report.get('vllm_vision_embedding_ok') is True
-                or sync_report.get('image_logprob_changed')
-                or sync_report.get('vllm_vision_changed_vs_base')
-            )
-        )
-        sync_report['ok'] = sync_ok
     report['ok'] = bool(
         report['trainable']['total_trainable'] > 0
         and vision_trainable_ok
