@@ -228,12 +228,21 @@ def smoke(
         ['match-greenhouse-contour', 'match-market-flat']
     )
     if float(prefill_fraction or 0) > 0:
+        # Prefer per-row prefill_fraction via make_c0_dataset; env is fallback only.
         os.environ['JIGSAW_CURRICULUM_PREFILL'] = str(prefill_fraction)
         report['curriculum_prefill_fraction'] = float(prefill_fraction)
+        report['curriculum_reward'] = 'oriented_accuracy - prefill_baseline (delta)'
     report['smoke_task_ids'] = task_ids
     # num_generations=group; need batch size multiple of G. One unique prompt per step group.
     # Repeat each task so trainer can form groups of size G from same prompt.
-    ds = make_c0_dataset(task_ids[:1], repeats=max(1, steps))  # one task, repeated
+    # Smoke uses one task so each GRPO group is homogeneous; report lists that task.
+    smoke_tid = task_ids[:1]
+    report['smoke_task_ids_effective'] = list(smoke_tid)
+    ds = make_c0_dataset(
+        smoke_tid,
+        repeats=max(1, steps),
+        prefill_fraction=float(prefill_fraction or 0) or None,
+    )
 
     class VisionInstrumentCallback(TrainerCallback):
         def __init__(self):
@@ -353,7 +362,11 @@ def smoke(
                 vision_delta_max_train = max(vision_delta_max_train, float(d[k]))
     report['vision_delta_max_after_train'] = vision_delta_max_train
     report['frac_reward_zero_std'] = (report.get('train', {}).get('metrics') or {}).get('frac_reward_zero_std')
-    if vision_delta_max_train == 0.0 and vision_mode != 'frozen':
+    if (
+        require_sync_proof
+        and vision_delta_max_train == 0.0
+        and vision_mode != 'frozen'
+    ):
         # SMOKE-ONLY synthetic proof. PEFT keeps lora_B at 0, so mean(p**2)
         # AdamW steps leave merged W+BA unchanged. Bypass the optimizer and
         # inject noise into vision lora_B (and a touch of lora_A) in-place.
@@ -615,15 +628,24 @@ def smoke(
         # Curriculum / G=8 signal smokes may skip merge→vLLM proof (already GO on relaunch6).
         sync_ok = True
         report['sync_proof_required'] = False
+    # When sync proof is required, HF vision must have moved (real train or synthetic nudge).
+    # When skipped, do not waive on prefill — learning-signal smokes report metrics only.
+    vision_moved_ok = (
+        vision_mode == 'frozen'
+        or (not require_sync_proof)
+        or (report.get('hf_vision_changed') is True)
+    )
     report['ok'] = bool(
         report['trainable']['total_trainable'] > 0
         and vision_trainable_ok
-        and (report.get('hf_vision_changed') is True or float(prefill_fraction or 0) > 0)
+        and vision_moved_ok
         and sync_ok
         and loss_ok
         and steps >= 1
     )
-    # Learning-signal diagnostics for curriculum
+    # Learning-signal diagnostics for curriculum.
+    # Meaningful ONLY after do-nothing floor proves frac_reward_zero_std==1 under
+    # shared prefill + delta reward (see tests.test_curriculum_split).
     fracs = []
     rewards = []
     for row in log_hist:
@@ -635,8 +657,12 @@ def smoke(
     report['learning_signal'] = {
         'frac_reward_zero_std_steps': fracs,
         'reward_steps': rewards,
-        'any_nonzero_reward': any(isinstance(r, (int, float)) and r > 0 for r in rewards),
+        'any_nonzero_reward': any(isinstance(r, (int, float)) and r != 0 for r in rewards),
         'any_nonzero_group_std': any(isinstance(f, (int, float)) and f < 1.0 for f in fracs),
+        'note': (
+            'any_nonzero_group_std is policy signal only if do-nothing floor has '
+            'frac_reward_zero_std==1 under shared-prefill delta reward'
+        ),
     }
     report['finished'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
     _write(out / 'report.json', report)
