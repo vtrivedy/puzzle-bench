@@ -165,7 +165,7 @@ def run_c0(split: str = 'eval', model_id: str = '', adapter_dir: str = '', task_
     pin['task_ids_override'] = task_ids_override or None
     hf_id_for_download = model
     if adapter_dir:
-        if split == 'eval' and Path(adapter_dir).name == 'adapter_trained':
+        if split == 'eval' and ('grpo_smoke' in Path(adapter_dir).parts or Path(adapter_dir).name == 'adapter_trained'):
             from jigsawbench.rl.merge_sync import require_checked_adapter
             source = Path(adapter_dir).parent
             pin['sync_link'] = require_checked_adapter(
@@ -420,6 +420,11 @@ def run_c0(split: str = 'eval', model_id: str = '', adapter_dir: str = '', task_
     }
     # JSON-safe only — never return torch/numpy objects (local Modal client has no torch).
     report = json.loads(json.dumps(report, default=str))
+    if pin.get('sync_link'):
+        require_checked_adapter(
+            Path(adapter_dir), source / 'merged',
+            json.loads((source / 'sync_proof.json').read_text()),
+        )
     _write_json(out / 'C0_REPORT.json', report)
     try:
         vol.commit()
