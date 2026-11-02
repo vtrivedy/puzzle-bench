@@ -419,6 +419,8 @@ def smoke(
         'beta': 0.0,
         'fill': 'other_prompts',
         'metric_scrub': 'reject_rollback',
+        'on_exhaust': 'skip_zero_adv',
+        'happy_path': 'identity_batch',
     }
 
     train_out = trainer.train()
