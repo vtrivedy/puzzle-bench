@@ -60,7 +60,8 @@ CHANGES_IMAGES = {'MockClaudeCode', 'MockCodex'}
 
 
 def harness(trial):
-    return json.loads((trial / 'config.json').read_text())['agent']['import_path'].rsplit(':', 1)[-1]
+    agent = json.loads((trial / 'config.json').read_text())['agent']
+    return (agent.get('import_path') or agent['name']).rsplit(':', 1)[-1]
 
 
 def image_path(trial, rows):
