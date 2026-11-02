@@ -39,11 +39,13 @@ image = (
         'uv', 'huggingface_hub', 'openai', 'pillow', 'numpy', 'httpx',
         'peft', 'accelerate', 'safetensors', 'torch', 'datasets',
         'transformers>=5.2.0', 'trl>=0.27.0',
-        # CONSENSUS candidate GDN kernels (exact tuple OPEN until P1/P4 confirms).
+    )
+    .run_commands(f'pip install --no-cache-dir "{VLLM_PIN["wheel_x86_64"]}"')
+    # GDN kernels AFTER vLLM so a torch reinstall cannot orphan them (REVIEW6 R3).
+    .pip_install(
         'flash-linear-attention==0.6.0',
         'causal-conv1d==1.7.0',
     )
-    .run_commands(f'pip install --no-cache-dir "{VLLM_PIN["wheel_x86_64"]}"')
     .env({
         'HF_HOME': '/root/.cache/huggingface',
         'TOKENIZERS_PARALLELISM': 'false',
@@ -125,8 +127,12 @@ def smoke(
     except Exception:
         from transformers import AutoModelForCausalLM as ModelCls
     from peft import get_peft_model, PeftModel
-    if not require_sync_proof:
-        raise ValueError('E2 requires hash-linked sync proof; skipping is forbidden')
+    if not require_sync_proof and learning:
+        raise ValueError('E2 learning runs require hash-linked sync proof; skipping is forbidden')
+    if not require_sync_proof and not learning:
+        # No-learn P4/P6: weights do not move, so the sync gate cannot pass.
+        # Still record timings/memory; do not pretend sync was proven.
+        pass
     from trl import GRPOConfig, GRPOTrainer
     from transformers import TrainerCallback
 
@@ -541,6 +547,12 @@ def smoke(
                 if k in kk.lower() or kk.lower() in k:
                     merged_metrics[kk] = vv
         break
+    torch_peak = None
+    try:
+        torch_peak = round(torch.cuda.max_memory_allocated() / (1024 ** 3), 3)
+        torch_res = round(torch.cuda.max_memory_reserved() / (1024 ** 3), 3)
+    except Exception:
+        torch_res = None
     report['train'] = {
         'metrics': merged_metrics,
         'log_history_tail': log_hist[-8:] if log_hist else [],
@@ -549,11 +561,44 @@ def smoke(
         'vram_gb_smi_before': round(vram_before, 3),
         'vram_gb_smi_after': round(vram_after, 3),
         'peak_vram_gb_smi': round(max(vram_before, vram_after, _smi()), 3),
+        'peak_vram_gb_torch_allocated': torch_peak,
+        'peak_vram_gb_torch_reserved': torch_res,
     }
     report['vision_deltas'] = (cb.deltas if cb is not None else [])
     report['vision_drifts'] = (cb.drifts if cb is not None else [])
 
     # Persist trained LoRA for held-out eval / arm comparisons (real weights, not sync nudge).
+    if not require_sync_proof:
+        # No-learn memory/timing probe: skip merge→vLLM sync (weights unchanged).
+        report['sync_proof'] = {
+            'ok': None,
+            'skipped': True,
+            'reason': 'require_sync_proof=False and learning=False (no-learn probe)',
+        }
+        report['ok'] = True
+        report['finished'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+        _ls = summarize_reward_history(log_hist)
+        report['learning_signal'] = {
+            'frac_reward_zero_std': _ls['frac_reward_zero_std'],
+            'frac_reward_zero_std_steps': _ls['frac_reward_zero_std_steps'],
+            'n_zero_std_groups': _ls['n_zero_std_groups'],
+            'n_skipped_groups': _ls['n_skipped_groups'],
+            'any_nonzero_group_std': _ls['any_nonzero_group_std'],
+        }
+        report['recipe']['require_sync_proof'] = False
+        # Kernel import check for P4 GDN validity (REVIEW6 R3).
+        kers = {}
+        for mod in ('flash_linear_attention', 'causal_conv1d'):
+            try:
+                m = __import__(mod)
+                kers[mod] = {'import_ok': True, 'version': getattr(m, '__version__', None)}
+            except Exception as exc:
+                kers[mod] = {'import_ok': False, 'error': f'{type(exc).__name__}: {exc}'}
+        report['gdn_kernel_imports'] = kers
+        _write(out / 'report.json', report)
+        vol.commit()
+        return report
+
     try:
         peft_save = trainer.model
         if hasattr(peft_save, 'module'):
