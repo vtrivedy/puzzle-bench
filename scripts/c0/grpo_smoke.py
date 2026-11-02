@@ -293,8 +293,34 @@ def smoke(
     train_out = trainer.train()
     step_time = (time.time() - t0) / max(1, steps)
     vram_after = _smi()
+    # Prefer trainer.state.log_history (has frac_reward_zero_std / IS / KL);
+    # train_out.metrics alone often omits per-step RL diagnostics.
+    log_hist = []
+    try:
+        log_hist = list(getattr(getattr(trainer, 'state', None), 'log_history', []) or [])
+    except Exception:
+        log_hist = []
+    merged_metrics = dict(train_out.metrics) if train_out and train_out.metrics else {}
+    for row in log_hist:
+        if isinstance(row, dict):
+            for k, v in row.items():
+                if k not in merged_metrics and k != 'step':
+                    merged_metrics[k] = v
+    # Last-step wins for overlapping numeric keys we care about
+    care = ('frac_reward_zero_std', 'reward', 'reward_std', 'kl', 'entropy',
+            'clip_ratio', 'approx_kl', 'loss', 'grad_norm',
+            'importance_sampling_ratio', 'is_ratio', 'mean_is_ratio')
+    for row in reversed(log_hist):
+        if not isinstance(row, dict):
+            continue
+        for k in care:
+            for kk, vv in row.items():
+                if k in kk.lower() or kk.lower() in k:
+                    merged_metrics[kk] = vv
+        break
     report['train'] = {
-        'metrics': dict(train_out.metrics) if train_out and train_out.metrics else {},
+        'metrics': merged_metrics,
+        'log_history_tail': log_hist[-8:] if log_hist else [],
         'wall_sec': round(time.time() - t0, 2),
         'sec_per_step': round(step_time, 2),
         'vram_gb_smi_before': round(vram_before, 3),
