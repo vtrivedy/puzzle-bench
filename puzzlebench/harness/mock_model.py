@@ -78,8 +78,10 @@ def _image(node):
     """The image bytes in an Anthropic, OpenAI or Gemini image block."""
     data = (node.get('inlineData') or node.get('source') or {}).get('data') or node.get('image_url') or ''
     data = data.get('url', '') if isinstance(data, dict) else data
+    data = data.split('base64,', 1)[-1]
     try:
-        return base64.b64decode(data.split('base64,', 1)[-1])
+        # The Google SDK sends bytes as URL-safe base64, which Google's API also accepts.
+        return base64.urlsafe_b64decode(data) if '-' in data or '_' in data else base64.b64decode(data)
     except ValueError:
         return b''
 
