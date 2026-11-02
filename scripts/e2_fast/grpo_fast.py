@@ -70,6 +70,8 @@ image = (
     .add_local_file(str(REPO / 'pyproject.toml'), remote_path='/opt/jigsaw-bench/pyproject.toml', copy=True)
     .add_local_dir(str(REPO / 'scripts/c0'), remote_path='/opt/jigsaw-bench/scripts/c0', copy=True)
     .add_local_dir(str(REPO / 'scripts/e2_fast'), remote_path='/opt/jigsaw-bench/scripts/e2_fast', copy=True)
+    # Modal entrypoint is /root/grpo_fast.py; keep helper beside it too (ap-XaoZy FileNotFoundError).
+    .add_local_file(str(REPO / 'scripts/e2_fast/probe_logprob.py'), remote_path='/root/probe_logprob.py', copy=True)
     .run_commands('pip install mcp==2.3.0 uvicorn==0.54.0 httpx==0.28.1 pillow numpy')
 )
 
@@ -154,13 +156,39 @@ def _stack_evidence() -> dict:
 
 # --------------------------------------------------- gate 7: fixed sync probe
 
-def _load_probe_logprob():
+def _probe_logprob_candidates(script_file: str | Path | None = None) -> list[Path]:
+    """Resolve probe_logprob.py under local, image, and Modal /root mounts.
+
+    Modal runs the entrypoint as /root/grpo_fast.py (ap-XaoZy… FileNotFoundError),
+    while add_local_dir copies scripts/e2_fast → /opt/jigsaw-bench/scripts/e2_fast.
+    """
+    here = Path(script_file or __file__).resolve()
+    return [
+        here.parent / 'probe_logprob.py',
+        Path('/opt/jigsaw-bench/scripts/e2_fast/probe_logprob.py'),
+        Path('/root/probe_logprob.py'),
+        REPO / 'scripts' / 'e2_fast' / 'probe_logprob.py',
+    ]
+
+
+def _load_probe_logprob(script_file: str | Path | None = None):
     import importlib.util
-    p = Path(__file__).resolve().parent / 'probe_logprob.py'
-    spec = importlib.util.spec_from_file_location('e2_fast_probe_logprob', p)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    tried: list[str] = []
+    for p in _probe_logprob_candidates(script_file):
+        tried.append(str(p))
+        try:
+            ok = p.is_file()
+        except OSError:
+            ok = False
+        if not ok:
+            continue
+        spec = importlib.util.spec_from_file_location('e2_fast_probe_logprob', p)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    raise FileNotFoundError(
+        'probe_logprob.py not found for Modal/local mounts; tried: ' + ', '.join(tried)
+    )
 
 
 _probe_lp = _load_probe_logprob()

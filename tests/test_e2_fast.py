@@ -270,6 +270,31 @@ class ProbeScoreFromTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             mod.mean_prompt_token_logprob(plp[:-1], token_ids, score_from)
 
+    def test_modal_root_entrypoint_resolves_probe(self):
+        """ap-XaoZy: Modal mounts entrypoint at /root/grpo_fast.py without sibling helper."""
+        from pathlib import Path as P
+        repo = P(__file__).resolve().parents[1]
+        # Mirror grpo_fast._probe_logprob_candidates (keep in sync)
+        def candidates(script_file):
+            here = P(script_file).resolve()
+            return [
+                here.parent / 'probe_logprob.py',
+                P('/opt/jigsaw-bench/scripts/e2_fast/probe_logprob.py'),
+                P('/root/probe_logprob.py'),
+                repo / 'scripts' / 'e2_fast' / 'probe_logprob.py',
+            ]
+        cands = candidates('/root/grpo_fast.py')
+        self.assertEqual(cands[0], P('/root/probe_logprob.py'))
+        hits = []
+        for p in cands:
+            try:
+                if p.is_file():
+                    hits.append(p)
+            except OSError:
+                continue
+        self.assertTrue(hits, f'no readable candidate in {cands}')
+        self.assertTrue(str(hits[0]).endswith('scripts/e2_fast/probe_logprob.py'))
+
 
 
 if __name__ == '__main__':
