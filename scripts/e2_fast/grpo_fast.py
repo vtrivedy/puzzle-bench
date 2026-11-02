@@ -665,11 +665,35 @@ def run(mode: str = 'baseline', steps: int = 0, group: int = 0, prompts_per_upda
 
 @app.local_entrypoint()
 def main(mode: str = 'baseline', steps: int = 0, group: int = 0, prompts: int = 0,
-         no_sleep: bool = False, vllm_util: float = 0.0, sealed_generations: int = 2, tag: str = ''):
+         no_sleep: bool = False, vllm_util: float = 0.0, sealed_generations: int = 2, tag: str = '',
+         wait: bool = False):
+    """Launch the H200 job.
+
+    Default is spawn-and-exit so a dying local client cannot cancel the remote
+    (nolearn ap-e9f5… was cancelled mid-step when the waiting client got SIGTERM,
+    even under ``modal run --detach``). Pass ``--wait`` only for interactive debugging.
+    Always launch with: ``setsid nohup modal run --detach scripts/e2_fast/grpo_fast.py ...``
+    """
     import base64
+
     kwargs = dict(mode=mode, steps=steps, group=group, prompts_per_update=prompts, sleep=not no_sleep,
                   vllm_util=vllm_util, sealed_generations=sealed_generations, tag=tag)
-    print(json.dumps({'launching': kwargs}), flush=True)
+    print(json.dumps({'launching': kwargs, 'wait': wait}), flush=True)
+    if not wait:
+        fc = run.spawn(**kwargs)
+        ticket = {
+            'spawned': True,
+            'function_call_id': getattr(fc, 'object_id', None) or str(fc),
+            'kwargs': kwargs,
+            'note': 'Remote keeps running under modal run --detach; poll volume jigsaw-e2-fast for report.json',
+        }
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
+        ticket_path = OUT_LOCAL / f'spawn_{mode}_{stamp}.json'
+        ticket_path.write_text(json.dumps(ticket, indent=2) + '\n')
+        print(json.dumps({**ticket, 'ticket': str(ticket_path)}, indent=2), flush=True)
+        return
+
     report = run.remote(**kwargs)
     dest = OUT_LOCAL / Path(report['volume_dir']).name
     dest.mkdir(parents=True, exist_ok=True)

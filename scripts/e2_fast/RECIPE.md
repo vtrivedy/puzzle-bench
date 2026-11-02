@@ -30,9 +30,11 @@
 | G × prompts/update | 8 × 2 | CONSENSUS |
 | Adam β2 / wd / warmup / clip | 0.99 / 0.1 / 10 / 1.0 | CONSENSUS |
 | disable_dropout | True | CONSENSUS native |
-| max_completion | 24576 | measured mean ~7–11k + headroom |
-| vllm_max_model_length | 65536 | headroom (full 131k later if fits) |
-| max_turns | 48 | frontier tools p95~17 × headroom |
+| max_completion | **65536** | baseline max 19480 (g9) / TRL max 10313 → 3.4×; CONSENSUS episode-gen |
+| vllm_max_model_length | **131072** | CONSENSUS / eval-matched; train=eval |
+| max_turns | **128** | baseline max tool rounds 27 → 4.7×; CONSENSUS / eval-matched |
+| vllm_gpu_memory_utilization | **0.75** | was 0.55 @391 tok/s; sleep ON so raise util (TRL sleep docs) |
+| max_tokens_per_turn | 32768 (doc only) | **no TRL knob**; only max_completion_length is enforced |
 | thinking | ON (enable_thinking True) | CONSENSUS / Qwen3.5 card |
 
 ## Speed target

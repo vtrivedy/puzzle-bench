@@ -1,5 +1,5 @@
 {
-  "note": "E2-fast: Qwen3.5-4B + TRL GRPO. Reuse c0 grpo_smoke GDN/vLLM pin. Vision LoRA ON. Sealed split unchanged.",
+  "note": "E2-fast: Qwen3.5-4B + TRL GRPO. Reuse c0 grpo_smoke GDN/vLLM pin. Vision LoRA ON. Limits raised 2026-11-02 from baseline ap-b0gx max_tool_rounds=27 / max_completion_tokens=19480 to CONSENSUS eval-matched 128 turns / 65536 episode completion / 131072 context with large headroom. max_tokens_per_turn has no TRL knob (documented only).",
   "model": "Qwen/Qwen3.5-4B",
   "model_fallback": null,
   "recipe_sources": [
@@ -25,14 +25,14 @@
   "curriculum_prefill_fraction": 0.5,
   "rl_reward": "oriented_accuracy",
   "enable_thinking": true,
-  "max_tool_calling_iterations": 48,
-  "max_tokens_per_turn": 8192,
-  "max_completion_tokens_episode": 24576,
+  "max_tool_calling_iterations": 128,
+  "max_tokens_per_turn": 32768,
+  "max_completion_tokens_episode": 65536,
   "image_max_pixels": 589824,
   "image_max_side": 768,
   "trl": {
-    "max_completion_length": 24576,
-    "vllm_max_model_length": 65536,
+    "max_completion_length": 65536,
+    "vllm_max_model_length": 131072,
     "mask_truncated_completions": true,
     "num_generations": 8,
     "prompts_per_update": 2,
@@ -43,7 +43,7 @@
     "epsilon_high": 0.28,
     "vllm_mode": "colocate",
     "vllm_enable_sleep_mode": true,
-    "vllm_gpu_memory_utilization": 0.55,
+    "vllm_gpu_memory_utilization": 0.75,
     "vllm_importance_sampling_correction": true,
     "vllm_importance_sampling_mode": "token_truncate",
     "vllm_importance_sampling_clip_max": 3.0,
@@ -64,5 +64,18 @@
     "vision_tower_frozen": false,
     "vision_trainable": true,
     "vision_mode": "lora"
+  },
+  "limits_source": {
+    "baseline_app": "ap-b0gxCezQoWCG5StRmArMhs",
+    "n_episodes": 8,
+    "measured_max_tool_rounds": 27,
+    "measured_max_completion_tokens_g9": 19480,
+    "measured_trl_completions_max_length": 10313,
+    "measured_truncated": 0,
+    "chosen_turns": 128,
+    "chosen_max_completion": 65536,
+    "chosen_max_model_len": 131072,
+    "chosen_vllm_util": 0.75,
+    "rationale": "eval-matched CONSENSUS caps; turns 4.7x and completion 3.4x measured max; util raised under sleep"
   }
 }
