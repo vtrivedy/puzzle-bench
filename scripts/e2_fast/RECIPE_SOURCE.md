@@ -40,4 +40,5 @@ Pinned stack: `trl==1.17.1`, vLLM nightly `c215f148` (from c0 image).
 | Partial reward (oriented_accuracy − prefill) | on | CONSENSUS puzzle shaping; not a TRL built-in reward |
 | DAPO loss (`loss_type=dapo`, β=0, ε=0.2, ε_high=0.28, token IS level) | on | CONSENSUS / TRL DAPO recipe kept as the *science* objective; not a speed knob |
 | `vllm_importance_sampling_mode=token_truncate` (not TRL default `sequence_mask`) | `token_truncate` | CONSENSUS AGREED / Launch18: sequence-level mask zeros IS weights on long multi-turn episodes → grad_norm≈0 (ap-UMmY verify-official-trl3 reproduced) |
+| short-run `warmup_steps=0` when `steps < recipe warmup` | `0` on verify (4 steps) | ap-bEh9: warmup=1 left one LR>0 update; g7 |Δ| under 10×noise. Learn (30) keeps warmup=10. |
 

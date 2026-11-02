@@ -331,5 +331,70 @@ class RecipeConsensusTests(unittest.TestCase):
 
 
 
+
+class WarmupAndSyncGateTests(unittest.TestCase):
+    def _load_helpers(self):
+        """Load pure helpers from grpo_fast without importing modal/trl."""
+        import re
+        src = (ROOT / 'scripts/e2_fast/grpo_fast.py').read_text()
+        ns = {}
+        for name in ('_warmup_steps_for_run', '_sync_gate'):
+            m = re.search(rf'^def {name}\(.*?(?=^def |\Z)', src, re.M | re.S)
+            self.assertIsNotNone(m, name)
+            exec(compile(m.group(0), f'{name}.py', 'exec'), ns)
+        return ns
+
+    def test_short_run_warmup_zero_so_verify_gets_full_lr(self):
+        """ap-bEh9: warmup=1 on 2-step verify left only one LR>0 update; g7 under noise."""
+        fn = self._load_helpers()['_warmup_steps_for_run']
+        self.assertEqual(fn(2, 10), 0)
+        self.assertEqual(fn(4, 10), 0)
+        self.assertEqual(fn(9, 10), 0)
+        self.assertEqual(fn(10, 10), 10)
+        self.assertEqual(fn(30, 10), 10)
+
+    def test_verify_preset_has_at_least_four_steps(self):
+        import re, ast
+        src = (ROOT / 'scripts/e2_fast/grpo_fast.py').read_text()
+        m = re.search(r'^MODE_PRESETS\s*=\s*(\{.*?^\})', src, re.M | re.S)
+        self.assertIsNotNone(m)
+        presets = ast.literal_eval(m.group(1))
+        self.assertGreaterEqual(presets['verify'][0], 4)
+
+    def test_sync_gate_rejects_opposite_sign_and_subthreshold(self):
+        """Gate rule stays strict: opposite signs fail; |Δ|<10×noise fails."""
+        fn = self._load_helpers()['_sync_gate']
+        before = {
+            'lora_sha256': 'aaa',
+            'vllm_mean_logprob': -3.0,
+            'vllm_mean_logprob_repeat': -3.0,
+            'hf_mean_logprob': -3.1,
+        }
+        after_opp = {
+            'lora_sha256': 'bbb',
+            'vllm_mean_logprob': -2.9,
+            'vllm_mean_logprob_repeat': -2.901,
+            'hf_mean_logprob': -3.2,
+        }
+        self.assertFalse(fn(before, after_opp)['pass'])
+        after_small = {
+            'lora_sha256': 'bbb',
+            'vllm_mean_logprob': -2.95,
+            'vllm_mean_logprob_repeat': -2.96,
+            'hf_mean_logprob': -3.05,
+        }
+        g = fn(before, after_small)
+        self.assertFalse(g['pass'])
+        self.assertGreater(g['evidence']['change_threshold'], abs(g['evidence']['delta_vllm']))
+        after_ok = {
+            'lora_sha256': 'bbb',
+            'vllm_mean_logprob': -2.7,
+            'vllm_mean_logprob_repeat': -2.701,
+            'hf_mean_logprob': -2.8,
+        }
+        self.assertTrue(fn(before, after_ok)['pass'])
+
+
+
 if __name__ == '__main__':
     unittest.main()

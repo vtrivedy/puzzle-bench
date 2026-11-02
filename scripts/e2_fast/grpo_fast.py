@@ -84,9 +84,24 @@ PROBE_ANSWER = 'The board shows a partially assembled jigsaw puzzle with several
 MODE_PRESETS = {
     'baseline': (2, 2, 2, False, False, False),
     'nolearn': (2, None, None, False, True, False),
-    'verify': (2, 4, 2, True, True, False),
+    # 4 full-LR steps: ap-bEh9 verify-trl4 had warmup=1 → only 1 update → |Δlogp| under g7 noise floor
+    'verify': (4, 4, 2, True, True, False),
     'learn': (30, None, None, True, True, True),
 }
+
+
+def _warmup_steps_for_run(steps: int, recipe_warmup: int) -> int:
+    """Use full LR on every step when the run is shorter than recipe warmup.
+
+    ap-bEh9 verify-official-trl4: warmup_steps=min(10, steps-1)=1 left step0 at LR=0
+    so only one tiny LoRA update (max|Δ|≈1e-5). g7 then failed: |delta_vllm|=0.013
+    < 10×noise thr=0.018 and signed HF/vLLM ratio flipped at the noise floor.
+    Learn (30 steps) still uses recipe warmup=10.
+    """
+    rw = int(recipe_warmup)
+    if int(steps) < rw:
+        return 0
+    return rw
 
 
 def _smi() -> float:
@@ -374,7 +389,7 @@ def _build(*, cfg: dict, local: str, out: Path, report: dict, audit_cls):
         adam_beta1=0.9,
         adam_beta2=t['adam_beta2'],
         lr_scheduler_type=t['lr_scheduler_type'],
-        warmup_steps=min(int(t['warmup_steps']), max(0, steps - 1)),  # short-run: avoid LR≈0 (9B smoke 3-step/warmup10)
+        warmup_steps=_warmup_steps_for_run(steps, t['warmup_steps']),
         max_grad_norm=t['max_grad_norm'],
         disable_dropout=t['disable_dropout'],
         logging_steps=1,
