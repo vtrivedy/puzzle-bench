@@ -30,7 +30,8 @@ image = (
     .apt_install('git', 'curl', 'build-essential', 'ffmpeg', 'libgl1', 'libglib2.0-0')
     .pip_install(
         'uv', 'huggingface_hub', 'openai', 'pillow', 'numpy', 'httpx',
-        'peft', 'accelerate', 'safetensors', 'torch', 'datasets',
+        'peft', 'accelerate', 'safetensors', 'torch', 'torchvision',
+        'datasets', 'pyarrow',
         'transformers>=5.2.0', 'trl>=0.27.0',
     )
     .env({
@@ -190,6 +191,8 @@ def build_oracle_rows(task_ids: list[str], repeats: int = 2) -> list[dict]:
                 'n_prefill': n_pre,
                 'n_rest': len(rest),
                 'has_board_image': board_png is not None,
+                # Keep PNG out of HF Dataset; used by multimodal train loop.
+                'board_png_b64': _png_b64(board_png) if board_png else None,
             })
     return rows
 
@@ -262,7 +265,22 @@ def sft(
     # Persist messages without huge duplication of meta
     with (out / 'oracle_traj_sft.jsonl').open('w') as f:
         for r in rows:
-            f.write(json.dumps({'messages': r['messages'], 'task_id': r['task_id']}) + '\n')
+            # Strip data-URL images from persisted traj (bytes stay on row for train).
+            slim_msgs = []
+            for m in r['messages']:
+                m = dict(m)
+                c = m.get('content')
+                if isinstance(c, list):
+                    m['content'] = [
+                        ({'type': 'image'} if isinstance(p, dict) and p.get('type') == 'image' else p)
+                        for p in c
+                    ]
+                slim_msgs.append(m)
+            f.write(json.dumps({
+                'messages': slim_msgs,
+                'task_id': r['task_id'],
+                'has_board_image': r.get('has_board_image'),
+            }) + '\n')
     vol.commit()
 
     if not rows or not report['exact_all']:
@@ -276,10 +294,16 @@ def sft(
     try:
         processor = AutoProcessor.from_pretrained(local, trust_remote_code=True)
     except ImportError as exc:
-        # Some Qwen3.5 processor configs pull video backends; SFT only needs text+image.
-        report['processor_fallback'] = str(exc)[:300]
-        from transformers import AutoTokenizer
-        processor = AutoTokenizer.from_pretrained(local, trust_remote_code=True)
+        # Vision E1 must have a real image processor; text-only fallback left
+        # vision lora_B at 0 (e1c). Fail closed.
+        report['ok'] = False
+        report['error'] = f'AutoProcessor ImportError (need torchvision): {exc}'[:500]
+        _write(out / 'report.json', report)
+        vol.commit()
+        return _jsonable(report)
+    if not hasattr(processor, 'image_processor') and not hasattr(processor, 'image_processor_class'):
+        # Some processors expose images via __call__ only; require image path.
+        report['processor_has_image_processor'] = hasattr(processor, 'image_processor')
     base = ModelCls.from_pretrained(
         local, torch_dtype=torch.bfloat16, trust_remote_code=True, device_map='auto',
     )
@@ -300,10 +324,11 @@ def sft(
     opt = torch.optim.AdamW(groups, weight_decay=0.0)
     report['lrs'] = {'vision_lr': vision_lr, 'lm_lr': lm_lr}
 
-    # Flatten to text via chat template when possible; keep images for processor path.
-    def _to_text_example(ex):
-        msgs = ex['messages']
-        # Soften tool_calls-only assistant turns into readable text for SFT fallback
+    # Multimodal train loop: text-only SFT (e1c) left vision lora_B at 0 —
+    # PEFT never saw image activations. Forward real board PNGs here.
+    from PIL import Image
+
+    def _norm_messages_for_processor(msgs):
         norm = []
         for m in msgs:
             m = dict(m)
@@ -316,63 +341,140 @@ def sft(
                 m.pop('tool_calls', None)
             if m.get('role') == 'tool':
                 m = {'role': 'user', 'content': f"Tool result: {m.get('content')}"}
-            # Drop raw image dicts into a placeholder if processor can't see them in text path
             c = m.get('content')
             if isinstance(c, list):
-                texts = []
+                # Keep image parts as type=image without giant data URLs;
+                # actual PIL is passed via processor(images=...).
+                new_c = []
                 for part in c:
-                    if isinstance(part, dict) and part.get('type') == 'text':
-                        texts.append(part.get('text') or '')
-                    elif isinstance(part, dict) and part.get('type') == 'image':
-                        texts.append('<image>')
-                m['content'] = '\n'.join(texts) if texts else str(c)
+                    if isinstance(part, dict) and part.get('type') == 'image':
+                        new_c.append({'type': 'image'})
+                    elif isinstance(part, dict) and part.get('type') == 'text':
+                        new_c.append({'type': 'text', 'text': part.get('text') or ''})
+                    elif isinstance(part, str):
+                        new_c.append({'type': 'text', 'text': part})
+                m['content'] = new_c if new_c else str(c)
             norm.append(m)
+        return norm
+
+    def _row_to_batch(row):
+        msgs = _norm_messages_for_processor(row['messages'])
         try:
             text = processor.apply_chat_template(
-                norm, tokenize=False, add_generation_prompt=False,
+                msgs, tokenize=False, add_generation_prompt=False,
                 chat_template_kwargs={'enable_thinking': False},
             )
         except TypeError:
-            text = processor.apply_chat_template(norm, tokenize=False, add_generation_prompt=False)
-        return {'text': text, 'task_id': ex.get('task_id')}
+            text = processor.apply_chat_template(
+                msgs, tokenize=False, add_generation_prompt=False,
+            )
+        images = None
+        b64 = row.get('board_png_b64')
+        if b64:
+            images = [Image.open(io.BytesIO(base64.b64decode(b64))).convert('RGB')]
+        if images is not None and hasattr(processor, 'image_processor'):
+            batch = processor(
+                text=[text], images=images, return_tensors='pt', padding=True,
+            )
+        else:
+            # Tokenizer-only fallback (should not happen once torchvision is present)
+            batch = processor(text=[text], return_tensors='pt', padding=True)
+            if not isinstance(batch, dict):
+                batch = {'input_ids': batch.input_ids, 'attention_mask': batch.attention_mask}
+        # Truncate to max_seq_length
+        for k, v in list(batch.items()):
+            if hasattr(v, 'shape') and v.dim() >= 2 and v.shape[-1] > max_seq_length:
+                batch[k] = v[..., :max_seq_length]
+        return batch, bool(images)
 
-    # Convert to plain text BEFORE Dataset.from_list — nested tool/image
-    # messages are not Arrow-friendly and blew up e1b (ap-EqOTZ…).
-    text_rows = [_to_text_example({'messages': r['messages'], 'task_id': r['task_id']}) for r in rows]
-    report['text_rows_n'] = len(text_rows)
-    report['text_chars_mean'] = (
-        sum(len(r['text']) for r in text_rows) / max(1, len(text_rows))
-    )
-    ds = Dataset.from_list(text_rows)
+    # Drop huge b64 from meta dump already written; count modality
+    report['multimodal_train'] = True
+    report['n_rows_with_image'] = sum(1 for r in rows if r.get('board_png_b64'))
 
-    args = SFTConfig(
-        output_dir=str(out / 'trainer'),
-        num_train_epochs=epochs,
-        per_device_train_batch_size=1,
-        gradient_accumulation_steps=4,
-        learning_rate=lm_lr,
-        bf16=True,
-        logging_steps=1,
-        report_to='none',
-        max_length=max_seq_length,
-        dataset_text_field='text',
-        gradient_checkpointing=True,
-        save_strategy='epoch',
-        remove_unused_columns=False,
-    )
-
+    model.train()
+    device = next(model.parameters()).device
     t0 = time.time()
     v0 = _smi()
-    trainer = SFTTrainer(
-        model=model,
-        args=args,
-        train_dataset=ds,
-        processing_class=processor.tokenizer if hasattr(processor, 'tokenizer') else processor,
-        optimizers=(opt, None),
-    )
-    train_out = trainer.train()
+    log_hist = []
+    global_step = 0
+    accum = 4
+    opt.zero_grad(set_to_none=True)
+    running = 0.0
+    n_img_fwd = 0
+    n_txt_fwd = 0
+    for ep in range(max(1, epochs)):
+        for ri, row in enumerate(rows):
+            batch, used_img = _row_to_batch(row)
+            if used_img:
+                n_img_fwd += 1
+            else:
+                n_txt_fwd += 1
+            batch = {
+                k: (v.to(device) if hasattr(v, 'to') else v)
+                for k, v in batch.items()
+            }
+            labels = batch['input_ids'].clone()
+            # Mask pad
+            pad_id = getattr(getattr(processor, 'tokenizer', processor), 'pad_token_id', None)
+            if pad_id is not None:
+                labels[labels == pad_id] = -100
+            out_m = model(**batch, labels=labels)
+            loss = out_m.loss / accum
+            loss.backward()
+            running += float(loss.detach().float().item()) * accum
+            global_step += 1
+            if global_step % accum == 0:
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                opt.step()
+                opt.zero_grad(set_to_none=True)
+                entry = {
+                    'loss': running / accum,
+                    'epoch': ep + (ri + 1) / max(1, len(rows)),
+                    'step': global_step // accum,
+                    'n_img_fwd': n_img_fwd,
+                    'n_txt_fwd': n_txt_fwd,
+                }
+                log_hist.append(entry)
+                running = 0.0
+        # flush remainder
+        if global_step % accum != 0:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step()
+            opt.zero_grad(set_to_none=True)
     wall = time.time() - t0
     v1 = _smi()
+    report['train'] = {
+        'metrics': {
+            'train_loss': (sum(e['loss'] for e in log_hist) / max(1, len(log_hist))) if log_hist else None,
+            'n_optimizer_steps': len(log_hist),
+            'n_img_fwd': n_img_fwd,
+            'n_txt_fwd': n_txt_fwd,
+        },
+        'log_history_tail': log_hist[-12:],
+        'wall_sec': wall,
+        'vram_gb_smi_before': v0,
+        'vram_gb_smi_after': v1,
+        'peak_vram_gb_smi': max(v0, v1),
+        'path': 'multimodal_manual_loop',
+    }
+    # Audit vision lora_B immediately (fail closed if still zero)
+    try:
+        vis_b_nz = 0
+        vis_b_n = 0
+        for name, param in model.named_parameters():
+            if 'visual' in name and 'lora_B' in name and param.requires_grad:
+                vis_b_n += 1
+                if float(param.detach().float().norm().item()) > 1e-8:
+                    vis_b_nz += 1
+        report['vision_lora_B_audit'] = {
+            'n': vis_b_n, 'nonzero': vis_b_nz,
+            'ok': vis_b_nz > 0,
+        }
+        if vis_b_nz == 0:
+            report['ok'] = False
+            report['error'] = 'vision lora_B still zero after multimodal SFT'
+    except Exception as exc:
+        report['vision_lora_B_audit'] = {'error': str(exc)[:300]}
 
     adapter_dir = out / 'adapter'
     adapter_dir.mkdir(parents=True, exist_ok=True)
@@ -390,7 +492,8 @@ def sft(
         'peak_vram_gb_smi': max(v0, v1),
     }
     report['adapter_dir'] = str(adapter_dir)
-    report['ok'] = True
+    if report.get('ok') is not False:
+        report['ok'] = True
     report['finished'] = time.strftime('%Y-%m-%dT%H:%M:%S%z')
     _write(out / 'report.json', report)
     vol.commit()
