@@ -42,7 +42,7 @@
     "epsilon": 0.2,
     "epsilon_high": 0.28,
     "vllm_mode": "colocate",
-    "vllm_enable_sleep_mode": true,
+    "vllm_enable_sleep_mode": false,
     "vllm_gpu_memory_utilization": 0.75,
     "vllm_importance_sampling_correction": true,
     "vllm_importance_sampling_mode": "token_truncate",
@@ -54,7 +54,8 @@
     "lr_scheduler_type": "constant_with_warmup",
     "warmup_steps": 10,
     "max_grad_norm": 1.0,
-    "disable_dropout": true
+    "disable_dropout": true,
+    "vllm_enable_sleep_mode_note": "False after nosleep A/B 2026-11-02: sleep level-2 forces per-turn weight_sync (159 calls/204s vs 2 calls/1.5s). Apps ap-JaTxjsz7 vs ap-VhHDdf7. util stays 0.75."
   },
   "lora": {
     "r": 16,
