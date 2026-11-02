@@ -26,6 +26,7 @@ OUT_LOCAL = Path('/workspace/puzzler-state/runs/c0')
 VLLM_INDEX = 'https://wheels.vllm.ai/nightly'
 
 app = modal.App('jigsaw-c0-calibration')
+vol = modal.Volume.from_name('jigsaw-c0-calibration', create_if_missing=True)
 
 image = (
     modal.Image.from_registry('nvidia/cuda:12.8.1-devel-ubuntu22.04', add_python='3.12')
@@ -87,14 +88,20 @@ def _write_json(path: Path, obj):
     timeout=60 * 60 * 2,  # hard cap; C0 budget ≤2 H100-h
     secrets=[hf_secret],
     memory=65536,
+    volumes={'/out': vol},
 )
 def run_c0() -> dict:
-    # Map HF secret env names commonly used
-    for key in ('HF_TOKEN', 'HUGGINGFACE_TOKEN', 'HUGGING_FACE_HUB_TOKEN'):
+    # Map HF secret env names commonly used (Modal secret `hf-token` key varies)
+    for key in ('HF_TOKEN', 'HUGGINGFACE_TOKEN', 'HUGGING_FACE_HUB_TOKEN',
+                'huggingface', 'hf_token', 'token'):
         if os.environ.get(key):
             os.environ['HUGGING_FACE_HUB_TOKEN'] = os.environ[key]
             os.environ['HF_TOKEN'] = os.environ[key]
             break
+    else:
+        # Dump available env keys (names only) for diagnosis without leaking values
+        pin_keys = sorted(k for k in os.environ if 'HF' in k.upper() or 'HUGG' in k.upper() or 'TOKEN' in k.upper())
+        print(f'HF token env candidates: {pin_keys}', flush=True)
 
     out = Path('/out/c0')
     out.mkdir(parents=True, exist_ok=True)
@@ -280,7 +287,13 @@ def run_c0() -> dict:
         'lora_smoke': lora_report,
         'episodes': results,
     }
+    # JSON-safe only — never return torch/numpy objects (local Modal client has no torch).
+    report = json.loads(json.dumps(report, default=str))
     _write_json(out / 'C0_REPORT.json', report)
+    try:
+        vol.commit()
+    except Exception as exc:
+        report['volume_commit_error'] = f'{type(exc).__name__}: {exc}'
     return report
 
 
@@ -360,8 +373,22 @@ def _lora_merge_smoke(model_id: str, out_dir: Path) -> dict:
 def main():
     print('Launching C0 on Modal H100…', flush=True)
     report = run_c0.remote()
+    report = json.loads(json.dumps(report, default=str))
     OUT_LOCAL.mkdir(parents=True, exist_ok=True)
     (OUT_LOCAL / 'C0_REPORT.json').write_text(json.dumps(report, indent=2) + '\n')
+    # Pull volume artifacts (episode JSONL, pin, LoRA) if present
+    try:
+        vol.reload()
+        import shutil
+        remote_root = Path('/tmp/c0-vol-pull')
+        # modal volume get via CLI for reliability
+        subprocess.run(
+            ['modal', 'volume', 'get', '-f', 'jigsaw-c0-calibration', 'c0',
+             str(OUT_LOCAL / 'modal_vol')],
+            check=False,
+        )
+    except Exception as exc:
+        print(f'volume pull note: {exc}', flush=True)
     print(json.dumps({
         'n_episodes': report.get('n_episodes'),
         'mean_episode_sec': report.get('mean_episode_sec'),
@@ -370,4 +397,5 @@ def main():
         'thinking_off_ok_all': report.get('thinking_off_ok_all'),
         'lora_ok': (report.get('lora_smoke') or {}).get('ok'),
         'peak_vram_gb': report.get('peak_vram_gb'),
+        'pin_vllm': (report.get('pin') or {}).get('vllm_version'),
     }, indent=2), flush=True)
