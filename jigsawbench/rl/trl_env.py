@@ -145,6 +145,16 @@ class PuzzleToolTRLEnv:
                 # (group_key may differ across dataset rows; do NOT fold it into the seed.)
                 seed = sum(ord(c) for c in tid) % (2**31)
             self.prefill_meta = self._env.apply_oracle_prefill(prefill, seed=int(seed))
+            # H2: drop undo history so one undo cannot wipe the entire oracle prefill.
+            try:
+                sess = getattr(self._env, 'session', None)
+                hist = getattr(sess, '_history', None)
+                if hist is not None:
+                    hist.clear()
+                    self.prefill_meta = dict(self.prefill_meta or {})
+                    self.prefill_meta['undo_history_cleared'] = True
+            except Exception as exc:
+                raise RuntimeError(f'failed to clear undo history after prefill: {exc}') from exc
             # Baseline oriented_accuracy of the prefilled board (do-nothing score).
             try:
                 g0 = self._env.grade()
@@ -157,8 +167,9 @@ class PuzzleToolTRLEnv:
                 self.prefill_meta = dict(self.prefill_meta or {})
                 self.prefill_meta['baseline_oriented_accuracy'] = self.prefill_baseline
             except Exception as exc:
-                self.prefill_meta = dict(self.prefill_meta or {})
-                self.prefill_meta['baseline_error'] = f'{type(exc).__name__}: {exc}'
+                raise RuntimeError(
+                    f'prefill baseline grade failed for {tid}: {type(exc).__name__}: {exc}'
+                ) from exc
         # Dataset path: prompt column already set; do not append a second user message.
         if prompt is not None or 'prompt' in kwargs:
             return None
@@ -185,7 +196,7 @@ class PuzzleToolTRLEnv:
         self.exact_completion = bool(g.get('exact_completion'))
         # RL reward = improvement over prefill baseline (0 when prefill off).
         # Do-nothing policy → reward 0 for every rollout in a shared-prefill group.
-        raw = float(g.get('reward') or self.oriented_accuracy or 0.0)
+        raw = float(self.oriented_accuracy or 0.0)
         self.reward = raw - float(self.prefill_baseline or 0.0)
         g['prefill_baseline'] = float(self.prefill_baseline or 0.0)
         g['reward_delta'] = self.reward
@@ -301,8 +312,14 @@ def make_c0_dataset(
             prompt = (
                 'Solve this visual jigsaw using only the tools status, view, '
                 'edit_board, and submit. Call submit exactly once when finished.\n\n'
-                + instruction
             )
+            if tid in TRAIN_TASK_IDS and float(prefill_fraction or 0) > 0:
+                prompt += (
+                    'Some pieces are already placed correctly on the board. '
+                    'Do not undo or move them unless you are fixing a mistake you made. '
+                    'Place the remaining unplaced pieces, then submit.\n\n'
+                )
+            prompt += instruction
             row = {
                 'prompt': [{'role': 'user', 'content': prompt}],
                 'task_id': tid,
@@ -311,7 +328,8 @@ def make_c0_dataset(
             }
             if tid in TRAIN_TASK_IDS and float(prefill_fraction or 0) > 0:
                 row['prefill_fraction'] = float(prefill_fraction)
-                row['prefill_seed'] = sum(ord(c) for c in tid) % (2**31)
+                # Same within a GRPO group (identical row); varies across groups/steps.
+                row['prefill_seed'] = sum(ord(c) for c in f"{tid}|{row['group_key']}") % (2**31)
             rows.append(row)
     return Dataset.from_list(rows)
 

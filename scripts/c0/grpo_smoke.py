@@ -228,8 +228,7 @@ def smoke(
         ['match-greenhouse-contour', 'match-market-flat']
     )
     if float(prefill_fraction or 0) > 0:
-        # Prefer per-row prefill_fraction via make_c0_dataset; env is fallback only.
-        os.environ['JIGSAW_CURRICULUM_PREFILL'] = str(prefill_fraction)
+        # Per-row prefill_fraction via make_c0_dataset (no process-wide env; avoids eval crash).
         report['curriculum_prefill_fraction'] = float(prefill_fraction)
         report['curriculum_reward'] = 'oriented_accuracy - prefill_baseline (delta)'
     report['smoke_task_ids'] = task_ids
