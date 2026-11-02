@@ -47,7 +47,7 @@ def mean_prompt_token_logprob(plp, token_ids: list[int], score_from: int) -> flo
     if len(plp) != len(token_ids):
         raise RuntimeError(
             f'prompt_logprobs length {len(plp)} != token_ids length {len(token_ids)}; '
-            'image placeholder expansion or position offset between probe ids and vLLM'
+            'pass RequestOutput.prompt_token_ids (post-expansion), not HF processor ids'
         )
     vals: list[float] = []
     for t in range(score_from, len(token_ids)):

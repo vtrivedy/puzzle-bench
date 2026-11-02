@@ -230,8 +230,19 @@ def _hf_probe_logprob(model, probe) -> float:
         model.train(was_training)
 
 
+def _vllm_probe_tokenizer(trainer):
+    pc = getattr(trainer, 'processing_class', None)
+    if pc is None:
+        raise RuntimeError('trainer.processing_class missing; needed to score expanded vLLM prompt')
+    return getattr(pc, 'tokenizer', pc)
+
+
 def _vllm_probe_logprob(trainer, probe) -> float:
-    """Push current training weights via TRL's own sync_weights, then score the probe in vLLM."""
+    """Push current training weights via TRL's own sync_weights, then score the probe in vLLM.
+
+    ap-mljBe…: vLLM expands image placeholders (plp len 1187 vs HF ids 612). Always score
+    against ``RequestOutput.prompt_token_ids`` (post-expansion), not the HF probe ids.
+    """
     from vllm import SamplingParams
     vg = trainer.vllm_generation
     vg.sync_weights()  # same code path GRPOTrainer uses before each rollout batch
@@ -250,7 +261,10 @@ def _vllm_probe_logprob(trainer, probe) -> float:
         if sleep:
             vg.llm.sleep(level=2)
             vg._llm_weights_sleeping = True
-    return _mean_prompt_token_logprob(outs[0].prompt_logprobs, probe['ids'], probe['score_from'])
+    out = outs[0]
+    vllm_ids = list(out.prompt_token_ids)
+    score_from = _probe_score_from(vllm_ids, _vllm_probe_tokenizer(trainer))
+    return _mean_prompt_token_logprob(out.prompt_logprobs, vllm_ids, score_from)
 
 
 def _sync_probe(trainer, probe) -> dict:

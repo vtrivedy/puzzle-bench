@@ -295,6 +295,27 @@ class ProbeScoreFromTests(unittest.TestCase):
         self.assertTrue(hits, f'no readable candidate in {cands}')
         self.assertTrue(str(hits[0]).endswith('scripts/e2_fast/probe_logprob.py'))
 
+    def test_vllm_expanded_ids_pair_with_plp(self):
+        """ap-mljBe: vLLM plp length follows expanded prompt_token_ids, not HF ids (1187 vs 612)."""
+        mod = self._mod()
+
+        class Hit:
+            def __init__(self, lp):
+                self.logprob = lp
+
+        # Simulate HF ids shorter than vLLM expansion; scorer must be called with vLLM ids.
+        hf_ids = [1, 2, 248054, 10, 11]  # len 5
+        vllm_ids = [1, 2, 248053, 248056, 248056, 248054, 10, 11]  # len 8 expanded
+        plp = [None]
+        for tid in vllm_ids[1:]:
+            plp.append({tid: Hit(-0.1)})
+        self.assertNotEqual(len(hf_ids), len(plp))
+        with self.assertRaises(RuntimeError) as ctx:
+            mod.mean_prompt_token_logprob(plp, hf_ids, score_from=3)
+        self.assertIn('length', str(ctx.exception))
+        mean = mod.mean_prompt_token_logprob(plp, vllm_ids, score_from=6)
+        self.assertAlmostEqual(mean, -0.1)
+
 
 
 if __name__ == '__main__':
