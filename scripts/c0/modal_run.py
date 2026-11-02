@@ -93,7 +93,7 @@ def _write_json(path: Path, obj):
 def run_c0() -> dict:
     # Map HF secret env names commonly used (Modal secret `hf-token` key varies)
     for key in ('HF_TOKEN', 'HUGGINGFACE_TOKEN', 'HUGGING_FACE_HUB_TOKEN',
-                'huggingface', 'hf_token', 'token'):
+                'HUGGINGFACE_HUB_TOKEN', 'huggingface', 'hf_token', 'token'):
         if os.environ.get(key):
             os.environ['HUGGING_FACE_HUB_TOKEN'] = os.environ[key]
             os.environ['HF_TOKEN'] = os.environ[key]
