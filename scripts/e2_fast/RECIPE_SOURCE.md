@@ -39,4 +39,5 @@ Pinned stack: `trl==1.17.1`, vLLM nightly `c215f148` (from c0 image).
 | Eval-matched limits (`max_completion_length=65536`, `vllm_max_model_length=131072`, `max_tool_calling_iterations=128`) | raised | CONSENSUS / baseline ap-b0gx measured maxima; train must match eval headroom |
 | Partial reward (oriented_accuracy − prefill) | on | CONSENSUS puzzle shaping; not a TRL built-in reward |
 | DAPO loss (`loss_type=dapo`, β=0, ε=0.2, ε_high=0.28, token IS level) | on | CONSENSUS / TRL DAPO recipe kept as the *science* objective; not a speed knob |
+| `vllm_importance_sampling_mode=token_truncate` (not TRL default `sequence_mask`) | `token_truncate` | CONSENSUS AGREED / Launch18: sequence-level mask zeros IS weights on long multi-turn episodes → grad_norm≈0 (ap-UMmY verify-official-trl3 reproduced) |
 
