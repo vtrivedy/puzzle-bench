@@ -427,6 +427,24 @@ def sft(
     }
     peft_cfg = build_peft_lora_config(sel['lora_target_modules'], r=8, lora_alpha=16)
     model = get_peft_model(base, peft_cfg)
+    # 9B + multimodal oracle rows OOMs at 8k without checkpointing on 1×H100
+    # (79 GiB filled on first forward; e1_9b ap-Rdaege… 2026-11-02).
+    if hasattr(model, 'gradient_checkpointing_enable'):
+        model.gradient_checkpointing_enable(
+            gradient_checkpointing_kwargs={'use_reentrant': False}
+        )
+    elif hasattr(getattr(model, 'base_model', None), 'gradient_checkpointing_enable'):
+        model.base_model.gradient_checkpointing_enable(
+            gradient_checkpointing_kwargs={'use_reentrant': False}
+        )
+    # PEFT + checkpointing needs input grads; cache incompatible with ckpt.
+    if hasattr(model, 'enable_input_require_grads'):
+        model.enable_input_require_grads()
+    try:
+        model.config.use_cache = False
+    except Exception:
+        pass
+    report['gradient_checkpointing'] = True
     report['trainable'] = trainable_param_report(model)
     model.print_trainable_parameters()
 
@@ -580,6 +598,8 @@ def sft(
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 opt.step()
                 opt.zero_grad(set_to_none=True)
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
                 entry = {
                     'loss': running / accum,
                     'epoch': ep + (ri + 1) / max(1, len(rows)),
@@ -677,7 +697,10 @@ def main(
     max_seq_length: int = 8192,
 ):
     OUT_LOCAL.mkdir(parents=True, exist_ok=True)
-    print(f'E1 SFT launch model={model} epochs={epochs} repeats={repeats}')
+    # Keep max_seq_length at caller value (default 8192). Do NOT silently
+    # lower it — fail-closed truncation check would raise on long oracle rows.
+    # 9B OOM is handled by gradient_checkpointing_enable in sft().
+    print(f'E1 SFT launch model={model} epochs={epochs} repeats={repeats} max_seq={max_seq_length}')
     rep = sft.remote(
         model_id=model,
         epochs=epochs,
