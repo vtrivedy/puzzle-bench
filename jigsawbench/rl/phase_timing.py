@@ -22,6 +22,7 @@ import threading
 import time
 from collections import defaultdict
 from contextlib import contextmanager
+from functools import wraps
 from typing import Any
 
 
@@ -143,6 +144,7 @@ def install_env_timers(clock: PhaseClock) -> None:
     def _wrap(method_name: str, phase: str) -> None:
         orig = getattr(PuzzleToolTRLEnv, method_name)
 
+        @wraps(orig)
         def wrapped(self, *args, **kwargs):
             t0 = time.perf_counter()
             try:
