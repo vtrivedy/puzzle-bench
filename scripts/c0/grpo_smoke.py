@@ -525,7 +525,11 @@ def smoke(
         'happy_path': 'identity_batch',
     }
 
+    # Always snapshot trainable weights so LM/vision LoRA deltas are gated even
+    # when --no-vision-callback (timing probes). Callback still records per-step.
+    weights_before_train = snapshot_trainable_weights(trainer.model)
     train_out = trainer.train()
+    report['train_lora_deltas'] = weight_delta_norms(weights_before_train, trainer.model)
     report['phase_timing'] = phase_clock.summary()
     try:
         _write(out / 'phase_timing.json', report['phase_timing'])
@@ -662,7 +666,17 @@ def smoke(
         for k in ('vision_all', 'vision_blocks', 'vision_merger'):
             if k in d:
                 vision_delta_max_train = max(vision_delta_max_train, float(d[k]))
+    # Fallback when callback off: end-to-end train_lora_deltas
+    tld = report.get('train_lora_deltas') or {}
+    for k in ('vision_all', 'vision_blocks', 'vision_merger', 'lm', 'lm_all'):
+        if k in tld:
+            try:
+                vision_delta_max_train = max(vision_delta_max_train, float(tld[k]))
+            except (TypeError, ValueError):
+                pass
     report['vision_delta_max_after_train'] = vision_delta_max_train
+    report['lm_lora_delta'] = float(tld.get('lm') or tld.get('lm_all') or 0.0)
+    report['vision_lora_delta'] = float(tld.get('vision_all') or 0.0)
     _reward_summary = summarize_reward_history(log_hist)
     report['frac_reward_zero_std'] = _reward_summary['frac_reward_zero_std']
     report['n_zero_std_groups'] = _reward_summary['n_zero_std_groups']
@@ -717,11 +731,49 @@ def smoke(
     except Exception as exc:
         st_delta = {'error': f'{type(exc).__name__}: {exc}'}
     report['merged_vision_safetensors_delta'] = st_delta
+    # Tear down colocated vLLM BEFORE deleting the trainer. Leaving it alive
+    # poisons vLLM distributed state on the next LLM()/api_server (9B smoke:
+    # AssertionError: pipeline model parallel group is not initialized).
+    try:
+        vg = getattr(trainer, 'vllm_generation', None)
+        if vg is not None:
+            for attr in ('llm', 'model', 'engine', 'llm_engine'):
+                try:
+                    obj = getattr(vg, attr, None)
+                    if obj is None:
+                        continue
+                    for meth in ('shutdown', 'close', 'terminate', 'sleep'):
+                        fn = getattr(obj, meth, None)
+                        if callable(fn):
+                            try:
+                                fn()
+                            except TypeError:
+                                try:
+                                    fn(level=2)  # vLLM sleep deep
+                                except Exception:
+                                    pass
+                            except Exception:
+                                pass
+                except Exception:
+                    pass
+            try:
+                del trainer.vllm_generation
+            except Exception:
+                pass
+            report['vllm_generation_torn_down'] = True
+    except Exception as td_exc:
+        report['vllm_generation_torn_down'] = False
+        report['vllm_generation_teardown_error'] = f'{type(td_exc).__name__}: {td_exc}'
     # Free trainer / peft before spinning a fresh vLLM on merged weights
     del trainer, model, base, peft_m, opt
     try:
         del peft_save
     except NameError:
+        pass
+    try:
+        import gc
+        gc.collect()
+    except Exception:
         pass
     torch.cuda.empty_cache()
 
@@ -736,34 +788,55 @@ def smoke(
         from openai import OpenAI
         import urllib.request
 
-        # In-process LLM for vision embed access
-        llm = LLM(
-            model=str(merged_dir),
-            trust_remote_code=True,
-            max_model_len=min(8192, max_model_len),
-            gpu_memory_utilization=measured_gpu_utilization(),
-            limit_mm_per_prompt={'image': 4},
-        )
-        vllm_emb = try_vllm_vision_embedding(llm, sync_img['image'], processor)
-        if vllm_emb is not None:
-            sync_report['vllm_vision_embedding_ok'] = True
-            sync_report['embed_dims'] = {
-                'hf_base': len(base_vis_fp),
-                'hf_post': len(post_vis_fp),
-                'vllm': len(vllm_emb),
-            }
-            sync_report['vllm_vs_hf_post_cosine'] = cosine(vllm_emb, post_vis_fp)
-            sync_report['vllm_vs_base_cosine'] = cosine(vllm_emb, base_vis_fp)
-            sync_report['vllm_vision_changed_vs_base'] = sync_report['vllm_vs_base_cosine'] < 0.9999
-        else:
-            sync_report['vllm_vision_embedding_ok'] = False
-            sync_report['vllm_vision_embedding_note'] = (
-                'Could not reach .visual inside vLLM worker; falling back to image logprob delta'
+        # In-process LLM is optional supporting evidence for vision embeds.
+        # NEVER let its failure skip the api_server image-logprob proof — that
+        # is what evaluate_sync_gate actually requires (launch smoke on 9B
+        # colocated hit PP-group AssertionError here and aborted the gate).
+        # Default OFF after colocate: second in-process LLM() is flaky (PP group)
+        # and wastes GPU; api_server path is the gate-critical proof. Set
+        # JIGSAW_SYNC_INPROCESS_LLM=1 to force the embed attempt.
+        import os as _os
+        _do_inprocess = _os.environ.get('JIGSAW_SYNC_INPROCESS_LLM', '0') == '1'
+        try:
+            if not _do_inprocess:
+                raise RuntimeError('in-process LLM skipped by policy (JIGSAW_SYNC_INPROCESS_LLM!=1)')
+            llm = LLM(
+                model=str(merged_dir),
+                trust_remote_code=True,
+                max_model_len=min(8192, max_model_len),
+                gpu_memory_utilization=measured_gpu_utilization(),
+                limit_mm_per_prompt={'image': 4},
             )
-        del llm
-        torch.cuda.empty_cache()
+            vllm_emb = try_vllm_vision_embedding(llm, sync_img['image'], processor)
+            if vllm_emb is not None:
+                sync_report['vllm_vision_embedding_ok'] = True
+                sync_report['embed_dims'] = {
+                    'hf_base': len(base_vis_fp),
+                    'hf_post': len(post_vis_fp),
+                    'vllm': len(vllm_emb),
+                }
+                sync_report['vllm_vs_hf_post_cosine'] = cosine(vllm_emb, post_vis_fp)
+                sync_report['vllm_vs_base_cosine'] = cosine(vllm_emb, base_vis_fp)
+                sync_report['vllm_vision_changed_vs_base'] = sync_report['vllm_vs_base_cosine'] < 0.9999
+            else:
+                sync_report['vllm_vision_embedding_ok'] = False
+                sync_report['vllm_vision_embedding_note'] = (
+                    'Could not reach .visual inside vLLM worker; falling back to image logprob delta'
+                )
+            del llm
+            torch.cuda.empty_cache()
+        except Exception as embed_exc:
+            sync_report['vllm_vision_embedding_ok'] = False
+            sync_report['vllm_inprocess_llm_error'] = f'{type(embed_exc).__name__}: {embed_exc}'
+            sync_report['vllm_vision_embedding_note'] = (
+                'in-process LLM failed after colocate; continuing with api_server logprob proof'
+            )
+            try:
+                torch.cuda.empty_cache()
+            except Exception:
+                pass
 
-        # Also: base vs merged image-conditioned logprobs via OpenAI server on merged
+        # Gate-critical path: base vs merged image-conditioned logprobs via OpenAI server
         port = 8771
         log_path = out / 'vllm_merged.log'
         cmd = [
@@ -868,10 +941,22 @@ def smoke(
         for k in ('vision_all', 'vision_blocks', 'vision_merger'):
             if k in d:
                 vision_delta_max = max(vision_delta_max, float(d[k]))
+    tld = report.get('train_lora_deltas') or {}
+    for k in ('vision_all', 'vision_blocks', 'vision_merger'):
+        if k in tld:
+            try:
+                vision_delta_max = max(vision_delta_max, float(tld[k]))
+            except (TypeError, ValueError):
+                pass
     report['vision_delta_max'] = vision_delta_max
     if not report.get('hf_vision_changed') and vision_delta_max > 0.0:
         report['hf_vision_changed'] = True
         report['hf_vision_changed_via'] = 'weight_delta'
+    # LM delta for certify gate even without per-step callback
+    if 'lm_lora_delta' not in report:
+        report['lm_lora_delta'] = float(tld.get('lm') or tld.get('lm_all') or 0.0)
+    if 'vision_lora_delta' not in report:
+        report['vision_lora_delta'] = float(tld.get('vision_all') or vision_delta_max or 0.0)
 
     gate = evaluate_sync_gate(
         vision_mode=vision_mode,
@@ -904,6 +989,8 @@ def smoke(
     vision_moved_ok = (
         vision_mode == 'frozen'
         or (report.get('hf_vision_changed') is True)
+        or float(report.get('vision_lora_delta') or 0.0) > 0.0
+        or float(report.get('vision_delta_max') or 0.0) > 0.0
     )
     report['ok'] = bool(
         report['trainable']['total_trainable'] > 0
