@@ -71,6 +71,8 @@ class PhaseClock:
         source: str = 'vllm.generate',
         tokens: int = 0,
         seconds: float = 0.0,
+        global_step: int | None = None,
+        training: bool | None = None,
     ) -> None:
         with self._lock:
             self.concurrency.append({
@@ -78,6 +80,8 @@ class PhaseClock:
                 'source': source,
                 'completion_tokens': int(tokens),
                 'seconds': float(seconds),
+                'global_step': global_step,
+                'training': training,
             })
 
     @contextmanager
@@ -114,6 +118,15 @@ class PhaseClock:
             accounted = sum(p['seconds'] for p in phases.values())
             conc = list(self.concurrency)
             n_vals = [c['n_prompts_in_flight'] for c in conc] or [0]
+            # First generate call per global_step (untruncated) for batching gates.
+            first_by_step: dict[Any, dict[str, Any]] = {}
+            for c in conc:
+                step = c.get('global_step')
+                if step is None:
+                    continue
+                if step not in first_by_step:
+                    first_by_step[step] = c
+            first_generate_per_step = [first_by_step[k] for k in sorted(first_by_step)]
             return {
                 'phases': phases,
                 'accounted_seconds': round(accounted, 3),
@@ -130,6 +143,7 @@ class PhaseClock:
                         'vllm_turn_generate times llm.generate only (not tool/env).'
                     ),
                 },
+                'first_generate_per_step': first_generate_per_step,
                 'notes': list(self.notes),
             }
 
@@ -199,8 +213,21 @@ def install_trl_timers(trainer, clock: PhaseClock) -> None:
                     pass
                 # Do NOT add to vllm_turn_generate here — that is timed on llm.generate
                 # so wake/sleep nested inside VLLMGeneration.generate are not mixed in.
+                step = None
+                training = None
+                try:
+                    st = getattr(trainer, 'state', None)
+                    step = int(getattr(st, 'global_step', None)) if st is not None else None
+                except Exception:
+                    step = None
+                try:
+                    m = getattr(trainer, 'model', None)
+                    training = bool(m.training) if m is not None else None
+                except Exception:
+                    training = None
                 clock.record_concurrency(
-                    n, source='VLLMGeneration.generate', tokens=tok, seconds=dt
+                    n, source='VLLMGeneration.generate', tokens=tok, seconds=dt,
+                    global_step=step, training=training,
                 )
                 # Attribute completion tokens to the most recent llm.generate span by
                 # accumulating on the phase totals when llm.generate was called.

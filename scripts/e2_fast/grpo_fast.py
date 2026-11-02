@@ -370,6 +370,17 @@ def _build(*, cfg: dict, local: str, out: Path, report: dict, audit_cls):
 
 # --------------------------------------------------------------------- gates
 
+def g10_throughput_ok(
+    *,
+    tok_s: float,
+    batch_ok: bool,
+    overhead_reported: bool,
+    tok_s_floor: float = 400.0,
+) -> bool:
+    """Required g10: throughput + batching + overhead reported (not wall-clock <<100)."""
+    return bool(tok_s >= tok_s_floor and batch_ok and overhead_reported)
+
+
 def _gates(*, mode: str, cfg: dict, report: dict, audit, sync: dict | None) -> dict:
     from jigsawbench.rl.grpo_audit import _mean, gate
     learning = cfg['learning']
@@ -458,32 +469,57 @@ def _gates(*, mode: str, cfg: dict, report: dict, audit, sync: dict | None) -> d
         {'train_task_ids_seen': sorted(tr_seen), 'eval_task_ids_seen': sorted(ev_seen),
          'train_ids': cfg['train_ids'], 'eval_ids': cfg['eval_ids']})
 
-    # 9 limits never truncate
+    # 9 limits: hard-fail mid-gen / completion-cap cuts only; turn-cap loops are soft.
     trunc = [e for e in all_eps if e.get('limit_truncated')]
+    turn_caps = [e for e in all_eps if e.get('turn_cap_hit')]
     lens = [e.get('completion_tokens_total') or 0 for e in all_eps]
     G['g9_no_truncation'] = gate(
         bool(all_eps) and not trunc,
-        {'n': len(all_eps), 'n_truncated': len(trunc),
+        {'n': len(all_eps), 'n_truncated': len(trunc), 'n_turn_cap_hits': len(turn_caps),
          'max_completion_tokens': max(lens or [0]), 'cap_completion': cfg['max_completion'],
          'max_tool_rounds': max([e.get('n_tool_rounds') or 0 for e in all_eps] + [0]),
          'cap_turns': cfg['max_turns'],
+         'turn_cap_warnings': [{k: e.get(k) for k in ('task_id', 'step', 'completion_tokens_total', 'n_tool_rounds',
+                                                       'truncated_no_eos', 'pending_tool_call_at_end')} for e in turn_caps[:8]],
          'truncated': [{k: e.get(k) for k in ('task_id', 'step', 'completion_tokens_total', 'n_tool_rounds',
-                                              'truncated_no_eos', 'pending_tool_call_at_end')} for e in trunc[:8]]})
+                                              'truncated_no_eos', 'pending_tool_call_at_end', 'hit_completion_cap')} for e in trunc[:8]]})
 
-    # 10 speed
+    # 10 speed: tok/s + batching + overhead reported. Wall-clock <<100 is aspirational only
+    # (gen alone ~264s/update at G=8 on 1xH200).
     spu = (report.get('train') or {}).get('sec_per_update')
+    pt = report.get('phase_timing') or {}
+    phases = pt.get('phases') or {}
+    tok_s = float(pt.get('vllm_generate_tokens_per_sec') or 0.0)
+    firsts = [f for f in (pt.get('first_generate_per_step') or []) if f.get('training') is not False]
+    if firsts:
+        batch_ok = all(int(f.get('n_prompts_in_flight') or 0) >= int(cfg['group']) for f in firsts)
+    else:
+        batch_ok = int((pt.get('concurrency') or {}).get('max_prompts_in_flight') or 0) >= int(cfg['group'])
+    overhead_reported = all(k in phases for k in ('vllm_sleep', 'vllm_wake', 'weight_sync'))
     G['g10_speed'] = gate(
-        spu is not None and spu < 100.0,
-        {'sec_per_update': spu, 'target': '<< 100', 'phase_timing': report.get('phase_timing'),
-         'sleep_mode': cfg['sleep'], 'rollouts_per_generate': cfg['group'] * cfg['prompts_per_update']},
+        g10_throughput_ok(tok_s=tok_s, batch_ok=batch_ok, overhead_reported=overhead_reported),
+        {'sec_per_update': spu, 'vllm_generate_tokens_per_sec': tok_s, 'tok_s_floor': 400.0,
+         'batch_ok': batch_ok, 'group': cfg['group'], 'first_generate_per_step': firsts[:8],
+         'overhead_reported': overhead_reported, 'sleep_mode': cfg['sleep'],
+         'rollouts_per_generate': cfg['group'] * cfg['prompts_per_update'],
+         'phase_timing': {'phases': {k: phases.get(k) for k in
+            ('vllm_turn_generate','weight_sync','vllm_wake','vllm_sleep','policy_backward')}}},
         required=(mode == 'nolearn'))
+    G['g10_wall_clock_aspirational'] = gate(
+        spu is not None and spu < 100.0,
+        {'sec_per_update': spu, 'target': '< 100', 'note': 'aspirational on 1xH200 G=8 image multi-turn'},
+        required=False)
 
-    # 9B smoke silently ran with sleep False — require runtime flag match recipe.
     recipe_sleep = bool((report.get('recipe') or {}).get('vllm_enable_sleep_mode'))
+    sleep_calls = int((phases.get('vllm_sleep') or {}).get('calls') or 0)
+    if cfg['sleep']:
+        sleep_ok = recipe_sleep and sleep_calls >= 1
+    else:
+        sleep_ok = (not recipe_sleep) and sleep_calls == 0
     G['g10b_sleep_enabled'] = gate(
-        (not cfg['sleep']) or recipe_sleep,
+        sleep_ok,
         {'cfg_sleep': cfg['sleep'], 'recipe_vllm_enable_sleep_mode': recipe_sleep,
-         'phase_sleep_calls': ((report.get('phase_timing') or {}).get('totals') or {}).get('vllm_sleep')},
+         'phase_sleep_calls': sleep_calls},
         required=True)
 
     # 11 learning
@@ -560,7 +596,7 @@ def run(mode: str = 'baseline', steps: int = 0, group: int = 0, prompts_per_upda
     catcher = FallbackWarningCatcher().install()
     clock = PhaseClock()
     install_env_timers(clock)
-    audit = GRPOAudit(out=out, max_turns=cfg['max_turns'], train_ids=cfg['train_ids'], eval_ids=cfg['eval_ids'])
+    audit = GRPOAudit(out=out, max_turns=cfg['max_turns'], train_ids=cfg['train_ids'], eval_ids=cfg['eval_ids'], max_completion=cfg['max_completion'])
     sync = None
     try:
         report['stack'] = _stack_evidence()

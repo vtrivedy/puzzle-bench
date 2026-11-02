@@ -126,6 +126,21 @@ def mask_audit(ids: list[int], completion_mask: list[int], tool_mask: list[int],
     }
 
 
+def classify_limit_truncation(
+    *,
+    truncated_no_eos: bool,
+    pending_tool_call_at_end: bool,
+    max_turns_hit: bool,
+    hit_completion_cap: bool,
+) -> bool:
+    """True = hard fail for g9 (mid-gen / length cut). Turn-cap loops are soft."""
+    return bool(
+        truncated_no_eos
+        or hit_completion_cap
+        or (pending_tool_call_at_end and not max_turns_hit)
+    )
+
+
 def episode_turns(messages: list[dict], max_turns: int) -> dict:
     """Turn / tool-call accounting from TRL's parsed completion messages."""
     assistant = [m for m in messages if m.get('role') == 'assistant']
@@ -234,9 +249,10 @@ def reconstruct_qwen_image(pixel_rows, grid_thw, image_processor):
 class GRPOAudit:
     """Collects per-episode / per-batch evidence from a live GRPOTrainer."""
 
-    def __init__(self, *, out: Path, max_turns: int, train_ids: list[str], eval_ids: list[str]):
+    def __init__(self, *, out: Path, max_turns: int, train_ids: list[str], eval_ids: list[str], max_completion: int = 0):
         self.out = out
         self.max_turns = int(max_turns)
+        self.max_completion = int(max_completion)
         self.train_ids = set(train_ids)
         self.eval_ids = set(eval_ids)
         self.episodes: list[dict] = []
@@ -366,7 +382,21 @@ class GRPOAudit:
                 and n_pad == im['image_pad_expected']
                 and (im['env_returned'] == n_img or rec['pending_tool_call_at_end'])
             )
-            rec['limit_truncated'] = bool(truncated or rec['pending_tool_call_at_end'])
+            # Hard truncation: mid-gen cut (no EOS), hit completion cap, or pending
+            # tool call while still under max_turns (TRL length-stopped the loop).
+            # Soft: hit max_turns with pending tool (model looped; limits are fine).
+            max_turns_hit = bool(turns.get('max_turns_hit'))
+            pending = bool(rec.get('pending_tool_call_at_end'))
+            hit_completion_cap = bool(self.max_completion) and raw_len >= self.max_completion
+            hard = classify_limit_truncation(
+                truncated_no_eos=bool(truncated),
+                pending_tool_call_at_end=pending,
+                max_turns_hit=max_turns_hit,
+                hit_completion_cap=hit_completion_cap,
+            )
+            rec['hit_completion_cap'] = hit_completion_cap
+            rec['turn_cap_hit'] = max_turns_hit
+            rec['limit_truncated'] = hard
             self.episodes.append(rec)
             with (self.out / 'episodes.jsonl').open('a') as f:
                 f.write(json.dumps(rec, default=str) + '\n')

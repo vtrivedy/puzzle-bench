@@ -116,3 +116,74 @@ class MaskAuditTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LimitTruncationGateTests(unittest.TestCase):
+    def test_turn_cap_loop_is_soft(self):
+        from jigsawbench.rl.grpo_audit import classify_limit_truncation, episode_turns
+        msgs = []
+        for _ in range(128):
+            msgs.append({'role': 'assistant', 'tool_calls': [{'function': {'name': 'view'}}]})
+            msgs.append({'role': 'tool', 'content': 'ok'})
+        msgs.append({'role': 'assistant', 'tool_calls': [{'function': {'name': 'view'}}]})
+        turns = episode_turns(msgs, 128)
+        self.assertTrue(turns['max_turns_hit'])
+        self.assertTrue(turns['pending_tool_call_at_end'])
+        self.assertFalse(classify_limit_truncation(
+            truncated_no_eos=False,
+            pending_tool_call_at_end=True,
+            max_turns_hit=True,
+            hit_completion_cap=False,
+        ))
+
+    def test_pending_below_cap_is_hard(self):
+        from jigsawbench.rl.grpo_audit import classify_limit_truncation
+        self.assertTrue(classify_limit_truncation(
+            truncated_no_eos=False,
+            pending_tool_call_at_end=True,
+            max_turns_hit=False,
+            hit_completion_cap=False,
+        ))
+
+    def test_mid_gen_and_completion_cap_are_hard(self):
+        from jigsawbench.rl.grpo_audit import classify_limit_truncation
+        self.assertTrue(classify_limit_truncation(
+            truncated_no_eos=True,
+            pending_tool_call_at_end=False,
+            max_turns_hit=False,
+            hit_completion_cap=False,
+        ))
+        self.assertTrue(classify_limit_truncation(
+            truncated_no_eos=False,
+            pending_tool_call_at_end=False,
+            max_turns_hit=False,
+            hit_completion_cap=True,
+        ))
+
+
+class SpeedGateTests(unittest.TestCase):
+    def test_throughput_floor_and_batching(self):
+        from scripts.e2_fast.grpo_fast import g10_throughput_ok
+        self.assertTrue(g10_throughput_ok(tok_s=547.0, batch_ok=True, overhead_reported=True))
+        self.assertFalse(g10_throughput_ok(tok_s=399.0, batch_ok=True, overhead_reported=True))
+        self.assertFalse(g10_throughput_ok(tok_s=500.0, batch_ok=False, overhead_reported=True))
+        self.assertFalse(g10_throughput_ok(tok_s=500.0, batch_ok=True, overhead_reported=False))
+
+    def test_first_generate_per_step_untruncated(self):
+        from jigsawbench.rl.phase_timing import PhaseClock
+        clock = PhaseClock()
+        for step in (0, 1):
+            clock.record_concurrency(16, source='VLLMGeneration.generate', tokens=100,
+                                     seconds=1.0, global_step=step, training=True)
+            for _ in range(5):
+                clock.record_concurrency(2, source='VLLMGeneration.generate', tokens=10,
+                                         seconds=0.1, global_step=step, training=True)
+        # sealed eval mixed in
+        clock.record_concurrency(4, source='VLLMGeneration.generate', tokens=10,
+                                 seconds=0.1, global_step=99, training=False)
+        summary = clock.summary()
+        firsts = summary['first_generate_per_step']
+        self.assertEqual([f['global_step'] for f in firsts], [0, 1, 99])
+        train = [f for f in firsts if f.get('training') is not False]
+        self.assertTrue(all(f['n_prompts_in_flight'] >= 8 for f in train if f['global_step'] in (0, 1)))
+        self.assertEqual(summary['concurrency']['n_samples'], 13)
