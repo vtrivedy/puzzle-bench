@@ -589,14 +589,22 @@ def smoke(
         }
         report['recipe']['require_sync_proof'] = False
         # Kernel import check for P4 GDN validity (REVIEW6 R3).
+        # flash-linear-attention installs as top-level `fla` (not flash_linear_attention).
         kers = {}
-        for mod in ('flash_linear_attention', 'causal_conv1d'):
+        for mod in ('fla', 'flash_linear_attention', 'causal_conv1d'):
             try:
                 m = __import__(mod)
                 kers[mod] = {'import_ok': True, 'version': getattr(m, '__version__', None)}
             except Exception as exc:
                 kers[mod] = {'import_ok': False, 'error': f'{type(exc).__name__}: {exc}'}
+        # Accept either fla or flash_linear_attention as the FLA signal.
+        kers['fla_or_flash_linear_ok'] = bool(
+            (kers.get('fla') or {}).get('import_ok')
+            or (kers.get('flash_linear_attention') or {}).get('import_ok')
+        )
         report['gdn_kernel_imports'] = kers
+        # JSON round-trip so Modal client pickle does not need transformers locally.
+        report = json.loads(json.dumps(report))
         _write(out / 'report.json', report)
         vol.commit()
         return report
@@ -933,6 +941,7 @@ def smoke(
     vol.commit()
     if not sync_ok:
         raise RuntimeError(f'hash-linked sync gate failed: {sync_report}')
+    report = json.loads(json.dumps(report))
     return report
 
 
@@ -958,17 +967,27 @@ def main(
     task_list = [t.strip() for t in tasks.split(',') if t.strip()] or None
     # launch14: clipped_ratio=0.75 under max_turns=8 / max_completion=2048 →
     # all Δ=0. Expose limits so Phase-B pilots can use room to finish edits.
-    report = smoke.remote(
-        model_id=model, steps=steps, group=group,
-        prompts_per_update=prompts_per_update, learning=learning,
-        vision_callback=vision_callback,
-        max_turns=max_turns, max_completion=max_completion,
-        max_model_len=max_model_len,
-        enable_thinking=thinking, vision_mode=vision_mode,
-        prefill_fraction=prefill, smoke_task_ids=task_list,
-        require_sync_proof=require_sync,
-        adapter_dir=(adapter_dir or None),
-    )
+    try:
+        report = smoke.remote(
+            model_id=model, steps=steps, group=group,
+            prompts_per_update=prompts_per_update, learning=learning,
+            vision_callback=vision_callback,
+            max_turns=max_turns, max_completion=max_completion,
+            max_model_len=max_model_len,
+            enable_thinking=thinking, vision_mode=vision_mode,
+            prefill_fraction=prefill, smoke_task_ids=task_list,
+            require_sync_proof=require_sync,
+            adapter_dir=(adapter_dir or None),
+        )
+    except Exception as exc:
+        # Authoritative artifact is on the volume; local deser can fail without transformers.
+        hint = (
+            'modal volume get jigsaw-c0-calibration '
+            f'/grpo_smoke/{model.replace("/", "_")}/report.json <dest>'
+        )
+        print(f'smoke.remote return failed ({type(exc).__name__}: {exc})', flush=True)
+        print(f'fetch report with: {hint}', flush=True)
+        raise SystemExit(2) from exc
     dest = OUT_LOCAL / (model.replace('/', '_') + '_report.json')
     dest.write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps({
