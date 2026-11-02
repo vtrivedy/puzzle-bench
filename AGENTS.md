@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guide for coding agents working on JigsawBench. Setup and commands are in [SETUP.md](SETUP.md). Check with `uv run --no-sync jigsawbench check`. Unit tests: `uv run --no-sync python -m unittest discover -s tests`; set `JIGSAW_SLOW=1` to also rebuild every task and re-certify the cavity search (do this when you change the builders). Task folders are fixed files: after an intended change to one, run `jigsawbench check --rehash` and commit the updated `content.sha256.json`.
+Guide for coding agents working on PuzzleBench. Setup and commands are in [SETUP.md](SETUP.md). Check with `uv run --no-sync puzzlebench check`. Unit tests: `uv run --no-sync python -m unittest discover -s tests`; set `PUZZLE_SLOW=1` to also rebuild every task and re-certify the cavity search (do this when you change the builders). Task folders are fixed files: after an intended change to one, run `puzzlebench check --rehash` and commit the updated `content.sha256.json`.
 
 ## Rules for cloud agents
 
@@ -9,7 +9,7 @@ These apply to every agent on an `agent/` branch. Your brief adds the task; it n
 **Branch and handoff**
 - 1 task = 1 branch `agent/<task>` (1 worktree locally). Never merge or push to main; only Vivek merges.
 - Open a draft PR on the first push. Its body is the task's only live status; rewrite it in place with `gh pr edit --body-file` on every meaningful push: Goal · Status · Last result: <number> @ <sha> · Repro command · Blockers · Next step · Decisions.
-- Before every push, run `uv run --no-sync jigsawbench check` and the unit tests; put both results (pass/fail, test count) in the PR body.
+- Before every push, run `uv run --no-sync puzzlebench check` and the unit tests; put both results (pass/fail, test count) in the PR body.
 - Push every meaningful step so an interruption loses nothing. Anyone must be able to resume from the branch and PR body alone. When a choice is ambiguous and changes results, pick the more rigorous option, log it under Decisions with a one-line reason, and continue.
 - No PROGRESS.md, results.jsonl or other handoff files. Durable learnings go to the research brain.
 
