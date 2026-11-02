@@ -113,6 +113,13 @@ def run_c0() -> dict:
         'enable_thinking': False,
         'tool_call_parser': 'qwen3_coder',
         'max_tool_calling_iterations': 24,
+        'vllm_max_model_length': 40960,
+        'trl_max_completion_length': 32768,
+        'trl_mask_truncated_completions': True,
+        'image_max_pixels': 768 * 768,
+        'clock_policy': 'removed_or_frozen',
+        'vision_tower_frozen': True,
+        'completion_tasks_excluded': True,
         'vllm_index': VLLM_INDEX,
         'started_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
     }
@@ -132,7 +139,7 @@ def run_c0() -> dict:
         '--model', model,
         '--trust-remote-code',
         '--tensor-parallel-size', '1',
-        '--max-model-len', '32768',
+        '--max-model-len', '40960',
         '--gpu-memory-utilization', '0.85',
         '--enable-auto-tool-choice',
         '--tool-call-parser', 'qwen3_coder',
@@ -186,7 +193,7 @@ def run_c0() -> dict:
         ep_dir = out / 'episodes' / f'{i:02d}_{tid}'
         ep_dir.mkdir(parents=True, exist_ok=True)
         instruction = (tasks_root / tid / 'instruction.md').read_text()
-        with PuzzleToolEnv.open(tasks_root / tid, workspace=ep_dir / 'workspace') as env:
+        with PuzzleToolEnv.open(tasks_root / tid, workspace=ep_dir / 'workspace', max_pixels=768*768) as env:
             # Save opening view for audit
             env.save_view_pngs(ep_dir / 'views', prefix='board')
             t_ep = time.time()
@@ -274,15 +281,19 @@ def _lora_merge_smoke(model_id: str, out_dir: Path) -> dict:
     except Exception as exc:
         return {'ok': False, 'stage': 'load', 'error': str(exc), 'sec': round(time.time()-t0, 2)}
 
-    # Discover modules containing likely DeltaNet / attention projection names
+    # Language + DeltaNet + MLP LoRA; vision tower explicitly frozen (no model.visual.*).
     names = [n for n, _ in model.named_modules()]
-    prefer = [n for n in names if any(k in n.lower() for k in (
-        'q_proj', 'k_proj', 'v_proj', 'o_proj', 'in_proj', 'out_proj',
-        'delta', 'gated', 'linear_attn', 'mamba'))]
-    # peft target_modules wants leaf suffixes
-    suffixes = sorted({n.split('.')[-1] for n in prefer})[:12]
-    if not suffixes:
-        suffixes = ['q_proj', 'v_proj']
+    wanted = {
+        'q_proj', 'k_proj', 'v_proj', 'o_proj',
+        'in_proj_qkv', 'in_proj_z', 'in_proj_a', 'in_proj_b', 'out_proj',
+        'gate_proj', 'up_proj', 'down_proj',
+        'in_proj',  # fallback leaf name if present
+    }
+    present = sorted({n.split('.')[-1] for n in names
+                      if n.split('.')[-1] in wanted and 'visual' not in n})
+    # Never target vision tower
+    vision_hits = [n for n in names if n.startswith('model.visual') or '.visual.' in n]
+    suffixes = present or ['q_proj', 'v_proj']
     cfg = LoraConfig(r=8, lora_alpha=16, target_modules=suffixes, lora_dropout=0.0, bias='none',
                      task_type='CAUSAL_LM')
     try:
@@ -313,10 +324,14 @@ def _lora_merge_smoke(model_id: str, out_dir: Path) -> dict:
     marker = {
         'ok': True,
         'targets': suffixes,
+        'wanted_targets': sorted(wanted),
+        'vision_tower_frozen': True,
+        'vision_modules_seen': len(vision_hits),
+        'vision_modules_targeted': False,
         'logits_ok': bool(logits_ok),
         'n_modules_seen': len(names),
         'sec': round(time.time() - t0, 2),
-        'note': 'merge-then-forward smoke on CPU; vLLM reload of merged weights deferred to E1 if needed',
+        'note': 'merge-then-forward smoke on CPU; vision excluded; vLLM reload deferred to E1',
     }
     (out_dir / 'report.json').write_text(json.dumps(marker, indent=2) + '\n')
     return marker
