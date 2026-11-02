@@ -143,6 +143,9 @@ def smoke(
         trainable_param_report, apply_vision_full_ft,
     )
     from jigsawbench.rl.trl_env import PuzzleToolTRLEnv, make_c0_dataset
+    from jigsawbench.rl.phase_timing import PhaseClock, install_env_timers, install_trl_timers
+    phase_clock = PhaseClock()
+    install_env_timers(phase_clock)
     from jigsawbench.rl.vision_probe import (
         load_probe_images, snapshot_trainable_weights, weight_delta_norms,
         encode_probe_embeddings, save_embedding_dump, drift_report, load_embedding_dump,
@@ -508,6 +511,8 @@ def smoke(
     from jigsawbench.rl.dynamic_sampling import install_dynamic_sampling, summarize_reward_history
     install_rope_safe_logps(trainer)
     install_dynamic_sampling(trainer, max_resamples=3)
+    install_trl_timers(trainer, phase_clock)
+    report['phase_timing_enabled'] = True
     report['rope_safe_logps'] = True
     report['rope_safe_logps_version'] = 'install_rope_safe_logps_v1'
     report['dynamic_sampling'] = {
@@ -521,6 +526,11 @@ def smoke(
     }
 
     train_out = trainer.train()
+    report['phase_timing'] = phase_clock.summary()
+    try:
+        _write(out / 'phase_timing.json', report['phase_timing'])
+    except Exception as _pt_exc:
+        report.setdefault('phase_timing_write_error', f'{type(_pt_exc).__name__}: {_pt_exc}')
     report['n_vision_dropped'] = int(getattr(trainer, '_n_vision_dropped', 0) or 0)
     step_time = (time.time() - t0) / max(1, steps)
     vram_after = _smi()
