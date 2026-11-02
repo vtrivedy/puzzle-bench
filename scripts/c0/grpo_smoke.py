@@ -308,8 +308,10 @@ def smoke(
 
     # Dataset: identical task within each GRPO group
     # Prefer disjoint train curriculum when prefill>0; else legacy C0 smoke pair.
+    # Prefill curriculum: prefer easy match (6 pcs, Δ=+1/6) over assembly-n02
+    # (16 pcs). Prior default kept n02 and starved positive-Δ (FINDINGS_v5 H2).
     task_ids = list(smoke_task_ids) if smoke_task_ids else (
-        ['assembly-n02'] if float(prefill_fraction or 0) > 0 else
+        ['match-greenhouse-contour'] if float(prefill_fraction or 0) > 0 else
         ['match-greenhouse-contour', 'match-market-flat']
     )
     if float(prefill_fraction or 0) > 0:
@@ -573,17 +575,26 @@ def smoke(
     pos_delta = False
     reward_max = None
     for e in (log_hist or []):
+        if not isinstance(e, dict):
+            continue
         for k, v in e.items():
             if not isinstance(v, (int, float)):
                 continue
-            if 'reward' in k and ('max' in k or k.endswith('/max')):
+            kl = k.lower()
+            if 'reward' in kl and ('max' in kl or kl.endswith('/max')):
                 reward_max = v if reward_max is None else max(reward_max, float(v))
                 if float(v) > 0:
                     pos_delta = True
+            # TRL often logs only mean `reward`; a positive mean implies some
+            # completion beat the prefill baseline (Δ>0) in that group.
+            if kl == 'reward' or kl.endswith('/reward'):
+                if float(v) > 0:
+                    pos_delta = True
+                    reward_max = v if reward_max is None else max(reward_max, float(v))
     report['reward_max_logged'] = reward_max
     report['positive_delta_seen'] = pos_delta
     report['phase_b_gate'] = {
-        'rule': 'at least one step with reward max > 0 (positive Δ over prefill)',
+        'rule': 'at least one step with reward max>0 or mean reward>0 (positive Δ over prefill)',
         'passed': bool(pos_delta),
     }
     if (
