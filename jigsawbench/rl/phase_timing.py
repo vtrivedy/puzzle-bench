@@ -275,16 +275,16 @@ def install_trl_timers(trainer, clock: PhaseClock) -> None:
     _orig_ts = trainer.training_step
     _orig_backward = torch.Tensor.backward
 
-    def timed_training_step(model, inputs, num_items_in_batch=None):
+    def timed_training_step(*args, **kwargs):
+        # Forward *args/**kwargs — GRPOTrainer.training_step requires
+        # num_items_in_batch (no default); do not drop it.
         def timed_backward(self, *a, **kw):
             with clock.span('policy_backward'):
                 return _orig_backward(self, *a, **kw)
 
         torch.Tensor.backward = timed_backward  # type: ignore[method-assign]
         try:
-            if num_items_in_batch is None:
-                return _orig_ts(model, inputs)
-            return _orig_ts(model, inputs, num_items_in_batch)
+            return _orig_ts(*args, **kwargs)
         finally:
             torch.Tensor.backward = _orig_backward  # type: ignore[method-assign]
 
