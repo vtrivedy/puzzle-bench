@@ -52,7 +52,7 @@
     "vllm_max_model_length": 131072,
     "mask_truncated_completions": true,
     "chat_template_kwargs": {
-      "enable_thinking": false
+      "enable_thinking": true
     },
     "num_generations": 8,
     "beta": 0.0,
@@ -64,12 +64,19 @@
       "repetition_penalty": 1.0
     },
     "loss_type": "dapo",
-    "importance_sampling_level": "sequence",
+    "importance_sampling_level": "token",
     "log_completions": true,
     "vllm_mode": "colocate",
     "lm_lr": 1e-05,
-    "vision_lr": 5e-06,
-    "vllm_max_model_len": 131072
+    "vision_lr": 1e-05,
+    "vllm_max_model_len": 131072,
+    "vllm_importance_sampling_mode": "token_truncate",
+    "vllm_importance_sampling_clip_max": 3.0,
+    "vllm_importance_sampling_correction": true,
+    "epsilon": 0.2,
+    "epsilon_high": 0.28,
+    "disable_dropout": true,
+    "weight_decay": 0.1
   },
   "lora": {
     "vision_tower_frozen": false,
@@ -104,7 +111,7 @@
       "visual.patch_embed",
       "mtp"
     ],
-    "note": "Use exact module names from jigsawbench.rl.lora_targets.select_lora_targets; leaf lists are documentation. Do NOT freeze vision by default.",
+    "note": "Use exact module names from jigsawbench.rl.lora_targets.select_lora_targets; leaf lists are documentation. Do NOT freeze vision by default. Production: GRPOConfig.disable_dropout=True (effective dropout 0); equal LM/vision LR 1e-5; IS token_truncate clip_max=3.",
     "target_modules": [
       "q_proj",
       "k_proj",

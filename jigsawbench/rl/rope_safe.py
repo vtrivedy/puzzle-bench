@@ -116,10 +116,13 @@ def drop_vision_if_token_feature_mismatch(
     *,
     image_pad_id: int | None,
     merge_length: int = 4,
+    fail_closed: bool = False,
 ) -> dict[str, Any]:
     """TRL-2721 style: drop vision kwargs when image-pad count ≠ feature count.
 
     Also drops when vision tensors are empty. Mutates and returns ``local``.
+    When ``fail_closed`` is True, a nonempty vision tensor with pad/feature
+    mismatch raises instead of silently dropping (E2 certify / recipe).
     """
     grid = local.get('image_grid_thw')
     pix = local.get('pixel_values')
@@ -148,6 +151,11 @@ def drop_vision_if_token_feature_mismatch(
     sample_tokens = int((input_ids == image_pad_id).sum().item())
     sample_features = int(grid.prod(dim=-1).sum().item() // max(1, merge_length))
     if sample_tokens != sample_features:
+        if fail_closed:
+            raise RuntimeError(
+                f'vision image-pad/feature mismatch (fail-closed): '
+                f'tokens={sample_tokens} features={sample_features}'
+            )
         for k in (
             'pixel_values', 'image_grid_thw', 'num_images',
             'image_sizes', 'image_position_ids',
@@ -170,9 +178,8 @@ def install_rope_safe_logps(trainer) -> None:
 
     Mitigations: force ``batch_size=1`` with correctly sliced vision kwargs;
     omit vision for zero-image samples; drop vision on image-pad vs feature
-    count mismatch (counts via ``trainer._n_vision_dropped``). No left-trim
-    (launch11). This hides mismatched grids rather than repairing the
-    upstream grid/token assignment — see Opus review.
+    count mismatch **raises** (fail-closed; counts via ``trainer._n_vision_dropped``
+    only if a caller opts out). No left-trim (launch11).
     """
     import types
 
@@ -219,6 +226,7 @@ def install_rope_safe_logps(trainer) -> None:
             before = 'pixel_values' in local
             local = drop_vision_if_token_feature_mismatch(
                 local, ids_i, image_pad_id=image_pad_id, merge_length=merge_length,
+                fail_closed=True,
             )
             if before and 'pixel_values' not in local:
                 self._n_vision_dropped += 1

@@ -202,7 +202,11 @@ def smoke(
         **report['lora_selection'],
     })
 
-    peft_cfg = build_peft_lora_config(sel['lora_target_modules'], r=8, lora_alpha=16)
+    # CONSENSUS / E2 recipe: r16/α32; lora_dropout kept in config geometry but
+    # GRPOConfig.disable_dropout=True zeros Dropout.p at train time.
+    peft_cfg = build_peft_lora_config(
+        sel['lora_target_modules'], r=16, lora_alpha=32, lora_dropout=0.05,
+    )
     # Probe embeddings on base (before LoRA wrap — same visual weights)
     probes = load_probe_images()
     # Use first board crop as fixed sync image
@@ -302,11 +306,14 @@ def smoke(
     report['trainable'] = trainable_param_report(model)
     model.print_trainable_parameters()
 
-    # Param groups: lower LR for vision
-    vision_lr, lm_lr = 5e-6, 1e-5
+    # CONSENSUS: equal LM/vision LoRA LR 1e-5; AdamW β=(.9,.99) wd 0.1
+    vision_lr, lm_lr = 1e-5, 1e-5
     groups = partition_param_groups(model, vision_lr=vision_lr, lm_lr=lm_lr)
-    opt = torch.optim.AdamW(groups, weight_decay=0.0)
-    report['lrs'] = {'vision_lr': vision_lr, 'lm_lr': lm_lr, 'n_groups': len(groups)}
+    opt = torch.optim.AdamW(groups, lr=lm_lr, betas=(0.9, 0.99), weight_decay=0.1)
+    report['lrs'] = {
+        'vision_lr': vision_lr, 'lm_lr': lm_lr, 'n_groups': len(groups),
+        'weight_decay': 0.1, 'betas': [0.9, 0.99],
+    }
 
     # Dataset: identical task within each GRPO group
     # Prefer disjoint train curriculum when prefill>0; else legacy C0 smoke pair.
@@ -321,13 +328,14 @@ def smoke(
         report['curriculum_prefill_fraction'] = float(prefill_fraction)
         report['curriculum_reward'] = 'oriented_accuracy - prefill_baseline (delta)'
     report['smoke_task_ids'] = task_ids
-    # num_generations=group; need batch size multiple of G. One unique prompt per step group.
-    # Repeat each task so trainer can form groups of size G from same prompt.
-    # Smoke uses one task so each GRPO group is homogeneous; report lists that task.
-    smoke_tid = task_ids[:1]
-    report['smoke_task_ids_effective'] = list(smoke_tid)
+    # num_generations=group; batch size multiple of G. With batch=G and
+    # num_generations=G, each step consumes 1 unique prompt (homogeneous group).
+    # Do NOT slice task_ids[:1] — rotate the full curriculum across steps
+    # (CONSENSUS / REVIEW3). Multi-prompt-per-step (batch>G) stays OPEN for
+    # multimodal DS path.
+    report['smoke_task_ids_effective'] = list(task_ids)
     ds = make_c0_dataset(
-        smoke_tid,
+        task_ids,
         repeats=max(1, steps),
         prefill_fraction=float(prefill_fraction or 0) or None,
     )
@@ -372,9 +380,17 @@ def smoke(
         max_tool_calling_iterations=max_turns,
         loss_type='dapo',
         beta=0.0,  # pure DAPO; required by install_dynamic_sampling
+        epsilon=0.2,
+        epsilon_high=0.28,
+        importance_sampling_level='token',
         mask_truncated_completions=True,
         bf16=True,
         learning_rate=lm_lr,
+        weight_decay=0.1,
+        adam_beta1=0.9,
+        adam_beta2=0.99,
+        # Dropout off so vLLM / old-logp / new-logp share one mask (CONSENSUS).
+        disable_dropout=True,
         logging_steps=1,
         report_to='none',
         use_vllm=True,
@@ -382,12 +398,28 @@ def smoke(
         vllm_gpu_memory_utilization=0.35,
         vllm_max_model_length=max_model_len,
         # Do NOT enable vLLM LoRA — merge/full-weight sync covers vision.
+        # Launch18 sequence_mask wiped grads; recipe is token_truncate.
         vllm_importance_sampling_correction=True,
+        vllm_importance_sampling_mode='token_truncate',
+        vllm_importance_sampling_clip_max=3.0,
         chat_template_kwargs={'enable_thinking': bool(enable_thinking)},
         gradient_checkpointing=True,
         remove_unused_columns=False,
         num_train_epochs=1,
     )
+    report['recipe'] = {
+        'lora': {'r': 16, 'alpha': 32, 'lora_dropout_config': 0.05},
+        'disable_dropout': True,
+        'lrs_equal': 1e-5,
+        'weight_decay': 0.1,
+        'loss_type': 'dapo',
+        'epsilon': 0.2,
+        'epsilon_high': 0.28,
+        'importance_sampling_level': 'token',
+        'vllm_importance_sampling_mode': 'token_truncate',
+        'vllm_importance_sampling_clip_max': 3.0,
+        'vision_mismatch': 'fail_closed',
+    }
 
     t0 = time.time()
     vram_before = _smi()

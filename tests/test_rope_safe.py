@@ -104,6 +104,19 @@ class DropMismatchTests(unittest.TestCase):
         self.assertNotIn('pixel_values', out)
         self.assertTrue(torch.equal(out['mm_token_type_ids'], torch.zeros_like(out['mm_token_type_ids'])))
 
+
+    def test_mismatch_fail_closed_raises(self):
+        local = {
+            'pixel_values': torch.randn(16, 8),
+            'image_grid_thw': torch.tensor([[1, 4, 4]], dtype=torch.long),
+            'num_images': [1],
+        }
+        ids = torch.tensor([[5, 99, 99, 7]])  # 2 pads, need 4 features
+        with self.assertRaisesRegex(RuntimeError, 'fail-closed'):
+            drop_vision_if_token_feature_mismatch(
+                local, ids, image_pad_id=99, merge_length=4, fail_closed=True,
+            )
+
     def test_match_kept(self):
         local = {
             'pixel_values': torch.randn(16, 8),
