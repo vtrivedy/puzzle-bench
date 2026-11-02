@@ -124,6 +124,34 @@ class RetryEmptyReplies(AgentMiddleware):
         return response
 
 
+class RetryContinuationErrors(AgentMiddleware):
+    """Ask again, up to twice, when Gemini rejects its own continuation token. A reply that reaches
+    the output limit is continued by the Google SDK with a continuation token, which the API
+    sometimes refuses (400, "does not match the continuation token"). Antigravity resumes after the
+    same error."""
+
+    tries = 3
+
+    def _retry(self, error, attempt):
+        return attempt < self.tries - 1 and 'does not match the continuation token' in str(error)
+
+    def wrap_model_call(self, request, handler):
+        for attempt in range(self.tries):
+            try:
+                return handler(request)
+            except Exception as error:
+                if not self._retry(error, attempt):
+                    raise
+
+    async def awrap_model_call(self, request, handler):
+        for attempt in range(self.tries):
+            try:
+                return await handler(request)
+            except Exception as error:
+                if not self._retry(error, attempt):
+                    raise
+
+
 async def make_graph(config):
     options = config['configurable']
     servers = options['mcp_servers']
@@ -139,6 +167,7 @@ async def make_graph(config):
             excluded_tools=BUILTIN_TOOLS, excluded_middleware=frozenset({'SummarizationMiddleware'})))
     model = init_chat_model(options['model'], **(options.get('model_kwargs') or {}))
     middleware = [*([_summary_without_file(model), KeepTask()] if options.get('puzzle_tools_only') else []), RetryEmptyReplies(),
-                  *([NonStrictTools()] if options['model'].startswith('openai:') else [])]
+                  *([NonStrictTools()] if options['model'].startswith('openai:') else []),
+                  *([RetryContinuationErrors()] if options['model'].startswith('google_genai:') else [])]
     agent = create_deep_agent(model=model, tools=tools, system_prompt=options['puzzle_note'], middleware=middleware)
     return agent.with_config(recursion_limit=STEP_LIMIT)
