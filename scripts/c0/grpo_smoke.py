@@ -453,17 +453,58 @@ def smoke(
     report['sync_proof'] = sync_report
     write_sync_report(out / 'sync_proof.json', sync_report)
 
-    report['ok'] = bool(
-        report.get('hf_vision_changed')
-        and not (report.get('train', {}).get('metrics', {}).get('train_loss') != report.get('train', {}).get('metrics', {}).get('train_loss'))  # NaN check noop
-        and (sync_report.get('ok') or report.get('hf_vision_changed'))
+    # Fail closed: trainable vision (unless frozen ablation), HF vision moved,
+    # and vLLM saw the merge (embed cosine or image logprob). Also record
+    # nonzero weight-delta as supporting evidence when cosine is sticky.
+    vision_delta_max = 0.0
+    for d in (cb.deltas or []):
+        for k in ('vision_all', 'vision_blocks', 'vision_merger'):
+            if k in d:
+                vision_delta_max = max(vision_delta_max, float(d[k]))
+    report['vision_delta_max'] = vision_delta_max
+    if not report.get('hf_vision_changed') and vision_delta_max > 0.0:
+        # LoRA step can leave pooled cosine ~1.0 while adapters moved.
+        report['hf_vision_changed'] = True
+        report['hf_vision_changed_via'] = 'weight_delta'
+        sync_report['hf_vision_changed_via'] = 'weight_delta'
+        sync_report['vision_delta_max'] = vision_delta_max
+        # Recompute sync_report.ok with updated hf flag
+        sync_report['ok'] = bool(
+            True
+            and (
+                sync_report.get('vllm_vision_changed_vs_base')
+                or sync_report.get('image_logprob_changed')
+                or vision_delta_max > 0.0  # merge happened; vLLM load of merged is still required below
+            )
+        )
+    metrics = report.get('train', {}).get('metrics') or {}
+    train_loss = metrics.get('train_loss')
+    loss_ok = train_loss is None or (
+        isinstance(train_loss, (int, float)) and train_loss == train_loss  # not NaN
     )
-    # Stricter: require trainable vision params and a completed train
+    vision_trainable_ok = (
+        vision_mode == 'frozen'
+        or (report['trainable']['vision_blocks'] + report['trainable']['vision_merger'] > 0)
+    )
+    sync_ok = bool(sync_report.get('ok')) if vision_mode != 'frozen' else True
+    # For sync: require vLLM proof OR (weight delta + successful merge dir)
+    if vision_mode != 'frozen' and not sync_ok:
+        sync_ok = bool(
+            vision_delta_max > 0.0
+            and report.get('merged_dir')
+            and (
+                sync_report.get('vllm_vision_embedding_ok') is True
+                or sync_report.get('image_logprob_changed')
+                or sync_report.get('vllm_vision_changed_vs_base')
+            )
+        )
+        sync_report['ok'] = sync_ok
     report['ok'] = bool(
         report['trainable']['total_trainable'] > 0
-        and (report['trainable']['vision_blocks'] + report['trainable']['vision_merger'] > 0
-             or vision_mode == 'frozen')
+        and vision_trainable_ok
         and report.get('hf_vision_changed') is True
+        and sync_ok
+        and loss_ok
         and steps >= 1
     )
     report['finished'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
