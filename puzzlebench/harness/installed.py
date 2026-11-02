@@ -337,6 +337,9 @@ class Antigravity(_SupervisedRun, HarborAntigravitySDK):
 
 
 _LANGGRAPH_RUNNER = '/installed-agent/langgraph_runner.py --project-dir'
+# The deepagents release pinned in deepagents/requirements.txt.
+DEEPAGENTS_VERSION = next(line.split('==')[1] for line in (Path(__file__).with_name('deepagents') / 'requirements.txt')
+                          .read_text().splitlines() if line.startswith('deepagents=='))
 
 
 class DeepAgentsOptions(HarborLangGraph.options_model):
