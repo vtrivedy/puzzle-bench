@@ -5,7 +5,7 @@ Every request that offers the puzzle tools gets the next step of a fixed script:
 must refuse.
 Requests without the puzzle tools, such as a harness's own side calls, get a short text reply.
 Each request is logged with the tools it offered, how many tool results and images it carried, and
-the latest tool result; its body is saved with long strings cut short. Headers are never read, so
+the latest tool result; its body is saved with image data cut short. Headers are never read, so
 keys are never logged.
 
 Usage: python mock_model.py --port 8790 --log /logs/agent/mock-model.jsonl
@@ -115,8 +115,10 @@ def _next_call(api, names, results):
 
 
 def _short(value):
+    # Prompts and tool text stay whole so the saved body shows exactly what the model was told;
+    # long strings without spaces (image data) are cut.
     if isinstance(value, str):
-        return value if len(value) <= 300 else value[:300] + f'... ({len(value)} chars)'
+        return value if len(value) <= 300 or ' ' in value[:300] else value[:300] + f'... ({len(value)} chars)'
     if isinstance(value, dict):
         return {k: _short(v) for k, v in value.items()}
     if isinstance(value, list):
