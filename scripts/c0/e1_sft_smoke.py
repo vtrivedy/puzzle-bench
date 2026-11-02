@@ -60,9 +60,28 @@ def _smi() -> float:
         return 0.0
 
 
+def _jsonable(obj):
+    """Recursively coerce for Modal return + json.dumps."""
+    import math
+    if obj is None or isinstance(obj, (str, bool, int)):
+        return obj
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else str(obj)
+    if isinstance(obj, dict):
+        return {str(k): _jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_jsonable(v) for v in obj]
+    if hasattr(obj, 'item'):
+        try:
+            return _jsonable(obj.item())
+        except Exception:
+            pass
+    return str(obj)
+
+
 def _write(path: Path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2) + '\n')
+    path.write_text(json.dumps(_jsonable(obj), indent=2) + '\n')
 
 
 def _png_b64(raw: bytes) -> str:
@@ -251,7 +270,7 @@ def sft(
         report['error'] = 'oracle traj build failed or non-exact'
         _write(out / 'report.json', report)
         vol.commit()
-        return report
+        return _jsonable(report)
 
     local = snapshot_download(model_id, local_dir_use_symlinks=False)
     try:
@@ -378,7 +397,7 @@ def sft(
     # Also mirror a small local-facing copy name
     _write(out / 'Qwen_E1_SFT_report.json', report)
     vol.commit()
-    return report
+    return _jsonable(report)
 
 
 @app.local_entrypoint()
