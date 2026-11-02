@@ -16,10 +16,8 @@ Policy (single-process, train only):
   when ``tool_mask`` is present.
 - Rejected generate attempts roll back TRL ``_metrics`` / ``_logs`` (deque
   **contents**, not lengths) so they never pollute the step row ``log()`` averages.
-- If the batch cannot be filled within the bound: **skip the step** (return a
-  full-size batch with zeroed advantages, log ``n_skipped_groups``) so a long
-  run is not killed by one unlucky step. Raise only when no full-size batch is
-  available to return (should not happen after ≥1 generate).
+- If the batch cannot be filled within the bound, raise. Zero advantages
+  still advance Adam and the scheduler, so returning a fake skip is forbidden.
 
 Also fixes report aggregation: summarize ``frac_reward_zero_std`` as the mean
 across logged steps.
@@ -537,11 +535,9 @@ def install_dynamic_sampling(trainer, *, max_resamples: int = 3) -> None:
         max_calls = max_resamples + 1
         next_inputs: list[dict] | None = input_list
         kept_parts: list[dict] = []
-        # Last generate that produced exactly target_samples rows (for skip path).
-        last_full_batch: dict | None = None
         # Dead groups seen before filtering (for honest n_zero_std on accept path
         # we still report 0 for the *trained* batch; track pre-filter separately
-        # via fill/resamples. On skip we report target_groups).
+        # via fill/resamples).
         n_dead_seen = 0
 
         while len(kept_parts) < target_groups and generate_calls < max_calls:
@@ -570,9 +566,6 @@ def install_dynamic_sampling(trainer, *, max_resamples: int = 3) -> None:
             if advantages is None:
                 _restore_trl_buffers(self, snap)
                 raise RuntimeError('TRL batch missing advantages; cannot gate dynamic sampling')
-
-            if int(advantages.size(0)) == target_samples:
-                last_full_batch = batch
 
             keep = _group_keep_mask(advantages, num_generations)
             n_keep = int(keep.sum().item())
@@ -648,34 +641,9 @@ def install_dynamic_sampling(trainer, *, max_resamples: int = 3) -> None:
             )
             return assembled
 
-        # Exhausted: skip the step instead of killing the run.
-        logger.warning(
-            'dynamic sampling exhausted after %s generate call(s) '
-            '(max_resamples=%s); filled %s/%s informative groups — skipping step '
-            '(fill_draws=%s, prompt_reuse=%s, same_task_fill=%s, dead_seen=%s)',
-            generate_calls,
-            max_resamples,
-            len(kept_parts),
-            target_groups,
-            total_fill_draws,
-            total_reuse,
-            total_same_task,
-            n_dead_seen,
-        )
-        if last_full_batch is not None and int(last_full_batch['advantages'].size(0)) == target_samples:
-            skip_batch = dict(last_full_batch)
-            skip_batch['advantages'] = torch.zeros_like(last_full_batch['advantages'])
-            _record_ds_counters(
-                self,
-                n_zero_std=target_groups,
-                n_skipped=target_groups,
-                generate_calls=generate_calls,
-                total_fill_draws=total_fill_draws,
-                total_reuse=total_reuse,
-                total_same_task=total_same_task,
-            )
-            return skip_batch
-
+        # Refuse an empty optimizer/scheduler step; rejected attempts are scrubbed.
+        logger.warning('dynamic sampling exhausted after %s generate calls; dead_seen=%s',
+                       generate_calls, n_dead_seen)
         _record_ds_counters(
             self,
             n_zero_std=target_groups - len(kept_parts),
@@ -688,7 +656,7 @@ def install_dynamic_sampling(trainer, *, max_resamples: int = 3) -> None:
         raise RuntimeError(
             f'dynamic sampling exhausted after {generate_calls} generate call(s) '
             f'(max_resamples={max_resamples}); filled {len(kept_parts)}/{target_groups} '
-            f'informative groups and no full-size batch available to skip with'
+            f'informative groups; refusing empty optimizer step'
         )
 
     trainer._generate_and_score_completions = types.MethodType(

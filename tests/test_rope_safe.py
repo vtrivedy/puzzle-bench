@@ -134,6 +134,26 @@ class DropMismatchTests(unittest.TestCase):
 class InstallRopeSafeLogpsTests(unittest.TestCase):
     """G=8 multimodal RoPE: divergent completion lengths must not crash logps."""
 
+    def test_install_requires_pad_id(self):
+        from types import SimpleNamespace
+        from jigsawbench.rl.rope_safe import install_rope_safe_logps
+        trainer = SimpleNamespace(
+            _get_per_token_logps_and_entropies=lambda *a, **kw: None,
+            processing_class=None,
+        )
+        with self.assertRaisesRegex(RuntimeError, 'image-pad token id'):
+            install_rope_safe_logps(trainer)
+
+    def test_nonempty_vision_without_pad_id_fails_closed(self):
+        for local in (
+            {'pixel_values': torch.ones(4, 3)},
+            {'pixel_values': torch.ones(4, 3), 'image_grid_thw': torch.tensor([[1, 2, 2]])},
+        ):
+            with self.assertRaisesRegex(RuntimeError, 'image-pad token id'):
+                drop_vision_if_token_feature_mismatch(
+                    local, torch.ones(1, 4), image_pad_id=None, fail_closed=True,
+                )
+
     def test_divergent_lengths_survive_via_per_sample_forwards(self):
         import types
 
@@ -144,7 +164,7 @@ class InstallRopeSafeLogpsTests(unittest.TestCase):
                 image_processor=types.SimpleNamespace(merge_size=2),
                 tokenizer=None,
             )
-            _image_pad_token_id = None
+            _image_pad_token_id = 99
 
             def _get_per_token_logps_and_entropies(
                 self, model, input_ids, attention_mask, logits_to_keep,

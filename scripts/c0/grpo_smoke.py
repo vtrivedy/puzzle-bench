@@ -39,6 +39,9 @@ image = (
         'uv', 'huggingface_hub', 'openai', 'pillow', 'numpy', 'httpx',
         'peft', 'accelerate', 'safetensors', 'torch', 'datasets',
         'transformers>=5.2.0', 'trl>=0.27.0',
+        # CONSENSUS candidate GDN kernels (exact tuple OPEN until P1/P4 confirms).
+        'flash-linear-attention==0.6.0',
+        'causal-conv1d==1.7.0',
     )
     .run_commands(f'pip install --no-cache-dir "{VLLM_PIN["wheel_x86_64"]}"')
     .env({
@@ -74,9 +77,21 @@ def _write(path: Path, obj):
     path.write_text(json.dumps(obj, indent=2) + '\n')
 
 
+def resolve_smoke_task_ids(smoke_task_ids=None, prefill_fraction=0.0):
+    """Resolve defaults and enforce the sealed eval split for every caller."""
+    from jigsawbench.rl.trl_env import assert_train_eval_disjoint
+
+    task_ids = list(smoke_task_ids) if smoke_task_ids else (
+        ['match-greenhouse-contour'] if float(prefill_fraction or 0) > 0 else
+        ['match-greenhouse-contour', 'match-market-flat']
+    )
+    assert_train_eval_disjoint(task_ids)
+    return task_ids
+
+
 @app.function(
     image=image,
-    gpu='H100',
+    gpu='H200',
     timeout=4 * 60 * 60,
     memory=65536,
     volumes={'/out': vol},
@@ -86,16 +101,22 @@ def smoke(
     model_id: str = 'Qwen/Qwen3.5-2B',
     steps: int = 2,
     group: int = 2,
+    prompts_per_update: int = 1,
+    learning: bool = True,
+    vision_callback: bool = True,
     max_turns: int = 8,
     max_completion: int = 2048,
     max_model_len: int = 16384,
-    enable_thinking: bool = False,
+    enable_thinking: bool = True,
     vision_mode: str = 'lora',  # lora | frozen | full_ft
     prefill_fraction: float = 0.0,
     smoke_task_ids: list | None = None,
     require_sync_proof: bool = True,
     adapter_dir: str | None = None,
 ) -> dict:
+    if group < 2 or prompts_per_update < 1:
+        raise ValueError('group must be >=2 and prompts_per_update must be >=1')
+    task_ids = resolve_smoke_task_ids(smoke_task_ids, prefill_fraction)
     import torch
     from huggingface_hub import snapshot_download
     from transformers import AutoProcessor
@@ -307,7 +328,7 @@ def smoke(
     model.print_trainable_parameters()
 
     # CONSENSUS: equal LM/vision LoRA LR 1e-5; AdamW β=(.9,.99) wd 0.1
-    vision_lr, lm_lr = 1e-5, 1e-5
+    vision_lr = lm_lr = 1e-5 if learning else 0.0
     groups = partition_param_groups(model, vision_lr=vision_lr, lm_lr=lm_lr)
     opt = torch.optim.AdamW(groups, lr=lm_lr, betas=(0.9, 0.99), weight_decay=0.1)
     report['lrs'] = {
@@ -319,17 +340,13 @@ def smoke(
     # Prefer disjoint train curriculum when prefill>0; else legacy C0 smoke pair.
     # Prefill curriculum: prefer easy match (6 pcs, Δ=+1/6) over assembly-n02
     # (16 pcs). Prior default kept n02 and starved positive-Δ (FINDINGS_v5 H2).
-    task_ids = list(smoke_task_ids) if smoke_task_ids else (
-        ['match-greenhouse-contour'] if float(prefill_fraction or 0) > 0 else
-        ['match-greenhouse-contour', 'match-market-flat']
-    )
+    # task_ids were resolved and sealed before loading the model.
     if float(prefill_fraction or 0) > 0:
         # Per-row prefill_fraction via make_c0_dataset (no process-wide env; avoids eval crash).
         report['curriculum_prefill_fraction'] = float(prefill_fraction)
         report['curriculum_reward'] = 'oriented_accuracy - prefill_baseline (delta)'
     report['smoke_task_ids'] = task_ids
-    # num_generations=group; batch size multiple of G. With batch=G and
-    # num_generations=G, each step consumes 1 unique prompt (homogeneous group).
+    # Microbatch=1; accumulate G * prompts_per_update samples per update.
     # Do NOT slice task_ids[:1] — rotate the full curriculum across steps
     # (CONSENSUS / REVIEW3). Multi-prompt-per-step (batch>G) stays OPEN for
     # multimodal DS path.
@@ -369,12 +386,14 @@ def smoke(
             _write(out / 'vision_deltas.json', {'deltas': self.deltas, 'drifts': self.drifts})
             vol.commit()
 
-    cb = VisionInstrumentCallback()
+    cb = VisionInstrumentCallback() if vision_callback else None
 
     args = GRPOConfig(
         output_dir=str(out / 'trainer'),
         max_steps=steps,
-        per_device_train_batch_size=group,
+        per_device_train_batch_size=1,
+        gradient_accumulation_steps=group * prompts_per_update,
+        generation_batch_size=group * prompts_per_update,
         num_generations=group,
         max_completion_length=max_completion,
         max_tool_calling_iterations=max_turns,
@@ -389,6 +408,9 @@ def smoke(
         weight_decay=0.1,
         adam_beta1=0.9,
         adam_beta2=0.99,
+        lr_scheduler_type='constant_with_warmup',
+        warmup_steps=10,
+        max_grad_norm=1.0,
         # Dropout off so vLLM / old-logp / new-logp share one mask (CONSENSUS).
         disable_dropout=True,
         logging_steps=1,
@@ -408,18 +430,53 @@ def smoke(
         num_train_epochs=1,
     )
     report['recipe'] = {
-        'lora': {'r': 16, 'alpha': 32, 'lora_dropout_config': 0.05},
-        'disable_dropout': True,
-        'lrs_equal': 1e-5,
-        'weight_decay': 0.1,
-        'loss_type': 'dapo',
-        'epsilon': 0.2,
-        'epsilon_high': 0.28,
-        'importance_sampling_level': 'token',
-        'vllm_importance_sampling_mode': 'token_truncate',
-        'vllm_importance_sampling_clip_max': 3.0,
-        'vision_mismatch': 'fail_closed',
+        key: getattr(args, key) for key in (
+            'per_device_train_batch_size', 'gradient_accumulation_steps',
+            'generation_batch_size', 'disable_dropout', 'learning_rate',
+            'weight_decay', 'adam_beta1', 'adam_beta2', 'lr_scheduler_type',
+            'warmup_steps', 'max_grad_norm', 'loss_type', 'epsilon', 'epsilon_high',
+            'importance_sampling_level', 'vllm_importance_sampling_mode',
+            'vllm_importance_sampling_clip_max',
+        )
     }
+    report['recipe'].update({
+        'lora': {'r': peft_cfg.r, 'alpha': peft_cfg.lora_alpha,
+                 'lora_dropout_config': peft_cfg.lora_dropout},
+        'lrs_equal': lm_lr, 'prompts_per_update': prompts_per_update,
+        'enable_thinking': args.chat_template_kwargs['enable_thinking'],
+        'learning': learning, 'vision_callback': vision_callback,
+        'vision_mismatch': 'fail_closed',
+        'gpu': 'H200',
+        'gdn_kernels': {
+            'flash-linear-attention': '0.6.0',
+            'causal-conv1d': '1.7.0',
+            'note': 'CONSENSUS candidate; P4 must confirm no torch-fallback warnings',
+        },
+    })
+    declared = json.loads((REPO / 'scripts/c0/tasks.json').read_text())
+    report['caps'] = {
+        'declared_e2': {
+            'max_completion': declared['max_completion_tokens_episode'],
+            'max_tokens_per_turn': declared['max_tokens_per_turn'],
+            'trl_max_completion_length': declared['trl']['max_completion_length'],
+            'max_model_len': declared['trl']['vllm_max_model_length'],
+            'max_turns': declared['max_tool_calling_iterations'],
+            'group': declared['trl']['num_generations'],
+        },
+        'effective': {
+            'max_completion': args.max_completion_length,
+            'max_model_len': args.vllm_max_model_length,
+            'max_turns': args.max_tool_calling_iterations,
+            'group': args.num_generations, 'prompts_per_update': prompts_per_update,
+        },
+    }
+    # Pass the scheduler explicitly so this recipe does not depend on TRL's
+    # handling of a supplied optimizer with a None scheduler.
+    from transformers import get_scheduler
+    scheduler = get_scheduler(
+        args.lr_scheduler_type, optimizer=opt,
+        num_warmup_steps=args.warmup_steps, num_training_steps=args.max_steps,
+    )
 
     t0 = time.time()
     vram_before = _smi()
@@ -435,8 +492,8 @@ def smoke(
         processing_class=processor,
         peft_config=None,  # already wrapped
         environment_factory=PuzzleToolTRLEnv,
-        optimizers=(opt, None),
-        callbacks=[cb],
+        optimizers=(opt, scheduler),
+        callbacks=[cb] if cb is not None else [],
     )
     # Qwen3.5 multimodal RoPE: per-sample full-width logps (see rope_safe.py).
     from jigsawbench.rl.rope_safe import install_rope_safe_logps
@@ -451,7 +508,7 @@ def smoke(
         'beta': 0.0,
         'fill': 'other_prompts',
         'metric_scrub': 'reject_rollback',
-        'on_exhaust': 'skip_zero_adv',
+        'on_exhaust': 'raise',
         'happy_path': 'identity_batch',
     }
 
@@ -493,8 +550,8 @@ def smoke(
         'vram_gb_smi_after': round(vram_after, 3),
         'peak_vram_gb_smi': round(max(vram_before, vram_after, _smi()), 3),
     }
-    report['vision_deltas'] = cb.deltas
-    report['vision_drifts'] = cb.drifts
+    report['vision_deltas'] = (cb.deltas if cb is not None else [])
+    report['vision_drifts'] = (cb.drifts if cb is not None else [])
 
     # Persist trained LoRA for held-out eval / arm comparisons (real weights, not sync nudge).
     try:
@@ -536,7 +593,7 @@ def smoke(
     # merge→vLLM sync can still be proven (smoke must fail closed on sync,
     # not on "base model scored 0 on hard C0"). ----
     vision_delta_max_train = 0.0
-    for d in (cb.deltas or []):
+    for d in report['vision_deltas']:
         for k in ('vision_all', 'vision_blocks', 'vision_merger'):
             if k in d:
                 vision_delta_max_train = max(vision_delta_max_train, float(d[k]))
@@ -742,7 +799,7 @@ def smoke(
         sync_report['vllm_vs_hf_cross_dim_ignored'] = True
 
     vision_delta_max = 0.0
-    for d in (cb.deltas or []):
+    for d in report['vision_deltas']:
         for k in ('vision_all', 'vision_blocks', 'vision_merger'):
             if k in d:
                 vision_delta_max = max(vision_delta_max, float(d[k]))
@@ -837,7 +894,10 @@ def main(
     model: str = 'Qwen/Qwen3.5-2B',
     steps: int = 2,
     group: int = 2,
-    thinking: bool = False,
+    prompts_per_update: int = 1,
+    learning: bool = True,
+    vision_callback: bool = True,
+    thinking: bool = True,
     vision_mode: str = 'lora',
     prefill: float = 0.0,
     tasks: str = '',
@@ -853,6 +913,8 @@ def main(
     # all Δ=0. Expose limits so Phase-B pilots can use room to finish edits.
     report = smoke.remote(
         model_id=model, steps=steps, group=group,
+        prompts_per_update=prompts_per_update, learning=learning,
+        vision_callback=vision_callback,
         max_turns=max_turns, max_completion=max_completion,
         max_model_len=max_model_len,
         enable_thinking=thinking, vision_mode=vision_mode,

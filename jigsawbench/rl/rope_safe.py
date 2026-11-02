@@ -124,6 +124,11 @@ def drop_vision_if_token_feature_mismatch(
     When ``fail_closed`` is True, a nonempty vision tensor with pad/feature
     mismatch raises instead of silently dropping (E2 certify / recipe).
     """
+    if image_pad_id is None and fail_closed and any(
+        isinstance(local.get(key), torch.Tensor) and local[key].numel() > 0
+        for key in ('pixel_values', 'image_grid_thw')
+    ):
+        raise RuntimeError('nonempty vision requires an image-pad token id (fail-closed)')
     grid = local.get('image_grid_thw')
     pix = local.get('pixel_values')
     if grid is None or pix is None:
@@ -204,6 +209,9 @@ def install_rope_safe_logps(trainer) -> None:
                     trainer._image_pad_token_id = int(tid)
                     break
 
+    if getattr(trainer, '_image_pad_token_id', None) is None:
+        raise RuntimeError('vision training requires an image-pad token id at install time')
+
     def _rope_safe_logps(
         self, model, input_ids, attention_mask, logits_to_keep,
         batch_size=None, compute_entropy=False, compute_aux_loss=False,
@@ -230,6 +238,9 @@ def install_rope_safe_logps(trainer) -> None:
             )
             if before and 'pixel_values' not in local:
                 self._n_vision_dropped += 1
+            # TRL grpo_trainer's drop-all block (~2719) pops vision on pad /
+            # feature mismatch. Required pad id + fail-closed precheck above
+            # gate that path; orig's private kwargs cannot be inspected after it.
             return orig(
                 model, ids_i, mask_i, logits_to_keep,
                 batch_size=1, compute_entropy=compute_entropy,

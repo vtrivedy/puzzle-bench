@@ -307,18 +307,15 @@ class InstallDynamicSamplingTests(unittest.TestCase):
         # group_keys differ so prompt_reuse may be 0 — same_task is the honest signal.
         self.assertEqual(t._metrics['train']['dynamic_sampling_prompt_reuse'], [0])
 
-    def test_exhaustion_skips_step_with_zero_advantages(self):
+    def test_exhaustion_raises(self):
         t = self._trainer(num_generations=2)
         t._scripts = [torch.zeros(2), torch.zeros(2), torch.zeros(2)]
         install_dynamic_sampling(t, max_resamples=2)
-        out = t._generate_and_score_completions([{'group_key': 'orig', 'task_id': 't0'}] * 2)
+        with self.assertRaisesRegex(RuntimeError, 'refusing empty optimizer step'):
+            t._generate_and_score_completions([{'group_key': 'orig', 'task_id': 't0'}] * 2)
         self.assertEqual(t._calls, 3)
-        self.assertEqual(out['advantages'].tolist(), [0.0, 0.0])
         self.assertEqual(t._metrics['train']['n_skipped_groups'], [1])
-        self.assertEqual(t._metrics['train']['n_zero_std_groups'], [1])
-        # Reject metrics scrubbed before skip counters; skip path re-appends DS metrics only.
-        # last_full_batch may still carry attempt metrics if we didn't scrub after last reject
-        # before returning — on full reject we scrub each time, then record counters.
+        self.assertEqual(list(t._logs['prompt']), [])
         self.assertNotIn('reward', t._metrics['train'])
 
     def test_tool_mask_num_items_on_text_slice(self):
