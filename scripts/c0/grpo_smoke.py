@@ -304,6 +304,49 @@ def smoke(
     report['vision_deltas'] = cb.deltas
     report['vision_drifts'] = cb.drifts
 
+    # ---- If GRPO saw zero reward variance, force a tiny vision LoRA step so
+    # merge→vLLM sync can still be proven (smoke must fail closed on sync,
+    # not on "base model scored 0 on hard C0"). ----
+    vision_delta_max_train = 0.0
+    for d in (cb.deltas or []):
+        for k in ('vision_all', 'vision_blocks', 'vision_merger'):
+            if k in d:
+                vision_delta_max_train = max(vision_delta_max_train, float(d[k]))
+    report['vision_delta_max_after_train'] = vision_delta_max_train
+    report['frac_reward_zero_std'] = (report.get('train', {}).get('metrics') or {}).get('frac_reward_zero_std')
+    if vision_delta_max_train == 0.0 and vision_mode != 'frozen':
+        print('SMOKE: zero vision delta after train (likely zero-std rewards); '
+              'forcing one AdamW step on vision LoRA for sync proof', flush=True)
+        peft_tmp = trainer.model
+        if hasattr(peft_tmp, 'module'):
+            peft_tmp = peft_tmp.module
+        peft_tmp.train()
+        before_nudge = snapshot_trainable_weights(peft_tmp)
+        # Dummy loss: sum of squares of vision LoRA A/B params (moves them off init)
+        loss_terms = []
+        for n, p in peft_tmp.named_parameters():
+            if p.requires_grad and 'visual' in n and 'lora' in n.lower():
+                loss_terms.append((p.float() ** 2).mean())
+        if not loss_terms:
+            for n, p in peft_tmp.named_parameters():
+                if p.requires_grad and 'visual' in n:
+                    loss_terms.append((p.float() ** 2).mean())
+        if loss_terms:
+            nudge_loss = torch.stack(loss_terms).mean()
+            nudge_loss.backward()
+            opt.step()
+            opt.zero_grad(set_to_none=True)
+            nudge_deltas = weight_delta_norms(before_nudge, peft_tmp)
+            report['forced_vision_nudge'] = {
+                'loss': float(nudge_loss.detach().cpu()),
+                'deltas': nudge_deltas,
+            }
+            cb.deltas.append({'step': 'forced_nudge', **nudge_deltas})
+            _write(out / 'vision_deltas.json', {'deltas': cb.deltas, 'drifts': cb.drifts})
+            vol.commit()
+        else:
+            report['forced_vision_nudge'] = {'error': 'no vision trainable params found'}
+
     # ---- Merge LoRA (vision+LM) and prove HF vision embedding moved ----
     merged_dir = out / 'merged'
     # trainer.model is the peft model
@@ -363,7 +406,7 @@ def smoke(
             '--max-model-len', str(min(8192, max_model_len)),
             '--gpu-memory-utilization', '0.5',
             '--trust-remote-code',
-            '--limit-mm-per-prompt', 'image=4',
+            '--limit-mm-per-prompt', '{"image":4}',
         ]
         log_f = open(log_path, 'w')
         proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT)
@@ -400,7 +443,7 @@ def smoke(
             '--max-model-len', str(min(8192, max_model_len)),
             '--gpu-memory-utilization', '0.5',
             '--trust-remote-code',
-            '--limit-mm-per-prompt', 'image=4',
+            '--limit-mm-per-prompt', '{"image":4}',
         ]
         log_f = open(out / 'vllm_base.log', 'w')
         proc = subprocess.Popen(cmd_base, stdout=log_f, stderr=subprocess.STDOUT)

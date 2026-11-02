@@ -132,7 +132,7 @@ def probe() -> dict:
             '--max-model-len', str(max_len),
             '--gpu-memory-utilization', '0.85',
             '--trust-remote-code',
-            '--limit-mm-per-prompt', 'image=24',
+            '--limit-mm-per-prompt', '{"image":24}',
             '--reasoning-parser', 'qwen3',
             '--enable-auto-tool-choice',
             '--tool-call-parser', 'qwen3_coder',
@@ -147,6 +147,17 @@ def probe() -> dict:
             import urllib.request
             while time.time() - t0 < 600:
                 peak = max(peak, _smi_used_gb())
+                if proc.poll() is not None:
+                    entry['proc_exit'] = proc.returncode
+                    entry['early_exit'] = True
+                    # Capture last log lines for diagnosis
+                    try:
+                        log_f.flush()
+                        tail = Path(log_path).read_text()[-2000:]
+                        entry['log_tail'] = tail
+                    except Exception:
+                        pass
+                    break
                 try:
                     with urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=2) as r:
                         if r.status == 200:
