@@ -78,7 +78,7 @@ class InstallDynamicSamplingTests(unittest.TestCase):
         self.assertEqual(t._calls, 1)
         self.assertEqual(out['advantages'].tolist(), mixed.tolist())
         self.assertEqual(t._metrics['train']['n_zero_std_groups'], [1])
-        self.assertEqual(t._metrics['train']['n_skipped_groups'], [1])
+        self.assertEqual(t._metrics['train']['n_zero_adv_groups'], [1])
 
     def test_resamples_when_all_zero_then_accepts(self):
         t = self._trainer()
@@ -89,8 +89,9 @@ class InstallDynamicSamplingTests(unittest.TestCase):
         out = t._generate_and_score_completions([{}] * 4)
         self.assertEqual(t._calls, 2)
         self.assertEqual(out['advantages'].tolist(), good.tolist())
-        # First attempt recorded a full-batch skip; second accepted.
-        self.assertEqual(t._metrics['train']['n_skipped_groups'], [1, 0])
+        # Only the accepted attempt is recorded (rejects no longer append).
+        self.assertEqual(t._metrics['train']['dynamic_sampling_resamples'], [1])
+        self.assertEqual(t._metrics['train']['n_zero_std_groups'], [0])
 
     def test_fails_closed_when_exhausted(self):
         t = self._trainer()

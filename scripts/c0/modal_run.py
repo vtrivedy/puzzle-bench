@@ -168,8 +168,17 @@ def run_c0(split: str = 'eval', model_id: str = '', adapter_dir: str = '', task_
         source = Path(adapter_dir).parent
         proof_path = source / 'sync_proof.json'
         proven_merged = source / 'merged'
-        # Gate whenever a sibling sync proof + merge_link exist (no path-name heuristic).
-        if proof_path.exists() and (proven_merged / 'merge_link.json').exists():
+        link_path = proven_merged / 'merge_link.json'
+        has_proof = proof_path.exists()
+        has_link = link_path.exists()
+        has_merged_weights = proven_merged.is_dir() and any(proven_merged.glob('*.safetensors'))
+        # Fail closed on partial artifacts (smoke may die after merge, before proof).
+        if has_proof or has_link or has_merged_weights:
+            if not (has_proof and has_link):
+                raise RuntimeError(
+                    f'incomplete sync artifacts under {source}: '
+                    f'sync_proof={has_proof} merge_link={has_link} merged_weights={has_merged_weights}'
+                )
             from jigsawbench.rl.merge_sync import require_checked_adapter
             pin['sync_link'] = require_checked_adapter(
                 Path(adapter_dir), proven_merged,

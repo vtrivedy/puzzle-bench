@@ -128,20 +128,21 @@ def install_dynamic_sampling(trainer, *, max_resamples: int = 3) -> None:
 
             if n_keep > 0:
                 # Partial or full signal: accept. Zero-std groups already have
-                # zero advantages under TRL; record counts for the step log.
+                # zero advantages under TRL. Record once for the accepted attempt
+                # only (mid-reject appends would be averaged by TRL.log).
                 _append_metric(self, 'n_zero_std_groups', last_n_zero)
-                _append_metric(self, 'n_skipped_groups', last_n_zero)  # skipped = zero-std kept-as-zero
+                _append_metric(self, 'n_zero_adv_groups', last_n_zero)
                 _append_metric(self, 'dynamic_sampling_resamples', attempt)
                 return batch
 
-            # Entire batch uninformative.
-            _append_metric(self, 'n_zero_std_groups', last_n_zero)
-            _append_metric(self, 'n_skipped_groups', n_groups)  # whole batch discarded
-            _append_metric(self, 'dynamic_sampling_resamples', attempt + 1)
+            # Entire batch uninformative — do not append yet; retry or fail.
             if attempt == max_resamples:
                 break
             # else: resample same prompts (smoke-scale; full DAPO would draw new)
 
+        _append_metric(self, 'n_zero_std_groups', last_n_zero)
+        _append_metric(self, 'n_skipped_groups', n_groups or 0)
+        _append_metric(self, 'dynamic_sampling_resamples', max_resamples)
         raise RuntimeError(
             f'dynamic sampling exhausted after {max_resamples} resamples; '
             f'last batch had {last_n_zero}/{n_groups} zero-std groups (none informative)'
