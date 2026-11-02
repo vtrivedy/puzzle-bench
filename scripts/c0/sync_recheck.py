@@ -173,8 +173,12 @@ def recheck(model_id: str = 'Qwen/Qwen3.5-9B', max_model_len: int = 8192) -> dic
         sync_report['image_logprob_delta'] = lp_merged - lp_base
         sync_report['image_logprob_changed'] = abs(sync_report['image_logprob_delta']) > 1e-4
 
+    # Fail-closed gate (same signature as grpo_smoke). Fresh container has no
+    # HF fingerprint; safetensors_delta + image logprob prove the merge.
     gate = evaluate_sync_gate(
-        safetensors_ok=safetensors_ok,
+        vision_mode='lora',
+        hf_vision_changed=safetensors_ok,  # proxy: files on disk changed
+        safetensors_delta=st_delta if isinstance(st_delta, dict) else None,
         image_logprob_changed=sync_report.get('image_logprob_changed'),
         vllm_merged_ready=sync_report.get('vllm_merged_ready'),
         sync_error=sync_report.get('error'),
