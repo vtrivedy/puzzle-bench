@@ -94,6 +94,7 @@ def smoke(
     prefill_fraction: float = 0.0,
     smoke_task_ids: list | None = None,
     require_sync_proof: bool = True,
+    adapter_dir: str | None = None,
 ) -> dict:
     import torch
     from huggingface_hub import snapshot_download
@@ -209,6 +210,21 @@ def smoke(
     save_embedding_dump(base_probe_dump, out / 'probe_embeddings_base.json')
 
     model = get_peft_model(base, peft_cfg)
+    if adapter_dir:
+        # Warm-start from E1 SFT adapter (same LoRA target set).
+        from peft import set_peft_model_state_dict
+        import safetensors.torch as st
+        ap = Path(adapter_dir)
+        weight_file = ap / 'adapter_model.safetensors'
+        if not weight_file.is_file():
+            weight_file = ap / 'adapter_model.bin'
+        if weight_file.suffix == '.safetensors':
+            state = st.load_file(str(weight_file))
+        else:
+            state = torch.load(str(weight_file), map_location='cpu')
+        set_peft_model_state_dict(model, state)
+        report['adapter_dir'] = str(adapter_dir)
+        report['adapter_loaded'] = True
     if vision_mode == 'full_ft':
         n_ft = apply_vision_full_ft(model, sel['vision_full_ft_modules'])
         report['vision_full_ft_params_enabled'] = n_ft
@@ -695,6 +711,7 @@ def main(
     prefill: float = 0.0,
     tasks: str = '',
     require_sync: bool = True,
+    adapter_dir: str = '',
 ):
     OUT_LOCAL.mkdir(parents=True, exist_ok=True)
     task_list = [t.strip() for t in tasks.split(',') if t.strip()] or None
@@ -703,6 +720,7 @@ def main(
         enable_thinking=thinking, vision_mode=vision_mode,
         prefill_fraction=prefill, smoke_task_ids=task_list,
         require_sync_proof=require_sync,
+        adapter_dir=(adapter_dir or None),
     )
     dest = OUT_LOCAL / (model.replace('/', '_') + '_report.json')
     dest.write_text(json.dumps(report, indent=2) + '\n')
