@@ -254,7 +254,13 @@ def sft(
         return report
 
     local = snapshot_download(model_id, local_dir_use_symlinks=False)
-    processor = AutoProcessor.from_pretrained(local, trust_remote_code=True)
+    try:
+        processor = AutoProcessor.from_pretrained(local, trust_remote_code=True)
+    except ImportError as exc:
+        # Some Qwen3.5 processor configs pull video backends; SFT only needs text+image.
+        report['processor_fallback'] = str(exc)[:300]
+        from transformers import AutoTokenizer
+        processor = AutoTokenizer.from_pretrained(local, trust_remote_code=True)
     base = ModelCls.from_pretrained(
         local, torch_dtype=torch.bfloat16, trust_remote_code=True, device_map='auto',
     )
