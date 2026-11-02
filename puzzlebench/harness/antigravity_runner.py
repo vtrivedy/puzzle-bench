@@ -24,8 +24,7 @@ def config(environ):
     servers = json.loads(environ['MCP_SERVERS_JSON'])
     if len(servers) != 1 or servers[0].get('name') != 'puzzle' or servers[0].get('transport') != 'streamable-http':
         raise ValueError('Antigravity needs exactly one puzzle Streamable HTTP MCP server')
-    options = GeminiModelOptions(thinking_level=ThinkingLevel(environ['REASONING_EFFORT']),
-                                 max_output_tokens=int(environ['MAX_OUTPUT_TOKENS']))
+    options = GeminiModelOptions(thinking_level=ThinkingLevel(environ['REASONING_EFFORT']))
     endpoint = GeminiAPIEndpoint(api_key=environ['GEMINI_API_KEY'], options=options,
                                  base_url=environ.get('GOOGLE_GEMINI_BASE_URL') or None)
     model = ModelTarget(name=environ['MODEL_NAME'].split('/')[-1], endpoint=endpoint)
@@ -68,20 +67,37 @@ def _usage(conversation):
             'total_cached_tokens': count('cached_content_token_count')}
 
 
+# After a provider error the harness keeps the conversation, so the run resumes it with this note
+# rather than ending. Seen once: Antigravity's resume of a reply cut at the output limit was rejected
+# ("does not match the continuation token").
+RESUME_NOTE = 'The last model request failed with a provider error. Continue the puzzle from where you left off.'
+RESUMES = 3
+
+
 async def run(instruction, trajectory_path):
     from importlib.metadata import version
     from google.antigravity import Agent
-    from google.antigravity.types import StepSource, StepStatus
+    from google.antigravity.types import AntigravityConnectionError, StepSource, StepStatus
 
     model = os.environ['MODEL_NAME'].split('/')[-1]
     steps, metrics = [{'source': 'user', 'message': instruction}], {}
     try:
         async with Agent(config(os.environ)) as agent:
             try:
-                await agent.conversation.send(instruction)
-                async for step in agent.conversation.receive_steps():
-                    if step.status == StepStatus.DONE and step.source != StepSource.USER:
-                        steps.append(_step(step, model))
+                message = instruction
+                for attempt in range(RESUMES + 1):
+                    await agent.conversation.send(message)
+                    try:
+                        async for step in agent.conversation.receive_steps():
+                            if step.status == StepStatus.DONE and step.source != StepSource.USER:
+                                steps.append(_step(step, model))
+                        break
+                    except AntigravityConnectionError as error:
+                        if attempt == RESUMES:
+                            raise
+                        print(f'Resuming after provider error: {error}', flush=True)
+                        steps.append({'source': 'user', 'message': RESUME_NOTE})
+                        message = RESUME_NOTE
             finally:
                 metrics = _usage(agent.conversation)
     finally:

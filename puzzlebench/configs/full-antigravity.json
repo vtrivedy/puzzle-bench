@@ -18,7 +18,6 @@
       "kwargs": {
         "version": "0.1.22",
         "reasoning_effort": "medium",
-        "max_output_tokens": 65536,
         "mcp_only": false
       },
       "env": {
