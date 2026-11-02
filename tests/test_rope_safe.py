@@ -120,3 +120,60 @@ class DropMismatchTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class InstallRopeSafeLogpsTests(unittest.TestCase):
+    """G=8 multimodal RoPE: divergent completion lengths must not crash logps."""
+
+    def test_divergent_lengths_survive_via_per_sample_forwards(self):
+        import types
+
+        from jigsawbench.rl.rope_safe import install_rope_safe_logps
+
+        class FakeTrainer:
+            processing_class = types.SimpleNamespace(
+                image_processor=types.SimpleNamespace(merge_size=2),
+                tokenizer=None,
+            )
+            _image_pad_token_id = None
+
+            def _get_per_token_logps_and_entropies(
+                self, model, input_ids, attention_mask, logits_to_keep,
+                batch_size=None, compute_entropy=False, compute_aux_loss=False,
+                **kwargs,
+            ):
+                # Stand-in for Qwen get_rope_index: positions sized to batch-max
+                # length, written through a per-row boolean mask. Divergent
+                # completion lengths → shape mismatch when B>1.
+                B, T = input_ids.shape
+                length = int(attention_mask.sum(dim=-1).max().item())
+                positions = torch.zeros(3, B, T)
+                for row in range(B):
+                    m = attention_mask[row].bool()
+                    # Right-hand side is length; left is mask.sum() — crashes if ≠
+                    positions[:, row, m] = torch.arange(length, dtype=torch.float).expand(3, -1)
+                return input_ids.float().mean(dim=-1, keepdim=True).expand(B, 1), None, None
+
+        trainer = FakeTrainer()
+        install_rope_safe_logps(trainer)
+
+        # G=8 group, divergent completion lengths (launch10-style)
+        lengths = [40, 55, 32, 60, 45, 38, 50, 42]
+        T = max(lengths)
+        input_ids = torch.randint(0, 100, (8, T))
+        attention_mask = torch.zeros(8, T, dtype=torch.long)
+        for i, L in enumerate(lengths):
+            attention_mask[i, :L] = 1
+
+        # Batched original path would crash; installed wrapper must succeed.
+        with self.assertRaises(RuntimeError):
+            FakeTrainer._get_per_token_logps_and_entropies(
+                trainer, None, input_ids, attention_mask, 1,
+            )
+        logps, ents, aux = trainer._get_per_token_logps_and_entropies(
+            None, input_ids, attention_mask, 1,
+        )
+        self.assertEqual(tuple(logps.shape), (8, 1))
+        self.assertIsNone(ents)
+        self.assertIsNone(aux)
+

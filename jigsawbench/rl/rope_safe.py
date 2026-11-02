@@ -158,3 +158,127 @@ def drop_vision_if_token_feature_mismatch(
         if 'token_type_ids' in local:
             local['token_type_ids'] = torch.zeros_like(local['token_type_ids'])
     return local
+
+
+def install_rope_safe_logps(trainer) -> None:
+    """Monkeypatch GRPOTrainer logps to per-sample full-width forwards.
+
+    Root cause (G=8 multimodal RoPE crash): Qwen3.5 ``get_rope_index`` builds
+    position ids from the *batch-max* completion length, then writes into a
+    boolean mask whose True-count is the *per-sample* length. Divergent
+    completion lengths in one GRPO group → shape mismatch. Empty vision
+    tensors (``repeats.size(0)=0``) are a second crash path.
+
+    Fix: force ``batch_size=1`` with correctly sliced vision kwargs; omit
+    vision entirely for zero-image samples. No left-trim (launch11).
+    """
+    import types
+
+    from jigsawbench.rl.rope_safe import (
+        as_int_list,
+        drop_vision_if_token_feature_mismatch,
+        slice_vision_for_sample,
+    )
+
+    orig = trainer._get_per_token_logps_and_entropies
+    if getattr(trainer, '_image_pad_token_id', None) is None:
+        processor = getattr(trainer, 'processing_class', None)
+        tok = getattr(processor, 'tokenizer', processor) if processor is not None else None
+        if tok is not None:
+            for cand in ('<|image_pad|>', '<|image|>'):
+                try:
+                    tid = tok.convert_tokens_to_ids(cand)
+                except Exception:
+                    continue
+                unk = getattr(tok, 'unk_token_id', None)
+                if tid is not None and tid != unk:
+                    trainer._image_pad_token_id = int(tid)
+                    break
+
+    def _rope_safe_logps(
+        self, model, input_ids, attention_mask, logits_to_keep,
+        batch_size=None, compute_entropy=False, compute_aux_loss=False,
+        pixel_values=None, image_grid_thw=None, num_images=None,
+        pixel_attention_mask=None, spatial_shapes=None, num_tiles=None,
+        image_sizes=None, token_type_ids=None, mm_token_type_ids=None,
+        image_position_ids=None, sampling_mask=None,
+    ):
+        B = input_ids.size(0)
+        merge_length = 4
+        try:
+            merge_length = int(getattr(self.processing_class.image_processor, 'merge_size', 2)) ** 2
+        except Exception:
+            merge_length = 4
+        image_pad_id = getattr(self, '_image_pad_token_id', None)
+
+        def _one(ids_i, mask_i, local):
+            local = drop_vision_if_token_feature_mismatch(
+                local, ids_i, image_pad_id=image_pad_id, merge_length=merge_length,
+            )
+            return orig(
+                model, ids_i, mask_i, logits_to_keep,
+                batch_size=1, compute_entropy=compute_entropy,
+                compute_aux_loss=compute_aux_loss, **local,
+            )
+
+        if B <= 1:
+            local: dict[str, Any] = {}
+            has_vision = (
+                pixel_values is not None
+                and pixel_values.numel() > 0
+                and (image_grid_thw is None or image_grid_thw.shape[0] > 0)
+            )
+            if has_vision:
+                local['pixel_values'] = pixel_values
+                if image_grid_thw is not None:
+                    local['image_grid_thw'] = image_grid_thw
+                if num_images is not None:
+                    local['num_images'] = as_int_list(num_images)
+                if image_sizes is not None:
+                    local['image_sizes'] = image_sizes
+                if image_position_ids is not None:
+                    local['image_position_ids'] = image_position_ids
+            if pixel_attention_mask is not None:
+                local['pixel_attention_mask'] = pixel_attention_mask
+            if spatial_shapes is not None:
+                local['spatial_shapes'] = spatial_shapes
+            if num_tiles is not None:
+                local['num_tiles'] = num_tiles
+            if token_type_ids is not None:
+                local['token_type_ids'] = token_type_ids
+            if mm_token_type_ids is not None:
+                local['mm_token_type_ids'] = mm_token_type_ids
+            if sampling_mask is not None:
+                local['sampling_mask'] = sampling_mask
+            return _one(input_ids, attention_mask, local)
+
+        all_logps, all_ents, all_aux = [], [], []
+        for i in range(B):
+            ids_i = input_ids[i:i + 1]
+            mask_i = attention_mask[i:i + 1]
+            local = slice_vision_for_sample(
+                i, i + 1,
+                pixel_values=pixel_values,
+                image_grid_thw=image_grid_thw,
+                num_images=num_images,
+                pixel_attention_mask=pixel_attention_mask,
+                spatial_shapes=spatial_shapes,
+                num_tiles=num_tiles,
+                image_sizes=image_sizes,
+                token_type_ids=token_type_ids,
+                mm_token_type_ids=mm_token_type_ids,
+                image_position_ids=image_position_ids,
+                sampling_mask=sampling_mask,
+            )
+            logps_i, ent_i, aux_i = _one(ids_i, mask_i, local)
+            all_logps.append(logps_i)
+            if compute_entropy:
+                all_ents.append(ent_i)
+            if compute_aux_loss and aux_i is not None:
+                all_aux.append(aux_i)
+        logps = torch.cat(all_logps, dim=0)
+        ents = torch.cat(all_ents, dim=0) if compute_entropy else None
+        aux = torch.stack(all_aux).mean() if all_aux else None
+        return logps, ents, aux
+
+    trainer._get_per_token_logps_and_entropies = types.MethodType(_rope_safe_logps, trainer)
