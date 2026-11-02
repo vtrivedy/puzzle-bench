@@ -1,0 +1,56 @@
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontSize": "22px",
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "primaryColor": "#E8F1FF",
+    "primaryTextColor": "#0B1220",
+    "primaryBorderColor": "#2F6FED",
+    "lineColor": "#334155",
+    "clusterBkg": "#F8FAFC",
+    "clusterBorder": "#64748B"
+  },
+  "flowchart": { "htmlLabels": true, "curve": "basis", "padding": 14, "nodeSpacing": 24, "rankSpacing": 28 }
+}}%%
+flowchart LR
+  subgraph CUR["A: OURS NOW — 1xH200 colocated SYNC — 461.9 s/u"]
+    direction TB
+    P["Prompts G=8x2"] --> ENV["Jigsaw tool env<br/>multi-turn + partial reward"]
+    ENV --> VLLM["vLLM gen 148 s<br/>860 tok/s · max 16 inflight"]
+    VLLM --> IMG["Image render 28 s"]
+    IMG --> ENV
+    ENV -->|"done"| SYNC["LoRA→vLLM sync 0.8 s"]
+    SYNC --> OLD["old_logprob 51 s"]
+    OLD --> BWD["policy fwd+bwd 208 s"]
+    BWD --> OPT["optim"]
+    OPT --> P
+  end
+
+  subgraph ALT["B: FIX — 1 infer + 1 train ASYNC off-policy"]
+    direction TB
+    P2["Prompts"] --> ORCH["Orchestrator + env"]
+    ORCH --> INF["Infer GPU · vLLM<br/>gen side 176 s"]
+    INF --> ORCH
+    ORCH --> Q["Rollout queue"]
+    Q --> TR["Train GPU<br/>train side 258 s"]
+    TR --> W["Weight sync 0.8 s"]
+    W --> INF
+  end
+
+  CUR -->|"not optimal wall-clock"| ALT
+
+  NOTE["Overlap bound MEASURED only: max(176,258)+0.8 = 259 s/u  ≤1.78× vs 462 s on 2×H200  (extra full-VRAM gen speed NOT counted)"]
+
+  CUR --- NOTE
+  ALT --- NOTE
+
+  classDef gen fill:#DBEAFE,stroke:#1D4ED8,color:#0B1220,stroke-width:2px
+  classDef train fill:#FFEDD5,stroke:#C2410C,color:#0B1220,stroke-width:2px
+  classDef sync fill:#E0E7FF,stroke:#4338CA,color:#0B1220,stroke-width:2px
+  classDef note fill:#ECFDF5,stroke:#047857,color:#064E3B,stroke-width:3px
+  classDef env fill:#F1F5F9,stroke:#475569,color:#0B1220,stroke-width:2px
+  class VLLM,INF,IMG gen
+  class OLD,BWD,OPT,TR train
+  class SYNC,W,Q sync
+  class ENV,ORCH,P,P2 env
+  class NOTE note
