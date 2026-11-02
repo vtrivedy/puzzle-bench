@@ -34,9 +34,9 @@ def patch_torch_cuda_gate() -> None:
     # Replace function with an immediate return, keeping the original def line
     # so signatures/import side effects stay intact.
     import re
+    # NOTE: no re.S — '.' must not swallow following defs.
     pat = re.compile(
-        r'def _check_cuda_version\(.*?\):\n(?:(?:[ \t]+).*\n)+',
-        re.S,
+        r'def _check_cuda_version\([^\n]*\):\n(?:[ \t]+[^\n]*\n)+',
     )
     repl = (
         'def _check_cuda_version(*_args, **_kwargs):\n'
