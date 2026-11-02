@@ -413,7 +413,13 @@ def smoke(
     install_dynamic_sampling(trainer, max_resamples=3)
     report['rope_safe_logps'] = True
     report['rope_safe_logps_version'] = 'install_rope_safe_logps_v1'
-    report['dynamic_sampling'] = {'enabled': True, 'max_resamples': 3, 'beta': 0.0}
+    report['dynamic_sampling'] = {
+        'enabled': True,
+        'max_resamples': 3,
+        'beta': 0.0,
+        'fill': 'other_prompts',
+        'metric_scrub': 'reject_rollback',
+    }
 
     train_out = trainer.train()
     report['n_vision_dropped'] = int(getattr(trainer, '_n_vision_dropped', 0) or 0)
