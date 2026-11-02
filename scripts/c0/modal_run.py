@@ -220,20 +220,22 @@ def run_c0() -> dict:
         if time.time() - wall0 > 90 * 60:
             break
 
-    # LoRA → merge → reload smoke (DeltaNet-ish targets; best-effort name match)
-    lora_report = {'ok': False}
-    try:
-        lora_report = _lora_merge_smoke(model, out / 'lora_smoke')
-    except Exception as exc:
-        lora_report = {'ok': False, 'error': f'{type(exc).__name__}: {exc}'}
-    _write_json(out / 'lora_smoke.json', lora_report)
-
+    # Free GPU before LoRA merge smoke
     proc.terminate()
     try:
         proc.wait(timeout=60)
     except subprocess.TimeoutExpired:
         proc.kill()
     log_f.close()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+    lora_report = {'ok': False}
+    try:
+        lora_report = _lora_merge_smoke(model, out / 'lora_smoke')
+    except Exception as exc:
+        lora_report = {'ok': False, 'error': f'{type(exc).__name__}: {exc}'}
+    _write_json(out / 'lora_smoke.json', lora_report)
 
     total_wall = time.time() - wall0
     n = len(results)
