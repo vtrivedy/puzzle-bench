@@ -33,36 +33,21 @@ app = modal.App('jigsaw-c0-grpo-smoke')
 vol = modal.Volume.from_name('jigsaw-c0-calibration', create_if_missing=True)
 
 image = (
-    modal.Image.from_registry('nvidia/cuda:12.8.1-devel-ubuntu22.04', add_python='3.12')
+    modal.Image.from_registry('nvidia/cuda:13.0.2-devel-ubuntu22.04', add_python='3.12')
     .apt_install('git', 'curl', 'build-essential', 'ffmpeg', 'libgl1', 'libglib2.0-0')
     .pip_install(
         'uv', 'huggingface_hub', 'openai', 'pillow', 'numpy', 'httpx',
         'peft', 'accelerate', 'safetensors', 'torch', 'datasets',
         'transformers>=5.2.0', 'trl>=0.27.0',
     )
-    .run_commands(
-        f'pip install --no-cache-dir "{VLLM_PIN["wheel_x86_64"]}"',
-        # GDN AFTER vLLM (REVIEW6 R3). vLLM pins torch==2.14 (cuda 13.2) while the
-        # devel image ships nvcc 12.8; no causal-conv1d wheel exists for torch 2.14.
-        # Patch the version gate, then source-build against the installed torch.
-        r"""python - <<'PY'
-from pathlib import Path
-import torch.utils.cpp_extension as ext
-path = Path(ext.__file__)
-text = path.read_text()
-needle = 'raise RuntimeError(CUDA_MISMATCH_MESSAGE, cuda_str_version, torch.version.cuda)'
-if needle not in text:
-    raise SystemExit(f'cuda version gate not found in {path}')
-path.write_text(text.replace(
-    needle,
-    'return  # puzzler: nvcc/torch cuda mismatch OK for causal-conv1d build',
-    1,
-))
-print('patched', path)
-PY""",
-        'pip install --no-cache-dir ninja packaging', 'TORCH_CUDA_ARCH_LIST=9.0 pip install --no-cache-dir --no-build-isolation causal-conv1d==1.7.0',
-        'pip install --no-cache-dir flash-linear-attention==0.6.0',
+    .run_commands(f'pip install --no-cache-dir "{VLLM_PIN["wheel_x86_64"]}"')
+    # Installer must be present before GDN build (REVIEW6 R3: kernels AFTER vLLM).
+    .add_local_file(
+        str(REPO / 'scripts/c0/install_gdn_kernels.py'),
+        remote_path='/opt/jigsaw-bench/scripts/c0/install_gdn_kernels.py',
+        copy=True,
     )
+    .run_commands('python /opt/jigsaw-bench/scripts/c0/install_gdn_kernels.py')
     .env({
         'HF_HOME': '/root/.cache/huggingface',
         'TOKENIZERS_PARALLELISM': 'false',
