@@ -150,7 +150,7 @@ def run_c0() -> dict:
         '--reasoning-parser', 'qwen3',
         '--port', str(port),
         '--host', '127.0.0.1',
-        '--disable-log-requests',
+        '--no-enable-log-requests',
     ]
     pin['vllm_cmd'] = cmd
     _write_json(out / 'pin.json', pin)
