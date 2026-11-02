@@ -69,27 +69,67 @@ def snapshot_trainable_weights(model) -> dict[str, torch.Tensor]:
     return out
 
 
+def snapshot_trainable_counts(model) -> dict[str, int]:
+    """Count requires_grad params by bucket (empty snapshot diagnosis)."""
+    counts = {'total': 0, 'lm_lora': 0, 'vision_lora': 0, 'other': 0}
+    for n, p in model.named_parameters():
+        if not p.requires_grad:
+            continue
+        counts['total'] += 1
+        b = _bucket_for_param(n)
+        if b in counts:
+            counts[b] += 1
+        elif 'visual' in n:
+            counts['vision_lora'] += 1
+        elif 'language_model' in n or 'lora' in n.lower():
+            counts['lm_lora'] += 1
+        else:
+            counts['other'] += 1
+    return counts
+
+
 @torch.no_grad()
 def weight_delta_norms(
     before: dict[str, torch.Tensor],
     model,
 ) -> dict[str, float]:
-    """L2 norms of (after - before) aggregated by bucket + per vision block."""
+    """L2 norms of (after - before) aggregated by bucket + per vision block.
+
+    Never silently returns {}. If the snapshot was empty or no names matched
+    (9B PHASE_TIMING smoke bug: train_lora_deltas={}), include diagnostic keys
+    with n_before/n_matched/n_after_trainable so gates fail closed with evidence.
+    """
     bucket_sq: dict[str, float] = {}
+    n_matched = 0
+    max_abs = 0.0
+    after_names = []
     for n, p in model.named_parameters():
+        if p.requires_grad:
+            after_names.append(n)
         if n not in before:
             continue
-        d = (p.detach().float().cpu() - before[n]).norm().item()
+        n_matched += 1
+        diff = p.detach().float().cpu() - before[n]
+        d = diff.norm().item()
+        max_abs = max(max_abs, float(diff.abs().max().item()) if diff.numel() else 0.0)
         b = _bucket_for_param(n)
         bucket_sq[b] = bucket_sq.get(b, 0.0) + d * d
-        # also roll up
         if b.startswith('vision_block_'):
             bucket_sq['vision_blocks'] = bucket_sq.get('vision_blocks', 0.0) + d * d
         if 'visual' in n or b.startswith('vision'):
             bucket_sq['vision_all'] = bucket_sq.get('vision_all', 0.0) + d * d
         if b in {'lm', 'lm_lora'} or 'language_model' in n:
             bucket_sq['lm_all'] = bucket_sq.get('lm_all', 0.0) + d * d
-    return {k: math.sqrt(v) for k, v in sorted(bucket_sq.items())}
+    out = {k: math.sqrt(v) for k, v in sorted(bucket_sq.items())}
+    out['n_before'] = float(len(before))
+    out['n_matched'] = float(n_matched)
+    out['n_after_trainable'] = float(len(after_names))
+    out['max_abs_delta'] = max_abs
+    if len(before) == 0 or n_matched == 0:
+        # Explicit failure markers — callers must treat these as not-learned.
+        out['snapshot_empty'] = 1.0 if len(before) == 0 else 0.0
+        out['name_mismatch'] = 1.0 if len(before) and n_matched == 0 else 0.0
+    return out
 
 
 def _get_visual(model):
