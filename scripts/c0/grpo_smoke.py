@@ -117,6 +117,17 @@ def smoke(
         try_vllm_vision_embedding, multimodal_mean_logprob_vllm, write_sync_report,
     )
 
+    # Map HF secret env names (Modal secret `hf-token` key varies)
+    for key in ('HF_TOKEN', 'HUGGINGFACE_TOKEN', 'HUGGING_FACE_HUB_TOKEN',
+                'HUGGINGFACE_HUB_TOKEN', 'huggingface', 'hf_token', 'token'):
+        if os.environ.get(key):
+            os.environ['HUGGING_FACE_HUB_TOKEN'] = os.environ[key]
+            os.environ['HF_TOKEN'] = os.environ[key]
+            break
+    else:
+        pin_keys = sorted(k for k in os.environ if 'HF' in k.upper() or 'HUGG' in k.upper() or 'TOKEN' in k.upper())
+        print(f'HF token env candidates: {pin_keys}', flush=True)
+
     out = Path('/out/grpo_smoke') / model_id.replace('/', '_')
     out.mkdir(parents=True, exist_ok=True)
     report: dict = {
@@ -144,7 +155,21 @@ def smoke(
         vol.commit()
         return report
 
-    local = snapshot_download(model_id, local_dir_use_symlinks=False)
+    local = None
+    last_exc = None
+    for attempt in range(1, 6):
+        try:
+            local = snapshot_download(model_id, local_dir_use_symlinks=False)
+            break
+        except Exception as exc:
+            last_exc = exc
+            print(f'snapshot_download attempt {attempt}/5 failed: {type(exc).__name__}: {exc}', flush=True)
+            time.sleep(5 * attempt)
+    if local is None:
+        report['error'] = f'snapshot_download failed: {type(last_exc).__name__}: {last_exc}'
+        _write(out / 'report.json', report)
+        vol.commit()
+        return report
     processor = AutoProcessor.from_pretrained(local, trust_remote_code=True)
 
     # ---- Load base, discover LoRA targets (vision default ON) ----

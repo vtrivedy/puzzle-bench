@@ -95,6 +95,17 @@ def probe() -> dict:
     import torch
     from huggingface_hub import snapshot_download
 
+    # Map HF secret env names (Modal secret `hf-token` key varies)
+    for key in ('HF_TOKEN', 'HUGGINGFACE_TOKEN', 'HUGGING_FACE_HUB_TOKEN',
+                'HUGGINGFACE_HUB_TOKEN', 'huggingface', 'hf_token', 'token'):
+        if os.environ.get(key):
+            os.environ['HUGGING_FACE_HUB_TOKEN'] = os.environ[key]
+            os.environ['HF_TOKEN'] = os.environ[key]
+            break
+    else:
+        pin_keys = sorted(k for k in os.environ if 'HF' in k.upper() or 'HUGG' in k.upper() or 'TOKEN' in k.upper())
+        print(f'HF token env candidates: {pin_keys}', flush=True)
+
     out = Path('/out/vram_probe')
     out.mkdir(parents=True, exist_ok=True)
     model_id = 'Qwen/Qwen3.5-9B'
