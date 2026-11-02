@@ -217,7 +217,8 @@ Harbor host
 ```
 
 On Modal, Harbor runs the agent and puzzle service as separate containers inside
-a sandbox. It starts a separate verifier sandbox when the run ends.
+a sandbox. It starts a separate verifier sandbox when the run ends. [docs/modal-cost.md](docs/modal-cost.md)
+covers sandbox sizes, what a run costs, and stopping sandboxes a crash left behind.
 
 Local Docker needs Harbor's network controls (`CONFIG_NFT_FIB_INET` in the kernel).
 Docker Desktop can lack this option. Use Modal if Harbor rejects the verifier's

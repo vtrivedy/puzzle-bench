@@ -1,4 +1,4 @@
-"""Harbor agents with protected, pinned setup and full Codex gateway model names.
+"""Harbor agents with protected, pinned setup and full Codex model names.
 
 Installation adds package protection. Codex also honors an explicit native
 ``config.model`` when Harbor would remove its provider prefix. A process supervisor stops child processes before collection. Tools, authentication,
