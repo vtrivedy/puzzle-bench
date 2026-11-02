@@ -212,19 +212,88 @@ def smoke(
     model = get_peft_model(base, peft_cfg)
     if adapter_dir:
         # Warm-start from E1 SFT adapter (same LoRA target set).
+        # FINDINGS_v5 M2/M3: fail closed on missing/unexpected keys + require
+        # a sibling report.json with ok=true (or ADAPTER_SHA256 provenance).
         from peft import set_peft_model_state_dict
+        import hashlib
         import safetensors.torch as st
         ap = Path(adapter_dir)
+        if not ap.is_dir():
+            raise FileNotFoundError(f'adapter_dir missing: {ap}')
+        # Provenance: prefer report.json next to adapter or parent e1_sft/report.json
+        prov = None
+        for cand in (ap / 'report.json', ap.parent / 'report.json'):
+            if cand.is_file():
+                prov = json.loads(cand.read_text())
+                break
+        if prov is not None and prov.get('ok') is not True:
+            raise RuntimeError(
+                f'refusing adapter at {ap}: provenance report ok!=true '
+                f'(error={prov.get("error")!r})'
+            )
         weight_file = ap / 'adapter_model.safetensors'
         if not weight_file.is_file():
             weight_file = ap / 'adapter_model.bin'
+        if not weight_file.is_file():
+            raise FileNotFoundError(f'no adapter weights under {ap}')
+        sha = hashlib.sha256(weight_file.read_bytes()).hexdigest()
+        expected = None
+        sha_file = ap / 'ADAPTER_SHA256'
+        if sha_file.is_file():
+            expected = sha_file.read_text().strip().split()[0]
+            if expected != sha:
+                raise RuntimeError(
+                    f'adapter sha256 mismatch: file={sha} expected={expected}'
+                )
         if weight_file.suffix == '.safetensors':
             state = st.load_file(str(weight_file))
         else:
             state = torch.load(str(weight_file), map_location='cpu')
-        set_peft_model_state_dict(model, state)
+        load_result = set_peft_model_state_dict(model, state)
+        unexpected = list(getattr(load_result, 'unexpected_keys', None) or [])
+        # peft may return a dict-like or None on older versions
+        if isinstance(load_result, dict):
+            unexpected = list(load_result.get('unexpected_keys') or unexpected)
+        if unexpected:
+            raise RuntimeError(
+                f'adapter load unexpected_keys ({len(unexpected)}): '
+                f'{unexpected[:8]}'
+            )
+        # Post-load vision/LM lora_B norms must be nonzero when E1 was multimodal.
+        vis_b_nz = lm_b_nz = 0
+        vis_b_n = lm_b_n = 0
+        for name, param in model.named_parameters():
+            if 'lora_B' not in name or not param.requires_grad:
+                continue
+            nrm = float(param.detach().float().norm().item())
+            if 'visual' in name:
+                vis_b_n += 1
+                if nrm > 1e-8:
+                    vis_b_nz += 1
+            else:
+                lm_b_n += 1
+                if nrm > 1e-8:
+                    lm_b_nz += 1
         report['adapter_dir'] = str(adapter_dir)
         report['adapter_loaded'] = True
+        report['adapter_sha256'] = sha
+        report['adapter_load'] = {
+            'unexpected_keys': unexpected,
+            'vision_lora_B': {'n': vis_b_n, 'nonzero': vis_b_nz},
+            'lm_lora_B': {'n': lm_b_n, 'nonzero': lm_b_nz},
+            'provenance_ok': None if prov is None else True,
+        }
+        if vision_mode == 'lora' and vis_b_n > 0 and vis_b_nz == 0:
+            raise RuntimeError(
+                'adapter load left vision lora_B at 0 under vision_mode=lora; '
+                'refusing fail-open warm-start (FINDINGS_v5 M2)'
+            )
+        # M4: re-take vision baselines AFTER adapter load so GRPO deltas
+        # are not credited with the E1 change.
+        base_vis_fp = hf_vision_embedding_fingerprint(model, processor, sync_img['image'])
+        base_probe_dump = encode_probe_embeddings(model, processor, probes)
+        save_embedding_dump(base_probe_dump, out / 'probe_embeddings_post_adapter.json')
+        report['baselines_retaken_after_adapter'] = True
     if vision_mode == 'full_ft':
         n_ft = apply_vision_full_ft(model, sel['vision_full_ft_modules'])
         report['vision_full_ft_params_enabled'] = n_ft
@@ -498,6 +567,25 @@ def smoke(
                 vision_delta_max_train = max(vision_delta_max_train, float(d[k]))
     report['vision_delta_max_after_train'] = vision_delta_max_train
     report['frac_reward_zero_std'] = (report.get('train', {}).get('metrics') or {}).get('frac_reward_zero_std')
+    # FINDINGS_v5 H2: Phase B gate is positive Δ, not merely nonzero std.
+    _tm = (report.get('train', {}).get('metrics') or {})
+    # TRL may log reward mean/std; also scan log_history for rewards/*/max
+    pos_delta = False
+    reward_max = None
+    for e in (log_hist or []):
+        for k, v in e.items():
+            if not isinstance(v, (int, float)):
+                continue
+            if 'reward' in k and ('max' in k or k.endswith('/max')):
+                reward_max = v if reward_max is None else max(reward_max, float(v))
+                if float(v) > 0:
+                    pos_delta = True
+    report['reward_max_logged'] = reward_max
+    report['positive_delta_seen'] = pos_delta
+    report['phase_b_gate'] = {
+        'rule': 'at least one step with reward max > 0 (positive Δ over prefill)',
+        'passed': bool(pos_delta),
+    }
     if (
         require_sync_proof
         and vision_delta_max_train == 0.0

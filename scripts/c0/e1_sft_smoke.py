@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """E1 oracle-trajectory LoRA SFT warm-start (PLAN-v3) before GRPO.
 
-Builds multi-turn tool trajectories on TRAIN curriculum (≤64 pcs) with a
-board view image, LoRA-tunes vision+LM on Qwen3.5-2B, writes adapter to
-Modal volume. NOT a full training run — format + correct-edit warm start.
+Builds multi-turn tool trajectories on TRAIN curriculum matching the GRPO
+chat format (text prompt; view→image tool result; placements_json), LoRA-tunes
+vision+LM on Qwen3.5-2B, writes adapter only when audit passes. Warm start only.
 """
 from __future__ import annotations
 
@@ -89,41 +89,142 @@ def _png_b64(raw: bytes) -> str:
     return base64.b64encode(raw).decode('ascii')
 
 
+def _tool_schemas() -> list[dict]:
+    """OpenAI-style tool schemas matching PuzzleToolTRLEnv public methods."""
+    return [
+        {
+            'type': 'function',
+            'function': {
+                'name': 'status',
+                'description': 'Report current board/tray status as text.',
+                'parameters': {'type': 'object', 'properties': {}},
+            },
+        },
+        {
+            'type': 'function',
+            'function': {
+                'name': 'view',
+                'description': 'Return an image of board, tray, reference, or pieces.',
+                'parameters': {
+                    'type': 'object',
+                    'properties': {
+                        'target': {
+                            'type': 'string',
+                            'enum': ['board', 'tray', 'reference', 'pieces'],
+                        },
+                        'page': {'type': 'integer'},
+                        'ids': {'type': 'string'},
+                        'layout': {'type': 'string'},
+                    },
+                    'required': ['target'],
+                },
+            },
+        },
+        {
+            'type': 'function',
+            'function': {
+                'name': 'edit_board',
+                'description': (
+                    'Place or move pieces on the board. placements_json is a JSON '
+                    'list of objects with keys id, row, col, and optional rotate_cw.'
+                ),
+                'parameters': {
+                    'type': 'object',
+                    'properties': {
+                        'placements_json': {'type': 'string'},
+                    },
+                    'required': ['placements_json'],
+                },
+            },
+        },
+        {
+            'type': 'function',
+            'function': {
+                'name': 'submit',
+                'description': 'Submit the current board for grading.',
+                'parameters': {'type': 'object', 'properties': {}},
+            },
+        },
+    ]
+
+
 def build_oracle_rows(task_ids: list[str], repeats: int = 2) -> list[dict]:
-    """Oracle tool trajs with one board view image in the user turn."""
+    """Oracle trajs matching GRPO: text prompt, view→image tool result, placements_json.
+
+    FINDINGS_v5 H1: prior rows put the board PNG in the user turn and rendered
+    tool calls as plain text (`call edit_board {...}`). GRPO never does that —
+    images arrive only via `view` tool results, and the chat template emits
+    native `<tool_call>` markup with `placements_json: str`.
+    """
     from jigsawbench.rl.env import PuzzleToolEnv, oracle_placements
+    from jigsawbench.mcp.observations import image_bytes as _ib
 
     rows = []
-    system = (
-        'Solve this visual jigsaw using only the tools status, view, '
-        'edit_board, and submit. Call submit exactly once when finished. '
-        'Some pieces may already be placed correctly on the board.'
-    )
+    tools = _tool_schemas()
+    missing = []
     for tid in task_ids:
         root = Path(f'/opt/jigsaw-bench/jigsawbench/tasks/{tid}')
         if not root.is_dir():
+            # Local path fallback (unit / dry-run outside Modal)
+            root = Path(__file__).resolve().parents[2] / 'jigsawbench' / 'tasks' / tid
+        if not root.is_dir():
+            missing.append(tid)
             continue
         instruction = (root / 'instruction.md').read_text()
         for rep in range(max(1, repeats)):
             env = PuzzleToolEnv.open(root)
-            placements = list(oracle_placements(root))
-            # Prefill half so SFT learns to finish from curriculum state
-            n_pre = len(placements) // 2
-            pre = placements[:n_pre]
-            rest = placements[n_pre:]
-            if pre:
-                env.call('edit_board', {'placements': pre})
-                sess = getattr(env, 'session', None)
-                hist = getattr(sess, '_history', None) if sess is not None else None
-                if isinstance(hist, list):
-                    hist.clear()
-            # Capture board view (capped PNG via env image path)
-            from jigsawbench.mcp.observations import image_bytes as _ib
+            all_p = list(oracle_placements(root))
+            # Match GRPO prefill: seeded shuffle at 0.5 (not "first half").
+            seed = sum(ord(c) for c in f'{tid}|e1-{rep}') % (2**31)
+            meta = env.apply_oracle_prefill(0.5, seed=seed)
+            placed_ids = set(meta.get('placement_ids') or [])
+            rest = [p for p in all_p if p.get('id') not in placed_ids]
+
+            prompt = (
+                'Solve this visual jigsaw using only the tools status, view, '
+                'edit_board, and submit. Call submit exactly once when finished.\n\n'
+                'Some pieces are already placed correctly on the board. '
+                'Do not undo or move them unless you are fixing a mistake you made. '
+                'Place the remaining unplaced pieces, then submit.\n\n'
+                + instruction
+            )
+            messages: list[dict] = [
+                {'role': 'user', 'content': prompt},
+            ]
+
+            # status (text)
+            messages.append({
+                'role': 'assistant', 'content': None,
+                'tool_calls': [{
+                    'id': 'c0', 'type': 'function',
+                    'function': {'name': 'status', 'arguments': '{}'},
+                }],
+            })
+            r = env.call('status', {})
+            txt = ''
+            if r.content and isinstance(r.content[0], dict):
+                txt = r.content[0].get('text') or ''
+            messages.append({'role': 'tool', 'tool_call_id': 'c0', 'content': txt[:4000]})
+
+            # view board — image arrives as tool result (GRPO path)
+            messages.append({
+                'role': 'assistant', 'content': None,
+                'tool_calls': [{
+                    'id': 'v0', 'type': 'function',
+                    'function': {
+                        'name': 'view',
+                        'arguments': json.dumps({'target': 'board'}),
+                    },
+                }],
+            })
             view = env.call('view', {'target': 'board'})
             board_png = None
+            view_text = ''
             for part in (view.content or []):
                 if not isinstance(part, dict):
                     continue
+                if part.get('type') == 'text':
+                    view_text = part.get('text') or view_text
                 if part.get('type') == 'image' or str(part.get('mimeType', '')).startswith('image/'):
                     try:
                         board_png = _ib(part)
@@ -133,68 +234,66 @@ def build_oracle_rows(task_ids: list[str], repeats: int = 2) -> list[dict]:
                             board_png = base64.b64decode(raw)
                         elif isinstance(raw, (bytes, bytearray)):
                             board_png = bytes(raw)
-                    if board_png:
-                        break
-            user_content: list | str
+            # Multimodal tool content for the chat template (image + text).
             if board_png:
-                user_content = [
+                tool_content = [
                     {'type': 'image', 'image': f'data:image/png;base64,{_png_b64(board_png)}'},
-                    {'type': 'text', 'text': instruction},
+                    {'type': 'text', 'text': view_text or '(image observation)'},
                 ]
             else:
-                user_content = instruction
+                tool_content = view_text or '(empty view)'
+            messages.append({
+                'role': 'tool', 'tool_call_id': 'v0', 'content': tool_content,
+            })
 
-            messages = [
-                {'role': 'system', 'content': system},
-                {'role': 'user', 'content': user_content},
-            ]
-            # status
-            messages.append({'role': 'assistant', 'content': None, 'tool_calls': [
-                {'id': 'c0', 'type': 'function', 'function': {'name': 'status', 'arguments': '{}'}}
-            ]})
-            r = env.call('status', {})
-            txt = ''
-            if r.content and isinstance(r.content[0], dict):
-                txt = r.content[0].get('text') or ''
-            messages.append({'role': 'tool', 'tool_call_id': 'c0', 'content': txt[:4000]})
+            # Place remaining pieces via placements_json (TRL env arg name).
             chunk = 4
             for i in range(0, len(rest), chunk):
                 batch = rest[i:i + chunk]
                 cid = f'e{i}'
-                messages.append({'role': 'assistant', 'content': None, 'tool_calls': [
-                    {'id': cid, 'type': 'function', 'function': {
-                        'name': 'edit_board',
-                        'arguments': json.dumps({'placements': batch}),
-                    }}
-                ]})
+                args = json.dumps({'placements_json': json.dumps(batch)})
+                messages.append({
+                    'role': 'assistant', 'content': None,
+                    'tool_calls': [{
+                        'id': cid, 'type': 'function',
+                        'function': {'name': 'edit_board', 'arguments': args},
+                    }],
+                })
                 rr = env.call('edit_board', {'placements': batch})
                 messages.append({
                     'role': 'tool', 'tool_call_id': cid,
                     'content': 'ok' if not rr.is_error else 'error',
                 })
-            messages.append({'role': 'assistant', 'content': None, 'tool_calls': [
-                {'id': 'sub', 'type': 'function', 'function': {'name': 'submit', 'arguments': '{}'}}
-            ]})
+
+            messages.append({
+                'role': 'assistant', 'content': None,
+                'tool_calls': [{
+                    'id': 'sub', 'type': 'function',
+                    'function': {'name': 'submit', 'arguments': '{}'},
+                }],
+            })
             env.call('submit', {})
             g = env.grade()
-            messages.append({'role': 'tool', 'tool_call_id': 'sub', 'content': json.dumps({
-                'oriented_accuracy': g.get('oriented_accuracy'),
-                'exact': g.get('exact_completion'),
-            })})
-            env.close()
+            try:
+                env.close()
+            except Exception:
+                pass
             rows.append({
                 'task_id': tid,
-                'repeat': rep,
                 'messages': messages,
-                'oriented_accuracy': g.get('oriented_accuracy'),
-                'exact_completion': g.get('exact_completion'),
-                'n_prefill': n_pre,
-                'n_rest': len(rest),
-                'has_board_image': board_png is not None,
-                # Keep PNG out of HF Dataset; used by multimodal train loop.
+                'tools': tools,
+                'exact': bool(g.get('exact') or g.get('reward') == 1),
+                'oriented_accuracy': float(g.get('oriented_accuracy') or 0.0),
+                'prefill_meta': meta,
                 'board_png_b64': _png_b64(board_png) if board_png else None,
             })
+    if missing:
+        raise FileNotFoundError(f'E1 missing task dirs: {missing}')
+    expected = len(task_ids) * max(1, repeats)
+    if len(rows) != expected:
+        raise RuntimeError(f'E1 expected {expected} rows, got {len(rows)}')
     return rows
+
 
 
 @app.function(
@@ -329,22 +428,14 @@ def sft(
     from PIL import Image
 
     def _norm_messages_for_processor(msgs):
+        """Keep native tool_calls; only strip giant data-URLs from image parts."""
         norm = []
         for m in msgs:
             m = dict(m)
-            if m.get('role') == 'assistant' and m.get('tool_calls') and not m.get('content'):
-                calls = []
-                for tc in m['tool_calls']:
-                    fn = tc.get('function') or {}
-                    calls.append(f"call {fn.get('name')} {fn.get('arguments')}")
-                m['content'] = '\n'.join(calls)
-                m.pop('tool_calls', None)
-            if m.get('role') == 'tool':
-                m = {'role': 'user', 'content': f"Tool result: {m.get('content')}"}
+            # Do NOT flatten tool_calls → plain text (FINDINGS_v5 H1).
+            # Do NOT rewrite tool → user. Pass tools= to apply_chat_template.
             c = m.get('content')
             if isinstance(c, list):
-                # Keep image parts as type=image without giant data URLs;
-                # actual PIL is passed via processor(images=...).
                 new_c = []
                 for part in c:
                     if isinstance(part, dict) and part.get('type') == 'image':
@@ -353,21 +444,27 @@ def sft(
                         new_c.append({'type': 'text', 'text': part.get('text') or ''})
                     elif isinstance(part, str):
                         new_c.append({'type': 'text', 'text': part})
-                m['content'] = new_c if new_c else str(c)
+                m['content'] = new_c if new_c else ''
             norm.append(m)
         return norm
 
     def _row_to_batch(row):
         msgs = _norm_messages_for_processor(row['messages'])
+        tools = row.get('tools') or _tool_schemas()
         try:
             text = processor.apply_chat_template(
-                msgs, tokenize=False, add_generation_prompt=False,
+                msgs, tools=tools, tokenize=False, add_generation_prompt=False,
                 chat_template_kwargs={'enable_thinking': False},
             )
         except TypeError:
-            text = processor.apply_chat_template(
-                msgs, tokenize=False, add_generation_prompt=False,
-            )
+            try:
+                text = processor.apply_chat_template(
+                    msgs, tools=tools, tokenize=False, add_generation_prompt=False,
+                )
+            except TypeError:
+                text = processor.apply_chat_template(
+                    msgs, tokenize=False, add_generation_prompt=False,
+                )
         images = None
         b64 = row.get('board_png_b64')
         if b64:
@@ -381,15 +478,17 @@ def sft(
                     'input_ids': batch.input_ids,
                     'attention_mask': getattr(batch, 'attention_mask', None),
                 }
-        # Normalize BatchFeature → dict
         if hasattr(batch, 'data') and isinstance(getattr(batch, 'data', None), dict):
             batch = dict(batch)
         elif not isinstance(batch, dict):
             batch = {k: batch[k] for k in batch.keys()}
-        # Truncate to max_seq_length
+        # Fail closed on silent truncation (would drop submit turn).
         for k, v in list(batch.items()):
             if hasattr(v, 'shape') and v.dim() >= 2 and v.shape[-1] > max_seq_length:
-                batch[k] = v[..., :max_seq_length]
+                raise RuntimeError(
+                    f'E1 row task={row.get("task_id")} field={k} len={v.shape[-1]} '
+                    f'> max_seq_length={max_seq_length}; raise max_seq_length'
+                )
         return batch, bool(images)
 
     # Drop huge b64 from meta dump already written; count modality
@@ -419,10 +518,47 @@ def sft(
                 for k, v in batch.items()
             }
             labels = batch['input_ids'].clone()
-            # Mask pad
-            pad_id = getattr(getattr(processor, 'tokenizer', processor), 'pad_token_id', None)
+            tok = getattr(processor, 'tokenizer', processor)
+            pad_id = getattr(tok, 'pad_token_id', None)
             if pad_id is not None:
                 labels[labels == pad_id] = -100
+            # FINDINGS_v5 C1: never train on image placeholder tokens.
+            mm = batch.get('mm_token_type_ids')
+            if mm is not None:
+                labels = labels.masked_fill(mm != 0, -100)
+            else:
+                try:
+                    image_pad_id = tok.convert_tokens_to_ids('<|image_pad|>')
+                except Exception:
+                    image_pad_id = None
+                unk = getattr(tok, 'unk_token_id', None)
+                if image_pad_id is not None and image_pad_id != unk:
+                    labels = labels.masked_fill(labels == image_pad_id, -100)
+            # Assistant-only-ish: mask everything before the first assistant span.
+            # Qwen chat: <|im_start|>assistant ... <|im_end|>
+            try:
+                im_start = tok.convert_tokens_to_ids('<|im_start|>')
+                ids_list = labels[0].tolist()
+                # Find first im_start followed by the "assistant" token sequence.
+                assistant_ids = tok.encode('assistant', add_special_tokens=False)
+                cut = None
+                for i, tid_ in enumerate(ids_list):
+                    if tid_ != im_start:
+                        continue
+                    nxt = ids_list[i + 1:i + 1 + len(assistant_ids)]
+                    if nxt == assistant_ids:
+                        cut = i
+                        break
+                if cut is not None and cut > 0:
+                    labels[0, :cut] = -100
+            except Exception:
+                pass
+            n_supervised = int((labels != -100).sum().item())
+            if n_supervised < 8:
+                raise RuntimeError(
+                    f'E1 C1 mask left only {n_supervised} supervised tokens; '
+                    'chat template / tools wiring likely broken'
+                )
             out_m = model(**batch, labels=labels)
             loss = out_m.loss / accum
             loss.backward()
@@ -480,17 +616,38 @@ def sft(
             report['error'] = 'vision lora_B still zero after multimodal SFT'
     except Exception as exc:
         report['vision_lora_B_audit'] = {'error': str(exc)[:300]}
+        report['ok'] = False
+        report['error'] = f'vision audit raised: {exc}'[:300]
 
-    adapter_dir = out / 'adapter'
-    adapter_dir.mkdir(parents=True, exist_ok=True)
-    model.save_pretrained(str(adapter_dir))
-    if hasattr(processor, 'save_pretrained'):
-        processor.save_pretrained(str(adapter_dir))
-    vol.commit()  # persist adapter even if later report write fails
-
+    # M3: never overwrite the warm-start path with a failed adapter.
+    import hashlib
+    run_tag = time.strftime('%Y%m%dT%H%M%S')
+    adapter_dir = out / f'adapter-{run_tag}'
     report['adapter_dir'] = str(adapter_dir)
     if report.get('ok') is not False:
         report['ok'] = True
+        adapter_dir.mkdir(parents=True, exist_ok=True)
+        model.save_pretrained(str(adapter_dir))
+        if hasattr(processor, 'save_pretrained'):
+            processor.save_pretrained(str(adapter_dir))
+        weights = adapter_dir / 'adapter_model.safetensors'
+        if not weights.is_file():
+            weights = adapter_dir / 'adapter_model.bin'
+        if weights.is_file():
+            h = hashlib.sha256(weights.read_bytes()).hexdigest()
+            report['adapter_sha256'] = h
+            (adapter_dir / 'ADAPTER_SHA256').write_text(h + '\n')
+            # Also publish a "latest-ok" pointer dir for GRPO convenience.
+            latest = out / 'adapter'
+            latest.mkdir(parents=True, exist_ok=True)
+            model.save_pretrained(str(latest))
+            if hasattr(processor, 'save_pretrained'):
+                processor.save_pretrained(str(latest))
+            (latest / 'ADAPTER_SHA256').write_text(h + '\n')
+            (latest / 'SOURCE_RUN').write_text(run_tag + '\n')
+        vol.commit()
+    else:
+        report['adapter_saved'] = False
     report['finished'] = time.strftime('%Y-%m-%dT%H:%M:%S%z')
     _write(out / 'report.json', report)
     vol.commit()
