@@ -82,6 +82,20 @@ def _write_json(path: Path, obj):
     path.write_text(json.dumps(obj, indent=2) + '\n')
 
 
+
+def _nvidia_smi_used_gb() -> float:
+    """Peak-capable GPU used-memory read via nvidia-smi (vLLM runs as subprocess)."""
+    try:
+        out = subprocess.check_output(
+            ['nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits'],
+            text=True, stderr=subprocess.DEVNULL,
+        )
+        vals = [float(x.strip()) for x in out.strip().splitlines() if x.strip()]
+        return max(vals) / 1024.0 if vals else 0.0  # MiB → GiB
+    except Exception:
+        return 0.0
+
+
 @app.function(
     image=image,
     gpu='H100',
@@ -123,17 +137,17 @@ def run_c0() -> dict:
         'enable_thinking': bool(cfg_early.get('enable_thinking', True)),
         'sampling': cfg_early.get('sampling'),
         'max_tokens_per_turn': cfg_early.get('max_tokens_per_turn', 32768),
-        'max_completion_tokens_episode': cfg_early.get('max_completion_tokens_episode', 65536),
+        'max_completion_tokens_episode': cfg_early.get('max_completion_tokens_episode', 131072),
         'tool_call_parser': cfg_early.get('tool_call_parser', 'qwen3_coder'),
-        'max_tool_calling_iterations': cfg_early.get('max_tool_calling_iterations', 64),
+        'max_tool_calling_iterations': cfg_early.get('max_tool_calling_iterations', 128),
         'vllm_max_model_length': int(cfg_early.get('vllm_max_model_length')
-            or (cfg_early.get('trl') or {}).get('vllm_max_model_length') or 65536),
-        'trl_max_completion_length': int((cfg_early.get('trl') or {}).get('max_completion_length') or 65536),
+            or (cfg_early.get('trl') or {}).get('vllm_max_model_length') or 131072),
+        'trl_max_completion_length': int((cfg_early.get('trl') or {}).get('max_completion_length') or 131072),
         'frontier_budget': cfg_early.get('frontier_budget'),
         'trl_mask_truncated_completions': True,
         'image_max_pixels': 768 * 768,
         'clock_policy': 'removed_or_frozen',
-        'vision_tower_frozen': True,
+        'vision_tower_frozen': False,
         'completion_tasks_excluded': True,
         'rl_reward': cfg_early.get('rl_reward', 'oriented_accuracy'),
         'vllm_index': VLLM_INDEX,
@@ -147,10 +161,10 @@ def run_c0() -> dict:
     enable_thinking = bool(cfg.get('enable_thinking', True))
     samp = dict(cfg.get('sampling') or {})
     max_tokens = int(cfg.get('max_tokens_per_turn') or 32768)
-    max_comp_ep = cfg.get('max_completion_tokens_episode', 65536)
-    max_turns = int(cfg.get('max_tool_calling_iterations') or 64)
+    max_comp_ep = cfg.get('max_completion_tokens_episode', 131072)
+    max_turns = int(cfg.get('max_tool_calling_iterations') or 128)
     max_model_len = int(cfg.get('vllm_max_model_length')
-        or (cfg.get('trl') or {}).get('vllm_max_model_length') or 65536)
+        or (cfg.get('trl') or {}).get('vllm_max_model_length') or 131072)
 
     # Prefetch model
     from huggingface_hub import snapshot_download
@@ -229,6 +243,7 @@ def run_c0() -> dict:
     results = []
     wall0 = time.time()
     peak_vram = 0.0
+    peak_vram_smi = _nvidia_smi_used_gb()  # after vLLM ready
 
     for i, tid in enumerate(episodes):
         ep_dir = out / 'episodes' / f'{i:02d}_{tid}'
@@ -257,6 +272,9 @@ def run_c0() -> dict:
             summary['episode_index'] = i
             summary['task_id'] = tid
             summary['wall_sec'] = round(time.time() - t_ep, 3)
+            smi_gb = _nvidia_smi_used_gb()
+            peak_vram_smi = max(peak_vram_smi, smi_gb)
+            summary['peak_vram_gb_smi'] = round(smi_gb, 3)
             if torch.cuda.is_available():
                 vram = torch.cuda.max_memory_allocated() / 1e9
                 peak_vram = max(peak_vram, vram)
@@ -312,7 +330,9 @@ def run_c0() -> dict:
         'episodes_planned': len(episodes),
         'total_wall_sec': round(total_wall, 2),
         'mean_episode_sec': round(mean_ep, 2) if mean_ep else None,
-        'peak_vram_gb': round(peak_vram, 3),
+        'peak_vram_gb': round(peak_vram_smi, 3),
+        'peak_vram_gb_torch': round(peak_vram, 3),
+        'peak_vram_gb_smi': round(peak_vram_smi, 3),
         'rewards': [r.get('reward') for r in results],
         'mean_reward': round(mean_reward, 4) if mean_reward is not None else None,
         'exact_success': sum(1 for r in results if r.get('exact_completion')),
@@ -353,26 +373,32 @@ def _lora_merge_smoke(model_id: str, out_dir: Path) -> dict:
     except Exception as exc:
         return {'ok': False, 'stage': 'load', 'error': str(exc), 'sec': round(time.time()-t0, 2)}
 
-    # Language + DeltaNet + MLP LoRA; vision tower explicitly frozen (no model.visual.*).
+    # Language + DeltaNet + MLP LoRA + vision ViT blocks/merger LoRA (default; frozen = E6 ablation).
+    from jigsawbench.rl.lora_targets import select_lora_targets, build_peft_lora_config
     names = [n for n, _ in model.named_modules()]
-    wanted = {
-        'q_proj', 'k_proj', 'v_proj', 'o_proj',
-        'in_proj_qkv', 'in_proj_z', 'in_proj_a', 'in_proj_b', 'out_proj',
-        'gate_proj', 'up_proj', 'down_proj',
-        'in_proj',  # fallback leaf name if present
-    }
-    present = sorted({n.split('.')[-1] for n in names
-                      if n.split('.')[-1] in wanted and 'visual' not in n})
-    # Never target vision tower
-    vision_hits = [n for n in names if n.startswith('model.visual') or '.visual.' in n]
-    suffixes = present or ['q_proj', 'v_proj']
-    cfg = LoraConfig(r=8, lora_alpha=16, target_modules=suffixes, lora_dropout=0.0, bias='none',
-                     task_type='CAUSAL_LM')
+    vision_hits = [n for n in names if 'visual' in n]
+    sel = select_lora_targets(model, vision_trainable=True, vision_mode='lora')
+    targets = sel['lora_target_modules']
+    if not targets:
+        # CPU text-only load may lack visual.*; fall back to LM leaf names.
+        wanted = {
+            'q_proj', 'k_proj', 'v_proj', 'o_proj',
+            'in_proj_qkv', 'in_proj_z', 'in_proj_a', 'in_proj_b', 'out_proj',
+            'gate_proj', 'up_proj', 'down_proj',
+        }
+        targets = sorted({n.split('.')[-1] for n in names if n.split('.')[-1] in wanted}) or ['q_proj', 'v_proj']
     try:
+        if all('.' in x for x in targets):
+            cfg = build_peft_lora_config(targets, r=8, lora_alpha=16)
+        else:
+            cfg = LoraConfig(r=8, lora_alpha=16, target_modules=targets, lora_dropout=0.0,
+                             bias='none', task_type='CAUSAL_LM')
         peft_model = get_peft_model(model, cfg)
     except Exception as exc:
-        return {'ok': False, 'stage': 'attach_lora', 'error': str(exc), 'tried_targets': suffixes,
+        return {'ok': False, 'stage': 'attach_lora', 'error': str(exc),
+                'tried_targets': targets[:20], 'counts': sel.get('counts'),
                 'sec': round(time.time()-t0, 2)}
+    suffixes = targets
 
     # Touch one LoRA param so merge is non-trivial
     with torch.no_grad():
@@ -397,13 +423,14 @@ def _lora_merge_smoke(model_id: str, out_dir: Path) -> dict:
         'ok': True,
         'targets': suffixes,
         'wanted_targets': sorted(wanted),
-        'vision_tower_frozen': True,
+        'vision_tower_frozen': False,
         'vision_modules_seen': len(vision_hits),
-        'vision_modules_targeted': False,
+        'vision_modules_targeted': bool(sel.get('counts', {}).get('vision_lora', 0)),
+        'lora_counts': sel.get('counts'),
         'logits_ok': bool(logits_ok),
         'n_modules_seen': len(names),
         'sec': round(time.time() - t0, 2),
-        'note': 'merge-then-forward smoke on CPU; vision excluded; vLLM reload deferred to E1',
+        'note': 'merge-then-forward smoke; vision included in LoRA targets; vLLM full-weight sync for vision',
     }
     (out_dir / 'report.json').write_text(json.dumps(marker, indent=2) + '\n')
     return marker

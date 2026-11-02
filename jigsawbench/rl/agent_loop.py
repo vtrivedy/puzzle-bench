@@ -155,13 +155,39 @@ SYSTEM_PROMPT = (
 )
 
 
+
+def _openai_messages(messages: list[dict]) -> list[dict]:
+    """OpenAI wire format: tool_call.function.arguments must be a JSON string.
+
+    Internal history keeps dict arguments + reasoning_content for Qwen3.5
+    chat-template parity (HF apply_chat_template wants mapping args).
+    """
+    out = []
+    for m in messages:
+        if m.get('role') != 'assistant' or not m.get('tool_calls'):
+            out.append(m)
+            continue
+        mm = dict(m)
+        mm['tool_calls'] = []
+        for tc in m['tool_calls']:
+            tc2 = dict(tc)
+            fn = dict(tc.get('function') or {})
+            args = fn.get('arguments')
+            if not isinstance(args, str):
+                fn['arguments'] = json.dumps(args if args is not None else {})
+            tc2['function'] = fn
+            mm['tool_calls'].append(tc2)
+        out.append(mm)
+    return out
+
+
 def run_episode(
     env: PuzzleToolEnv,
     client: Any,
     *,
     model: str,
     instruction: str,
-    max_turns: int = 64,
+    max_turns: int = 128,
     token_log_path: Path | None = None,
     tokenizer: Any = None,
     enable_thinking: bool = True,
@@ -210,7 +236,7 @@ def run_episode(
         'trl_keeps_all_images': True,  # training path: TRL never drops tool images
         'thinking_off_probe': think_probe,
         'grader': 'grade_file → RL reward=oriented_accuracy (Harbor reward stays binary)',
-        'vision_tower': 'frozen (LoRA excludes model.visual.*)',
+        'vision_tower': 'trainable by default (LoRA on visual.blocks attn+MLP + merger); see lora_targets',
         'system_prompt': SYSTEM_PROMPT,
     }) if token_log_path else None
 
@@ -236,13 +262,14 @@ def run_episode(
         extra_body = {
             'chat_template_kwargs': {'enable_thinking': enable_thinking},
             'return_token_ids': True,
-            'top_k': samp['top_k'],
             'min_p': samp['min_p'],
             'repetition_penalty': samp['repetition_penalty'],
         }
+        if samp.get('top_k') is not None and int(samp['top_k']) > 0:
+            extra_body['top_k'] = samp['top_k']
         create_kwargs = dict(
             model=model,
-            messages=messages,
+            messages=_openai_messages(messages),
             tools=tools,
             tool_choice='auto',
             temperature=samp['temperature'],
@@ -325,7 +352,11 @@ def run_episode(
         calls, failures = _parse_tool_calls(msg)
         tool_parse_failures_total += failures
 
+        # Keep reasoning_content for Qwen3.5 template (H2); dict args for HF template (H3).
         asst = {'role': 'assistant', 'content': content_s}
+        reasoning = getattr(msg, 'reasoning_content', None) or getattr(msg, 'reasoning', None)
+        if reasoning:
+            asst['reasoning_content'] = reasoning
         if getattr(msg, 'tool_calls', None):
             asst['tool_calls'] = [
                 {
@@ -333,7 +364,9 @@ def run_episode(
                     'type': 'function',
                     'function': {
                         'name': c['name'],
-                        'arguments': json.dumps(c['arguments']),
+                        # dict — OpenAI wire form is serialized in _openai_messages
+                        'arguments': c['arguments'] if isinstance(c['arguments'], dict)
+                            else (json.loads(c['arguments']) if isinstance(c['arguments'], str) and c['arguments'] else {}),
                     },
                 }
                 for c in calls
