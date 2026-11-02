@@ -156,6 +156,8 @@ packaging==26.3
     #   deepagents
     #   langchain-core
     #   langsmith
+pillow==13.0.0
+    # via -r requirements.in
 pyasn1==0.6.4
     # via pyasn1-modules
 pyasn1-modules==0.4.2
