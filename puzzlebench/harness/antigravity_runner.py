@@ -77,7 +77,8 @@ RESUMES = 3
 async def run(instruction, trajectory_path):
     from importlib.metadata import version
     from google.antigravity import Agent
-    from google.antigravity.types import AntigravityConnectionError, StepSource, StepStatus
+    from google.antigravity.types import AntigravityConnectionError, AntigravityExecutionError, StepSource, StepStatus
+    provider_errors = (AntigravityConnectionError, AntigravityExecutionError)
 
     model = os.environ['MODEL_NAME'].split('/')[-1]
     steps, metrics = [{'source': 'user', 'message': instruction}], {}
@@ -87,16 +88,23 @@ async def run(instruction, trajectory_path):
                 message = instruction
                 for attempt in range(RESUMES + 1):
                     await agent.conversation.send(message)
+                    if attempt:
+                        steps.append({'source': 'user', 'message': RESUME_NOTE})
                     try:
                         async for step in agent.conversation.receive_steps():
                             if step.status == StepStatus.DONE and step.source != StepSource.USER:
                                 steps.append(_step(step, model))
                         break
-                    except AntigravityConnectionError as error:
+                    except provider_errors as error:
                         if attempt == RESUMES:
                             raise
                         print(f'Resuming after provider error: {error}', flush=True)
-                        steps.append({'source': 'user', 'message': RESUME_NOTE})
+                        # The failed turn can leave its error queued; drain it so the next send is clean.
+                        try:
+                            async for _ in agent.conversation.receive_steps():
+                                pass
+                        except provider_errors:
+                            pass
                         message = RESUME_NOTE
             finally:
                 metrics = _usage(agent.conversation)
