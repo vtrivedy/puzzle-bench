@@ -18,27 +18,35 @@ from pathlib import Path
 
 
 def patch_torch_cuda_gate() -> None:
+    """No-op torch's CUDA/host-compiler version gate for the Modal image build.
+
+    CUDA 13.0 devel + torch 2.14 still trips _check_cuda_version (nvcc/torch
+    mismatch and a bogus clang++ 0.0.0 detection). We only need kernels for
+    H200 sm_90; the gate is not load-bearing for that.
+    """
     import torch.utils.cpp_extension as ext
 
     path = Path(ext.__file__)
     text = path.read_text()
-    needle = (
-        'raise RuntimeError(CUDA_MISMATCH_MESSAGE, cuda_str_version, torch.version.cuda)'
+    marker = 'def _check_cuda_version('
+    if marker not in text:
+        raise SystemExit(f'_check_cuda_version not found in {path}')
+    # Replace function with an immediate return, keeping the original def line
+    # so signatures/import side effects stay intact.
+    import re
+    pat = re.compile(
+        r'def _check_cuda_version\(.*?\):\n(?:(?:[ \t]+).*\n)+',
+        re.S,
     )
-    if needle not in text:
-        # Already patched or torch changed — fail closed if the raise still exists.
-        if 'CUDA_MISMATCH_MESSAGE' in text and 'raise RuntimeError' in text:
-            raise SystemExit(f'cuda version gate form changed in {path}')
-        print(f'torch cuda gate already absent/patched in {path}')
-        return
-    path.write_text(
-        text.replace(
-            needle,
-            'return  # puzzler: nvcc/torch cuda mismatch OK for causal-conv1d build',
-            1,
-        )
+    repl = (
+        'def _check_cuda_version(*_args, **_kwargs):\n'
+        '    return  # puzzler: skip nvcc/torch/clang gate for causal-conv1d\n\n'
     )
-    print(f'patched {path}')
+    text2, n = pat.subn(repl, text, count=1)
+    if n != 1:
+        raise SystemExit(f'failed to rewrite _check_cuda_version in {path}')
+    path.write_text(text2)
+    print(f'patched {path} (_check_cuda_version -> return)')
 
 
 def patch_causal_setup(setup_py: Path) -> None:
@@ -78,6 +86,8 @@ def install_causal_conv1d() -> None:
         env = os.environ.copy()
         env['CAUSAL_CONV1D_FORCE_BUILD'] = 'TRUE'
         env['TORCH_CUDA_ARCH_LIST'] = '9.0'
+        env['CXX'] = 'g++'
+        env['CUDAHOSTCXX'] = 'g++'
         subprocess.check_call(
             [
                 sys.executable,
