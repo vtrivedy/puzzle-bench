@@ -559,6 +559,39 @@ def smoke(
     report['vision_deltas'] = cb.deltas
     report['vision_drifts'] = cb.drifts
 
+    # Persist trained LoRA for held-out eval / arm comparisons (real weights, not sync nudge).
+    try:
+        peft_save = trainer.model
+        if hasattr(peft_save, 'module'):
+            peft_save = peft_save.module
+        adapter_out = out / 'adapter_trained'
+        adapter_out.mkdir(parents=True, exist_ok=True)
+        peft_save.save_pretrained(str(adapter_out))
+        try:
+            processor.save_pretrained(str(adapter_out))
+        except Exception:
+            pass
+        import hashlib
+        weights = adapter_out / 'adapter_model.safetensors'
+        if not weights.exists():
+            weights = adapter_out / 'adapter_model.bin'
+        sha = None
+        if weights.exists():
+            h = hashlib.sha256()
+            with weights.open('rb') as f:
+                for chunk in iter(lambda: f.read(1 << 20), b''):
+                    h.update(chunk)
+            sha = h.hexdigest()
+            (adapter_out / 'ADAPTER_SHA256').write_text(sha + '\n')
+        report['adapter_trained_dir'] = str(adapter_out)
+        report['adapter_trained_sha256'] = sha
+        vol.commit()
+        print(f'Saved trained adapter → {adapter_out} sha256={sha}', flush=True)
+    except Exception as exc:
+        report['adapter_trained_error'] = f'{type(exc).__name__}: {exc}'
+        print(f'WARN: failed to save trained adapter: {exc}', flush=True)
+
+
     # ---- If GRPO saw zero reward variance, force a tiny vision LoRA step so
     # merge→vLLM sync can still be proven (smoke must fail closed on sync,
     # not on "base model scored 0 on hard C0"). ----
