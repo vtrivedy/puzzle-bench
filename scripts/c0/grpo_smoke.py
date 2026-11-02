@@ -416,6 +416,7 @@ def smoke(
     report['dynamic_sampling'] = {'enabled': True, 'max_resamples': 3, 'beta': 0.0}
 
     train_out = trainer.train()
+    report['n_vision_dropped'] = int(getattr(trainer, '_n_vision_dropped', 0) or 0)
     step_time = (time.time() - t0) / max(1, steps)
     vram_after = _smi()
     # Prefer trainer.state.log_history (has frac_reward_zero_std / IS / KL);
@@ -687,7 +688,7 @@ def smoke(
         'sampling/sampling_logp_difference/mean'
     )
     sync_report['trl_is_ratio_mean'] = metrics.get('sampling/importance_sampling_ratio/mean')
-    sync_report['frac_reward_zero_std'] = metrics.get('frac_reward_zero_std')
+    sync_report['frac_reward_zero_std'] = report.get('frac_reward_zero_std', metrics.get('frac_reward_zero_std'))
 
     # Same-dim only: cross-dim HF↔vLLM cosine is meaningless (1024 vs 2048)
     dims = sync_report.get('embed_dims') or {}

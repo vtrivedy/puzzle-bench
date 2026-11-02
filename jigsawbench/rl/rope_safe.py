@@ -163,14 +163,16 @@ def drop_vision_if_token_feature_mismatch(
 def install_rope_safe_logps(trainer) -> None:
     """Monkeypatch GRPOTrainer logps to per-sample full-width forwards.
 
-    Root cause (G=8 multimodal RoPE crash): Qwen3.5 ``get_rope_index`` builds
-    position ids from the *batch-max* completion length, then writes into a
-    boolean mask whose True-count is the *per-sample* length. Divergent
-    completion lengths in one GRPO group → shape mismatch. Empty vision
-    tensors (``repeats.size(0)=0``) are a second crash path.
+    Observed crash (launch10): ``get_rope_index`` raised shape mismatch
+    (e.g. positions width 3189 vs mask 2805) inside a GRPO group with
+    divergent completion lengths / vision token counts. Empty vision
+    tensors (``repeats.size(0)=0``, launch12) are a second crash path.
 
-    Fix: force ``batch_size=1`` with correctly sliced vision kwargs; omit
-    vision entirely for zero-image samples. No left-trim (launch11).
+    Mitigations: force ``batch_size=1`` with correctly sliced vision kwargs;
+    omit vision for zero-image samples; drop vision on image-pad vs feature
+    count mismatch (counts via ``trainer._n_vision_dropped``). No left-trim
+    (launch11). This hides mismatched grids rather than repairing the
+    upstream grid/token assignment — see Opus review.
     """
     import types
 
@@ -210,11 +212,16 @@ def install_rope_safe_logps(trainer) -> None:
         except Exception:
             merge_length = 4
         image_pad_id = getattr(self, '_image_pad_token_id', None)
+        if not hasattr(self, '_n_vision_dropped'):
+            self._n_vision_dropped = 0
 
         def _one(ids_i, mask_i, local):
+            before = 'pixel_values' in local
             local = drop_vision_if_token_feature_mismatch(
                 local, ids_i, image_pad_id=image_pad_id, merge_length=merge_length,
             )
+            if before and 'pixel_values' not in local:
+                self._n_vision_dropped += 1
             return orig(
                 model, ids_i, mask_i, logits_to_keep,
                 batch_size=1, compute_entropy=compute_entropy,

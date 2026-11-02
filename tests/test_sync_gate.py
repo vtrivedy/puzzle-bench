@@ -55,9 +55,6 @@ class TestSyncGate(unittest.TestCase):
         self.assertEqual(g['reasons_failed'], [])
 
 
-if __name__ == '__main__':
-    unittest.main()
-
 class MemoryAndLinkTests(unittest.TestCase):
     def test_adaptive_budget_and_insufficient_memory(self):
         from jigsawbench.rl.merge_sync import adaptive_gpu_utilization
@@ -83,3 +80,7 @@ class MemoryAndLinkTests(unittest.TestCase):
             (adapter/'adapter_model.safetensors').write_bytes(b'other')
             with self.assertRaisesRegex(RuntimeError, 'hash link mismatch'):
                 require_checked_adapter(adapter, merged, proof)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -118,10 +118,6 @@ class DropMismatchTests(unittest.TestCase):
         self.assertEqual(out['num_images'], [1])
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class InstallRopeSafeLogpsTests(unittest.TestCase):
     """G=8 multimodal RoPE: divergent completion lengths must not crash logps."""
 
@@ -177,3 +173,6 @@ class InstallRopeSafeLogpsTests(unittest.TestCase):
         self.assertIsNone(ents)
         self.assertIsNone(aux)
 
+
+if __name__ == '__main__':
+    unittest.main()
