@@ -134,8 +134,10 @@ def run_c0() -> dict:
     from huggingface_hub import snapshot_download
     snapshot_download(model, resume_download=True)
 
-    # Start vLLM OpenAI server
+    # Start vLLM OpenAI server (thinking off via request extra_body, not CLI kwargs —
+    # --default-chat-template-kwargs is not reliably present on all nightlies).
     port = 8000
+    log_path = out / 'logs' / 'vllm_serve.log'
     cmd = [
         sys.executable, '-m', 'vllm.entrypoints.openai.api_server',
         '--model', model,
@@ -146,21 +148,29 @@ def run_c0() -> dict:
         '--enable-auto-tool-choice',
         '--tool-call-parser', 'qwen3_coder',
         '--reasoning-parser', 'qwen3',
-        '--default-chat-template-kwargs', '{"enable_thinking": false}',
         '--port', str(port),
         '--host', '127.0.0.1',
         '--disable-log-requests',
     ]
-    log_f = open(out / 'logs' / 'vllm_serve.log', 'w')
+    pin['vllm_cmd'] = cmd
+    _write_json(out / 'pin.json', pin)
+    log_f = open(log_path, 'w')
     proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT)
     # Wait for health
     import urllib.request
     ready = False
     t0 = time.time()
-    for _ in range(360):  # up to ~6 min for load
+    for _ in range(600):  # up to ~10 min for download+load
         if proc.poll() is not None:
             log_f.flush()
-            raise RuntimeError('vLLM exited early; see vllm_serve.log')
+            log_f.close()
+            tail = log_path.read_text(errors='replace')[-12000:]
+            _write_json(out / 'vllm_fail.json', {
+                'exit_code': proc.returncode, 'sec': round(time.time()-t0, 2),
+                'cmd': cmd, 'log_tail': tail,
+            })
+            raise RuntimeError(
+                f'vLLM exited early code={proc.returncode}; log_tail:\n{tail[-4000:]}')
         try:
             with urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=2) as r:
                 if r.status == 200:
@@ -170,7 +180,14 @@ def run_c0() -> dict:
             time.sleep(1)
     if not ready:
         proc.kill()
-        raise RuntimeError(f'vLLM not healthy after {time.time()-t0:.0f}s')
+        log_f.flush()
+        log_f.close()
+        tail = log_path.read_text(errors='replace')[-12000:]
+        _write_json(out / 'vllm_fail.json', {
+            'exit_code': 'timeout', 'sec': round(time.time()-t0, 2),
+            'cmd': cmd, 'log_tail': tail,
+        })
+        raise RuntimeError(f'vLLM not healthy after {time.time()-t0:.0f}s; log_tail:\n{tail[-4000:]}')
     pin['vllm_ready_sec'] = round(time.time() - t0, 2)
     _write_json(out / 'pin.json', pin)
 
