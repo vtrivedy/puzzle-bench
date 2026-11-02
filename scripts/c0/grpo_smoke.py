@@ -332,6 +332,117 @@ def smoke(
         optimizers=(opt, None),
         callbacks=[cb],
     )
+    # Qwen3.5 multimodal RoPE crashes when a GRPO group has divergent
+    # completion lengths (launch10 step2: 217 vs 657 → shape 3189 vs 2805).
+    # Force per-sample trimmed forwards for logps (TRL already supports
+    # batch_size chunking; we also trim pads so get_rope_index stays aligned).
+    import types as _types
+    import torch as _torch
+    _orig_logps = trainer._get_per_token_logps_and_entropies
+
+    def _rope_safe_logps(
+        self, model, input_ids, attention_mask, logits_to_keep,
+        batch_size=None, compute_entropy=False, compute_aux_loss=False,
+        pixel_values=None, image_grid_thw=None, num_images=None,
+        pixel_attention_mask=None, spatial_shapes=None, num_tiles=None,
+        image_sizes=None, token_type_ids=None, mm_token_type_ids=None,
+        image_position_ids=None, sampling_mask=None,
+    ):
+        B = input_ids.size(0)
+        if B <= 1:
+            return _orig_logps(
+                model, input_ids, attention_mask, logits_to_keep,
+                batch_size=1, compute_entropy=compute_entropy,
+                compute_aux_loss=compute_aux_loss, pixel_values=pixel_values,
+                image_grid_thw=image_grid_thw, num_images=num_images,
+                pixel_attention_mask=pixel_attention_mask,
+                spatial_shapes=spatial_shapes, num_tiles=num_tiles,
+                image_sizes=image_sizes, token_type_ids=token_type_ids,
+                mm_token_type_ids=mm_token_type_ids,
+                image_position_ids=image_position_ids, sampling_mask=sampling_mask,
+            )
+        all_logps, all_ents, all_aux = [], [], []
+        prompt_len = input_ids.size(1) - logits_to_keep
+        for i in range(B):
+            mask_i = attention_mask[i]
+            length = int(mask_i.sum().item())
+            length = max(length, prompt_len + 1)
+            length = min(length, input_ids.size(1))
+            ids_i = input_ids[i:i+1, :length]
+            mask_i = attention_mask[i:i+1, :length]
+            keep_i = length - prompt_len
+            # Slice multimodal kwargs per-row via orig's batch_size=1 path
+            kw = dict(
+                compute_entropy=compute_entropy, compute_aux_loss=compute_aux_loss,
+            )
+            # Rebuild full-width then let orig chunk — simpler: call orig on
+            # a re-padded-to-length batch of 1 by slicing pixel kwargs carefully.
+            def _slice_imgs(start, end):
+                local = {}
+                if num_images is not None:
+                    cum = _torch.tensor([0] + list(num_images)).cumsum(0)
+                    a, b = int(cum[start]), int(cum[end])
+                else:
+                    a = b = None
+                if image_grid_thw is not None and pixel_values is not None and num_images is not None:
+                    rows_per_image = image_grid_thw.prod(dim=-1)
+                    rows_per_sample = _torch.split(rows_per_image, num_images)
+                    rows_per_sample = _torch.stack([s.sum() for s in rows_per_sample])
+                    cum_rows = _torch.cat([
+                        _torch.tensor([0], device=rows_per_sample.device),
+                        rows_per_sample.cumsum(0),
+                    ])
+                    rs, re = int(cum_rows[start].item()), int(cum_rows[end].item())
+                    local['pixel_values'] = pixel_values[rs:re]
+                    local['image_grid_thw'] = image_grid_thw[a:b]
+                    local['num_images'] = num_images[start:end]
+                elif pixel_values is not None:
+                    local['pixel_values'] = pixel_values[start:end]
+                    if num_images is not None:
+                        local['num_images'] = num_images[start:end]
+                if pixel_attention_mask is not None:
+                    local['pixel_attention_mask'] = pixel_attention_mask[start:end]
+                if spatial_shapes is not None:
+                    local['spatial_shapes'] = spatial_shapes[start:end]
+                if num_tiles is not None:
+                    local['num_tiles'] = num_tiles[start:end]
+                if image_sizes is not None and a is not None:
+                    local['image_sizes'] = image_sizes[a:b]
+                if token_type_ids is not None:
+                    local['token_type_ids'] = token_type_ids[i:i+1, :length]
+                if mm_token_type_ids is not None:
+                    local['mm_token_type_ids'] = mm_token_type_ids[i:i+1, :length]
+                if image_position_ids is not None and a is not None:
+                    local['image_position_ids'] = image_position_ids[a:b]
+                if sampling_mask is not None:
+                    local['sampling_mask'] = sampling_mask[i:i+1]
+                return local
+            local = _slice_imgs(i, i + 1)
+            logps_i, ent_i, aux_i = _orig_logps(
+                model, ids_i, mask_i, keep_i, batch_size=1, **kw, **local,
+            )
+            # Pad logps back to logits_to_keep (right-pad with 0)
+            if logps_i.size(1) < logits_to_keep:
+                pad = logits_to_keep - logps_i.size(1)
+                logps_i = _torch.nn.functional.pad(logps_i, (0, pad), value=0.0)
+                if ent_i is not None:
+                    ent_i = _torch.nn.functional.pad(ent_i, (0, pad), value=0.0)
+            elif logps_i.size(1) > logits_to_keep:
+                logps_i = logps_i[:, :logits_to_keep]
+                if ent_i is not None:
+                    ent_i = ent_i[:, :logits_to_keep]
+            all_logps.append(logps_i)
+            if compute_entropy:
+                all_ents.append(ent_i)
+            if compute_aux_loss and aux_i is not None:
+                all_aux.append(aux_i)
+        logps = _torch.cat(all_logps, dim=0)
+        ents = _torch.cat(all_ents, dim=0) if compute_entropy else None
+        aux = _torch.stack(all_aux).mean() if all_aux else None
+        return logps, ents, aux
+
+    trainer._get_per_token_logps_and_entropies = _types.MethodType(_rope_safe_logps, trainer)
+    report['rope_safe_logps'] = True
     train_out = trainer.train()
     step_time = (time.time() - t0) / max(1, steps)
     vram_after = _smi()
