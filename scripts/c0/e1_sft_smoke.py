@@ -338,10 +338,12 @@ def sft(
             os.environ['HUGGINGFACE_HUB_TOKEN'] = v
             break
 
-    out = Path('/out/c0/e1_sft')
+    model_slug = model_id.replace('/', '_')
+    out = Path('/out/c0/e1_sft') / model_slug
     out.mkdir(parents=True, exist_ok=True)
     report = {
         'model': model_id,
+        'out_dir': str(out),
         'epochs': epochs,
         'repeats': repeats,
         'vision_mode': vision_mode,
