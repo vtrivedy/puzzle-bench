@@ -301,6 +301,11 @@ def smoke(
 
     t0 = time.time()
     vram_before = _smi()
+    # Opus H1: TRL env_factory path scores via PuzzleToolTRLEnv.get_reward()
+    # (delta = oriented_accuracy - prefill_baseline). Do NOT also pass
+    # reward_funcs — that conflicts with the env reward path on TRL 1.17.
+    # Provenance is asserted after train from log_history keys.
+    report['reward_source'] = 'PuzzleToolTRLEnv.get_reward (oriented_accuracy - prefill_baseline)'
     trainer = GRPOTrainer(
         model=model,
         args=args,
@@ -662,6 +667,17 @@ def smoke(
             'any_nonzero_group_std is policy signal only if do-nothing floor has '
             'frac_reward_zero_std==1 under shared-prefill delta reward'
         ),
+    }
+    # Opus H1 provenance: env reward key must appear when environment_factory is used.
+    env_reward_keys = [
+        k for row in log_hist if isinstance(row, dict)
+        for k in row
+        if isinstance(k, str) and 'PuzzleToolTRLEnv' in k
+    ]
+    report['h1_reward_provenance'] = {
+        'env_reward_keys_seen': sorted(set(env_reward_keys)),
+        'ok': any('PuzzleToolTRLEnv' in k for k in env_reward_keys),
+        'reward_source': report.get('reward_source'),
     }
     report['finished'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
     _write(out / 'report.json', report)
