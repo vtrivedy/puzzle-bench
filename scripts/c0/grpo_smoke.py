@@ -386,6 +386,11 @@ def smoke(
         vllm_emb = try_vllm_vision_embedding(llm, sync_img['image'], processor)
         if vllm_emb is not None:
             sync_report['vllm_vision_embedding_ok'] = True
+            sync_report['embed_dims'] = {
+                'hf_base': len(base_vis_fp),
+                'hf_post': len(post_vis_fp),
+                'vllm': len(vllm_emb),
+            }
             sync_report['vllm_vs_hf_post_cosine'] = cosine(vllm_emb, post_vis_fp)
             sync_report['vllm_vs_base_cosine'] = cosine(vllm_emb, base_vis_fp)
             sync_report['vllm_vision_changed_vs_base'] = sync_report['vllm_vs_base_cosine'] < 0.9999

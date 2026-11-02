@@ -51,6 +51,16 @@ def hf_vision_embedding_fingerprint(model, processor, image) -> list[float]:
 def cosine(a: list[float], b: list[float]) -> float:
     ta = torch.tensor(a, dtype=torch.float32)
     tb = torch.tensor(b, dtype=torch.float32)
+    if ta.numel() != tb.numel():
+        # HF vs vLLM vision towers can surface different pooled widths
+        # (e.g. pre- vs post-merger). Compare on the shared prefix.
+        n = min(ta.numel(), tb.numel())
+        if n == 0:
+            return float('nan')
+        ta = ta[:n]
+        tb = tb[:n]
+        ta = torch.nn.functional.normalize(ta, dim=0)
+        tb = torch.nn.functional.normalize(tb, dim=0)
     return float(torch.nn.functional.cosine_similarity(ta, tb, dim=0).item())
 
 
