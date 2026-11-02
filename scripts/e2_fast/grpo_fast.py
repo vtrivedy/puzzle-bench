@@ -154,6 +154,22 @@ def _stack_evidence() -> dict:
 
 # --------------------------------------------------- gate 7: fixed sync probe
 
+def _load_probe_logprob():
+    import importlib.util
+    p = Path(__file__).resolve().parent / 'probe_logprob.py'
+    spec = importlib.util.spec_from_file_location('e2_fast_probe_logprob', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_probe_lp = _load_probe_logprob()
+_PROBE_PROMPT_LOGPROBS = _probe_lp.PROBE_PROMPT_LOGPROBS
+_PROBE_VISION_SPECIALS = _probe_lp.PROBE_VISION_SPECIALS
+_mean_prompt_token_logprob = _probe_lp.mean_prompt_token_logprob
+_probe_score_from = _probe_lp.probe_score_from
+
+
 def _build_probe(processor):
     """One fixed multimodal prompt (board image + text + fixed answer) as token ids."""
     from jigsawbench.rl.vision_probe import load_probe_images
@@ -165,8 +181,7 @@ def _build_probe(processor):
     text = processor.apply_chat_template(messages, tokenize=False)
     inputs = processor(text=[text], images=[probe['image']], return_tensors='pt')
     ids = inputs['input_ids'][0].tolist()
-    pad = processor.tokenizer.convert_tokens_to_ids('<|image_pad|>')
-    score_from = max(i for i, t in enumerate(ids) if t == pad) + 1
+    score_from = _probe_score_from(ids, processor.tokenizer)
     return {'inputs': inputs, 'ids': ids, 'image': probe['image'], 'score_from': score_from,
             'image_path': str(probe.get('abs_path')), 'n_scored': len(ids) - score_from}
 
@@ -198,16 +213,16 @@ def _vllm_probe_logprob(trainer, probe) -> float:
     try:
         outs = vg.llm.generate(
             [{'prompt_token_ids': probe['ids'], 'multi_modal_data': {'image': probe['image']}}],
-            sampling_params=SamplingParams(max_tokens=1, temperature=1.0, prompt_logprobs=0),
+            sampling_params=SamplingParams(
+                max_tokens=1, temperature=1.0, prompt_logprobs=_PROBE_PROMPT_LOGPROBS,
+            ),
             use_tqdm=False,
         )
     finally:
         if sleep:
             vg.llm.sleep(level=2)
             vg._llm_weights_sleeping = True
-    plp = outs[0].prompt_logprobs
-    vals = [plp[t][probe['ids'][t]].logprob for t in range(probe['score_from'], len(probe['ids']))]
-    return float(sum(vals) / len(vals))
+    return _mean_prompt_token_logprob(outs[0].prompt_logprobs, probe['ids'], probe['score_from'])
 
 
 def _sync_probe(trainer, probe) -> dict:
@@ -331,19 +346,30 @@ def _build(*, cfg: dict, local: str, out: Path, report: dict, audit_cls):
         vllm_importance_sampling_mode=t['vllm_importance_sampling_mode'],
         vllm_importance_sampling_clip_max=t['vllm_importance_sampling_clip_max'],
         chat_template_kwargs={'enable_thinking': bool(TASKS_CFG['enable_thinking'])},
+        # TRL 1.17.1 defaults / recommended (see results/RECIPE_SOURCE.md)
+        num_iterations=1,  # on-policy; TRL still computes old_logprobs when vLLM IS is on
         gradient_checkpointing=True,
+        gradient_checkpointing_kwargs={'use_reentrant': False},  # TRL recommended non-reentrant
         remove_unused_columns=False,
         num_train_epochs=1,
+        pad_to_multiple_of=None,  # GRPOConfig "auto" -> None on non-Neuron
     )
     report['recipe'] = {k: getattr(args, k) for k in (
-        'num_generations', 'generation_batch_size', 'gradient_accumulation_steps', 'learning_rate',
+        'num_generations', 'generation_batch_size', 'gradient_accumulation_steps', 'steps_per_generation',
+        'per_device_train_batch_size', 'num_iterations', 'learning_rate',
         'loss_type', 'beta', 'epsilon', 'epsilon_high', 'importance_sampling_level',
         'vllm_importance_sampling_mode', 'vllm_importance_sampling_clip_max', 'vllm_enable_sleep_mode',
         'vllm_gpu_memory_utilization', 'vllm_max_model_length', 'max_completion_length',
         'max_tool_calling_iterations', 'mask_truncated_completions', 'disable_dropout',
         'weight_decay', 'adam_beta2', 'warmup_steps', 'max_grad_norm', 'chat_template_kwargs',
-        'num_generations_eval', 'per_device_eval_batch_size',
+        'num_generations_eval', 'per_device_eval_batch_size', 'bf16', 'gradient_checkpointing',
+        'gradient_checkpointing_kwargs', 'pad_to_multiple_of', 'use_vllm', 'vllm_mode',
     )}
+    # TRL derives max_num_seqs = per_device_train_batch_size * vllm_tensor_parallel_size * steps_per_generation
+    report['recipe']['vllm_max_num_seqs_derived'] = (
+        int(args.per_device_train_batch_size) * int(args.vllm_tensor_parallel_size)
+        * int(args.steps_per_generation)
+    )
     report['recipe']['lora'] = {'r': peft_cfg.r, 'alpha': peft_cfg.lora_alpha, 'dropout': peft_cfg.lora_dropout}
     report['recipe']['prompts_per_update'] = ppu
     report['recipe']['dynamic_sampling'] = cfg['dynamic_sampling']

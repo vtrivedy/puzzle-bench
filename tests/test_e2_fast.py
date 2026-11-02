@@ -114,10 +114,6 @@ class MaskAuditTests(unittest.TestCase):
         self.assertEqual(a['forbidden_in_loss']['image_pad'], 1)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class LimitTruncationGateTests(unittest.TestCase):
     def test_turn_cap_loop_is_soft(self):
         from jigsawbench.rl.grpo_audit import classify_limit_truncation, episode_turns
@@ -187,3 +183,94 @@ class SpeedGateTests(unittest.TestCase):
         train = [f for f in firsts if f.get('training') is not False]
         self.assertTrue(all(f['n_prompts_in_flight'] >= 8 for f in train if f['global_step'] in (0, 1)))
         self.assertEqual(summary['concurrency']['n_samples'], 13)
+
+
+
+
+class ProbeScoreFromTests(unittest.TestCase):
+    """CPU unit tests for the ap-Lvr5 KeyError 248054 probe bug.
+
+    Crash: score_from sat after <|image_pad|> but before <|vision_end|> (248054);
+    prompt_logprobs=0 omitted the actual token → KeyError on vision_end.
+    """
+
+    @staticmethod
+    def _mod():
+        import importlib.util
+        from pathlib import Path as P
+        p = P(__file__).resolve().parents[1] / 'scripts' / 'e2_fast' / 'probe_logprob.py'
+        spec = importlib.util.spec_from_file_location('e2_probe_logprob', p)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_score_from_skips_vision_end(self):
+        mod = self._mod()
+        vision_start, vision_end, image_pad = 248053, 248054, 248056
+
+        class Tok:
+            unk_token_id = 0
+            all_special_tokens = [
+                '<|vision_start|>', '<|vision_end|>', '<|vision_pad|>',
+                '<|image_pad|>', '<|video_pad|>',
+            ]
+            _map = {
+                '<|vision_start|>': vision_start,
+                '<|vision_end|>': vision_end,
+                '<|vision_pad|>': 248055,
+                '<|image_pad|>': image_pad,
+                '<|video_pad|>': 248057,
+            }
+            def convert_tokens_to_ids(self, t):
+                return self._map.get(t, self.unk_token_id)
+            def convert_ids_to_tokens(self, i):
+                inv = {v: k for k, v in self._map.items()}
+                return inv.get(i, '<unk>')
+
+        ids = [1, 2, vision_start, image_pad, image_pad, vision_end, 10, 11, 12]
+        score_from = mod.probe_score_from(ids, Tok())
+        self.assertEqual(score_from, 6)  # index after vision_end
+        self.assertEqual(ids[score_from - 1], vision_end)
+        # Old buggy rule (max image_pad + 1) would land ON vision_end → KeyError path
+        buggy = max(i for i, t in enumerate(ids) if t == image_pad) + 1
+        self.assertEqual(buggy, 5)
+        self.assertEqual(ids[buggy], vision_end)
+
+    def test_mean_prompt_logprob_raises_on_missing_token(self):
+        mod = self._mod()
+
+        class Hit:
+            def __init__(self, lp):
+                self.logprob = lp
+
+        token_ids = [1, 2, 3, 4, 5, 248054, 10, 11]
+        score_from = 5
+        plp = [None]
+        for i in range(1, len(token_ids)):
+            if i == 5:
+                plp.append({999: Hit(-1.0)})  # actual 248054 missing
+            else:
+                plp.append({token_ids[i]: Hit(-0.5)})
+        with self.assertRaises(KeyError) as ctx:
+            mod.mean_prompt_token_logprob(plp, token_ids, score_from)
+        self.assertIn('248054', str(ctx.exception))
+
+    def test_mean_prompt_logprob_ok_and_length_check(self):
+        mod = self._mod()
+
+        class Hit:
+            def __init__(self, lp):
+                self.logprob = lp
+
+        token_ids = [1, 2, 248054, 10, 11]
+        score_from = 3  # after vision_end
+        plp = [None, {2: Hit(-1.0)}, {248054: Hit(-2.0)}, {10: Hit(-0.25)}, {11: Hit(-0.75)}]
+        mean = mod.mean_prompt_token_logprob(plp, token_ids, score_from)
+        self.assertAlmostEqual(mean, (-0.25 + -0.75) / 2)
+        with self.assertRaises(RuntimeError):
+            mod.mean_prompt_token_logprob(plp[:-1], token_ids, score_from)
+
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -17,10 +17,10 @@
 - `GRPOTrainer` + `environment_factory` multimodal tool returns
   - refs: `examples/grpo_browsergym/grpo_browsergym.py`, `examples/grpo_carla/carla_vlm.py`, `docs/source/openenv.md`
 - vLLM colocate + sleep: `docs/source/vllm_integration.md`, `reducing_memory_usage.md#vllm-sleep-mode`
-  - Prefer colocate + `vllm_enable_sleep_mode=True` on 1×H200 first
+  - Colocate; sleep kept False after nosleep A/B (see RECIPE_SOURCE.md)
   - Server mode on 2nd GPU only if measured gen still dominates
 - DAPO: `loss_type="dapo"`, β=0, ε=0.2, ε_high=0.28 (native GRPOConfig)
-- Token IS: `importance_sampling_level="token"` + vLLM `token_truncate` clip_max 3.0
+- Token IS level: `importance_sampling_level="token"` (science/DAPO). vLLM IS mode: TRL default `sequence_mask` clip_max 3.0 (see RECIPE_SOURCE.md)
 
 ## Hyperparameters
 | Knob | Value | Source |
@@ -33,9 +33,9 @@
 | max_completion | **65536** | baseline max 19480 (g9) / TRL max 10313 → 3.4×; CONSENSUS episode-gen |
 | vllm_max_model_length | **131072** | CONSENSUS / eval-matched; train=eval |
 | max_turns | **128** | baseline max tool rounds 27 → 4.7×; CONSENSUS / eval-matched |
-| vllm_gpu_memory_utilization | **0.75** | was 0.55 @391 tok/s; sleep ON so raise util (TRL sleep docs) |
+| vllm_gpu_memory_utilization | **0.3** | TRL 1.17.1 GRPOConfig default (hand-tune reverted; RECIPE_SOURCE.md) |
 | max_tokens_per_turn | 32768 (doc only) | **no TRL knob**; only max_completion_length is enforced |
 | thinking | ON (enable_thinking True) | CONSENSUS / Qwen3.5 card |
 
 ## Speed target
-≪100 s/update measured on Modal H200. Concurrent episodes; tools async (to_thread already in trl_env). Enable sleep mode for real (not just a flag that never fires).
+Speed target tracked in gates (g10 needs written justification). Concurrent episodes; tools async (to_thread already in trl_env). Perf knobs = TRL 1.17.1 defaults — see RECIPE_SOURCE.md.
