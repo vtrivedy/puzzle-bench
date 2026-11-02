@@ -254,6 +254,10 @@ class ClaudeCode(_SupervisedRun, HarborClaudeCode):
             command = command.replace(marker, marker + shlex.join(['--append-system-prompt', OPEN_NOTE]) + ' ', 1)
         if 'claude --verbose ' in command:
             env = {**(env or {}), 'MAX_MCP_OUTPUT_TOKENS': CLAUDE_MCP_OUTPUT_TOKENS}
+            if self.options.mcp_only:
+                # Auto memory adds a prompt section telling the model to save memories with the Write
+                # tool, which puzzle-tools mode removes.
+                env['CLAUDE_CODE_DISABLE_AUTO_MEMORY'] = '1'
         return await super().exec_as_agent(environment, command, env=env, cwd=cwd,
                                            timeout_sec=timeout_sec)
 
