@@ -373,14 +373,19 @@ def sft(
         if b64:
             images = [Image.open(io.BytesIO(base64.b64decode(b64))).convert('RGB')]
         if images is not None and hasattr(processor, 'image_processor'):
-            batch = processor(
-                text=[text], images=images, return_tensors='pt', padding=True,
-            )
+            batch = processor(text=[text], images=images, return_tensors='pt')
         else:
-            # Tokenizer-only fallback (should not happen once torchvision is present)
-            batch = processor(text=[text], return_tensors='pt', padding=True)
+            batch = processor(text=[text], return_tensors='pt')
             if not isinstance(batch, dict):
-                batch = {'input_ids': batch.input_ids, 'attention_mask': batch.attention_mask}
+                batch = {
+                    'input_ids': batch.input_ids,
+                    'attention_mask': getattr(batch, 'attention_mask', None),
+                }
+        # Normalize BatchFeature → dict
+        if hasattr(batch, 'data') and isinstance(getattr(batch, 'data', None), dict):
+            batch = dict(batch)
+        elif not isinstance(batch, dict):
+            batch = {k: batch[k] for k in batch.keys()}
         # Truncate to max_seq_length
         for k, v in list(batch.items()):
             if hasattr(v, 'shape') and v.dim() >= 2 and v.shape[-1] > max_seq_length:
@@ -481,16 +486,8 @@ def sft(
     model.save_pretrained(str(adapter_dir))
     if hasattr(processor, 'save_pretrained'):
         processor.save_pretrained(str(adapter_dir))
+    vol.commit()  # persist adapter even if later report write fails
 
-    log_hist = list(getattr(getattr(trainer, 'state', None), 'log_history', []) or [])
-    report['train'] = {
-        'metrics': dict(train_out.metrics) if train_out and train_out.metrics else {},
-        'log_history_tail': log_hist[-12:],
-        'wall_sec': wall,
-        'vram_gb_smi_before': v0,
-        'vram_gb_smi_after': v1,
-        'peak_vram_gb_smi': max(v0, v1),
-    }
     report['adapter_dir'] = str(adapter_dir)
     if report.get('ok') is not False:
         report['ok'] = True
