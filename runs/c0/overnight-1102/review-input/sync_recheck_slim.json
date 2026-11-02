@@ -1,0 +1,21 @@
+{
+  "merged_vision_safetensors_delta": {
+    "n_visual_keys_compared": 333,
+    "n_visual_keys_changed": 110,
+    "vision_all_l2": 0.008785029902234474,
+    "vision_blocks_l2": 0.0086824997897164,
+    "vision_merger_l2": 0.0013382629729348948,
+    "base_only": [],
+    "merged_only": []
+  },
+  "image_logprob_delta": 0.00020092599153542778,
+  "gate": {
+    "ok": true,
+    "reasons_failed": [],
+    "safetensors_ok": true,
+    "image_logprob_ok": true,
+    "vllm_ready": true,
+    "supporting_same_dim_embed_changed": false
+  },
+  "ok": true
+}

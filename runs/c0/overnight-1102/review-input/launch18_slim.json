@@ -1,0 +1,74 @@
+{
+  "ok": false,
+  "steps": 12,
+  "max_turns": 24,
+  "max_completion": 8192,
+  "max_model_len": 16384,
+  "lrs": {
+    "vision_lr": 5e-06,
+    "lm_lr": 1e-05,
+    "n_groups": 2
+  },
+  "vision_mode": "lora",
+  "frac_reward_zero_std_TOPLEVEL_BUG": 0.0,
+  "learning_signal": {
+    "frac_reward_zero_std_steps": [
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "reward_steps": [
+      0.0833333358168602,
+      0.0,
+      0.0416666679084301,
+      0.0833333358168602,
+      0.0,
+      0.0833333358168602,
+      0.2083333432674408,
+      0.0,
+      0.0,
+      0.0416666679084301,
+      0.125,
+      0.0416666679084301
+    ],
+    "any_nonzero_reward": true,
+    "any_nonzero_group_std": true,
+    "note": "any_nonzero_group_std is policy signal only if do-nothing floor has frac_reward_zero_std==1 under shared-prefill delta reward"
+  },
+  "vision_delta_max": 0.0024686108278401185,
+  "hf_vision_cosine_vs_base": 1.000000238418579,
+  "phase_b_gate": {
+    "rule": "at least one step with reward max>0 or mean reward>0 (positive \u0394 over prefill)",
+    "passed": true
+  },
+  "sync_proof_source": "fresh_container_recheck_ap-vOONLwThPDs6ct9XHZDVaZ",
+  "sync_proof_ok": true,
+  "merged_vision_safetensors_delta": {
+    "n_visual_keys_compared": 333,
+    "n_visual_keys_changed": 110,
+    "vision_all_l2": 0.008785029902234474,
+    "vision_blocks_l2": 0.0086824997897164,
+    "vision_merger_l2": 0.0013382629729348948,
+    "base_only": [],
+    "merged_only": []
+  },
+  "train_final_metrics_subset": {
+    "reward": 0.0833333358168602,
+    "reward_std": 0.09622505307197571,
+    "frac_reward_zero_std": 0.0,
+    "completions/clipped_ratio": 0.5,
+    "sampling/importance_sampling_ratio/mean": 0.5000214576721191,
+    "sampling/importance_sampling_ratio/min": 2.6710216842096172e-28,
+    "sampling/sampling_logp_difference/mean": 0.07099463045597076,
+    "tools/call_frequency": 9.0
+  }
+}
