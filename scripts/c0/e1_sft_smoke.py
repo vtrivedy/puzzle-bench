@@ -317,8 +317,14 @@ def sft(
             text = processor.apply_chat_template(norm, tokenize=False, add_generation_prompt=False)
         return {'text': text, 'task_id': ex.get('task_id')}
 
-    ds = Dataset.from_list([{'messages': r['messages'], 'task_id': r['task_id']} for r in rows])
-    ds = ds.map(_to_text_example, remove_columns=[c for c in ds.column_names if c not in ('text', 'task_id')])
+    # Convert to plain text BEFORE Dataset.from_list — nested tool/image
+    # messages are not Arrow-friendly and blew up e1b (ap-EqOTZ…).
+    text_rows = [_to_text_example({'messages': r['messages'], 'task_id': r['task_id']}) for r in rows]
+    report['text_rows_n'] = len(text_rows)
+    report['text_chars_mean'] = (
+        sum(len(r['text']) for r in text_rows) / max(1, len(text_rows))
+    )
+    ds = Dataset.from_list(text_rows)
 
     args = SFTConfig(
         output_dir=str(out / 'trainer'),
