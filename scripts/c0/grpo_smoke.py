@@ -927,11 +927,18 @@ def main(
     tasks: str = '',
     require_sync: bool = True,
     adapter_dir: str = '',
+    max_turns: int = 8,
+    max_completion: int = 2048,
+    max_model_len: int = 16384,
 ):
     OUT_LOCAL.mkdir(parents=True, exist_ok=True)
     task_list = [t.strip() for t in tasks.split(',') if t.strip()] or None
+    # launch14: clipped_ratio=0.75 under max_turns=8 / max_completion=2048 →
+    # all Δ=0. Expose limits so Phase-B pilots can use room to finish edits.
     report = smoke.remote(
         model_id=model, steps=steps, group=group,
+        max_turns=max_turns, max_completion=max_completion,
+        max_model_len=max_model_len,
         enable_thinking=thinking, vision_mode=vision_mode,
         prefill_fraction=prefill, smoke_task_ids=task_list,
         require_sync_proof=require_sync,
