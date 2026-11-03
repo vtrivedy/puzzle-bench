@@ -52,6 +52,7 @@ def overpass_query(south: float, west: float, north: float, east: float) -> dict
       way["waterway"~"^(river|canal|stream)$"]({south},{west},{north},{east});
       way["natural"="water"]({south},{west},{north},{east});
       relation["natural"="water"]({south},{west},{north},{east});
+      way["natural"="coastline"]({south},{west},{north},{east});
       way["building"]({south},{west},{north},{east});
     );
     out body geom;
@@ -78,32 +79,108 @@ def _way_coords(el: dict) -> list[tuple[float, float]]:
     return [(p["lon"], p["lat"]) for p in geom if "lon" in p and "lat" in p]
 
 
+def _rings(segments: list[list[tuple[float, float]]]) -> list[list[tuple[float, float]]]:
+    """Join a multipolygon's member ways end to end into closed rings."""
+    open_parts = [list(s) for s in segments if len(s) >= 2]
+    rings = []
+    while open_parts:
+        ring = open_parts.pop(0)
+        while ring[0] != ring[-1]:
+            for i, part in enumerate(open_parts):
+                if part[0] == ring[-1]:
+                    ring += part[1:]
+                elif part[-1] == ring[-1]:
+                    ring += part[-2::-1]
+                else:
+                    continue
+                open_parts.pop(i)
+                break
+            else:
+                raise ValueError("multipolygon ring does not close")
+        rings.append(ring)
+    return rings
+
+
+def water_areas(osm: dict) -> list[tuple[list, list]]:
+    """(outer rings, inner rings) for every natural=water way and multipolygon."""
+    areas = []
+    for el in osm.get("elements", []):
+        tags = el.get("tags") or {}
+        if tags.get("natural") != "water":
+            continue
+        if el["type"] == "way":
+            coords = _way_coords(el)
+            if len(coords) >= 4 and coords[0] == coords[-1]:
+                areas.append(([coords], []))
+        elif el["type"] == "relation":
+            members = [m for m in el.get("members", []) if m.get("type") == "way"]
+            outer = [_way_coords(m) for m in members if m.get("role", "outer") in ("outer", "")]
+            inner = [_way_coords(m) for m in members if m.get("role") == "inner"]
+            areas.append((_rings(outer), _rings(inner)))
+    return areas
+
+
+def sea_mask(osm: dict, size: int, pix) -> Image.Image:
+    """Sea inside the frame: coastline ways keep land on their left, so flood the right side."""
+    sea = Image.new("L", (size, size), 0)
+    draw = ImageDraw.Draw(sea)
+    lines = []
+    for el in osm.get("elements", []):
+        if (el.get("tags") or {}).get("natural") == "coastline":
+            pts = [pix(lon, lat) for lon, lat in _way_coords(el)]
+            if len(pts) >= 2:
+                draw.line(pts, fill=128, width=3)
+                lines.append(pts)
+    for pts in lines:
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            length = math.hypot(x1 - x0, y1 - y0)
+            if length < 1:
+                continue
+            # Right of travel in image coordinates (y down) is (-dy, dx).
+            sx = (x0 + x1) / 2 - 5 * (y1 - y0) / length
+            sy = (y0 + y1) / 2 + 5 * (x1 - x0) / length
+            seed = (int(sx), int(sy))
+            if 0 <= seed[0] < size and 0 <= seed[1] < size and sea.getpixel(seed) == 0:
+                ImageDraw.floodfill(sea, seed, 255)
+    return sea.point(lambda v: 255 if v else 0)
+
+
 def render(cfg: dict, osm: dict) -> Image.Image:
     size = cfg["size"]
     paper = (252, 250, 242)
     road = (20, 22, 28)
-    water = (40, 70, 110)
-    building = (90, 88, 82)
+    water = (55, 95, 140)
+    building = (100, 98, 92)
     img = Image.new("RGB", (size, size), paper)
     draw = ImageDraw.Draw(img)
 
     def pix(lon, lat):
         return lonlat_to_pixel(lon, lat, cfg["west"], cfg["north"], cfg["east"], cfg["south"], size)
 
-    # Water polygons / lines first
+    # Water first: every water area filled (islands left as land), then river and
+    # canal centre lines for channels too narrow to be mapped as areas.
+    mask = Image.new("L", (size, size), 0)
+    mask_draw = ImageDraw.Draw(mask)
+    for outer, inner in water_areas(osm):
+        hole = Image.new("L", (size, size), 0)
+        hole_draw = ImageDraw.Draw(hole)
+        for ring in outer:
+            hole_draw.polygon([pix(lon, lat) for lon, lat in ring], fill=255)
+        for ring in inner:
+            hole_draw.polygon([pix(lon, lat) for lon, lat in ring], fill=0)
+        mask.paste(255, (0, 0), hole)
     for el in osm.get("elements", []):
         tags = el.get("tags") or {}
         coords = _way_coords(el)
-        if len(coords) < 2:
+        if el["type"] != "way" or len(coords) < 2:
             continue
         pts = [pix(lon, lat) for lon, lat in coords]
-        if tags.get("natural") == "water" or tags.get("waterway") in {"river", "canal"}:
-            if coords[0] == coords[-1] and len(coords) >= 4:
-                draw.polygon(pts, fill=water)
-            else:
-                draw.line(pts, fill=water, width=5)
+        if tags.get("waterway") in {"river", "canal"}:
+            mask_draw.line(pts, fill=255, width=5)
         elif tags.get("waterway") == "stream":
-            draw.line(pts, fill=water, width=2)
+            mask_draw.line(pts, fill=255, width=2)
+    mask.paste(255, (0, 0), sea_mask(osm, size, pix))
+    img.paste(water, (0, 0), mask)
 
     # Buildings
     for el in osm.get("elements", []):
@@ -116,7 +193,7 @@ def render(cfg: dict, osm: dict) -> Image.Image:
         pts = [pix(lon, lat) for lon, lat in coords]
         if coords[0] != coords[-1]:
             pts.append(pts[0])
-        draw.polygon(pts, outline=building, fill=(230, 228, 220))
+        draw.polygon(pts, outline=building, fill=(235, 233, 225))
 
     # Roads by importance (wider first underlay feel — draw major last on top)
     road_w = {
@@ -143,10 +220,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("output/map-aerial/raw"))
     ap.add_argument("--scene", default="boston", choices=["boston"])
+    ap.add_argument("--osm", type=Path, help="render a saved Overpass response instead of querying")
     args = ap.parse_args()
     cfg = BOSTON
-    print("querying overpass…", cfg["south"], cfg["west"], cfg["north"], cfg["east"])
-    osm = overpass_query(cfg["south"], cfg["west"], cfg["north"], cfg["east"])
+    if args.osm:
+        osm = json.loads(args.osm.read_text())
+    else:
+        print("querying overpass…", cfg["south"], cfg["west"], cfg["north"], cfg["east"])
+        osm = overpass_query(cfg["south"], cfg["west"], cfg["north"], cfg["east"])
     n = len(osm.get("elements", []))
     print(f"elements: {n}")
     args.out.mkdir(parents=True, exist_ok=True)
@@ -160,7 +241,8 @@ def main():
     arr = np.asarray(img, dtype=float)
     print("wrote", out, "std", float(arr.std()), "mean", float(arr.mean()))
     # also dump full osm for audit (may be big)
-    (args.out / f"{cfg['name']}_overpass_full.json").write_text(json.dumps(osm))
+    if not args.osm:
+        (args.out / f"{cfg['name']}_overpass_full.json").write_text(json.dumps(osm))
 
 
 if __name__ == "__main__":
