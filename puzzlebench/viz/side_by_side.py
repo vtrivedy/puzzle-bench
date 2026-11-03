@@ -1126,38 +1126,6 @@ def _fmt_clock(sec: float) -> str:
     return f"{m}:{s:02d}"
 
 
-def _panel_state_at(
-    trial: TrialReplay, agent_t: float
-) -> tuple[Beat, float, list[str]]:
-    """Return (active beat, anim_t 0..1, recent captions)."""
-    beats = trial.beats
-    if not beats:
-        empty = Beat(0, "", "", {"placements": []}, {"placements": []})
-        return empty, 1.0, []
-    # Clamp finished trials
-    if trial.finish_elapsed is not None and agent_t >= trial.finish_elapsed:
-        agent_t = trial.finish_elapsed
-
-    # Find last beat with elapsed <= agent_t; for unit beats sharing elapsed, pick by sequence
-    idx = 0
-    for i, b in enumerate(beats):
-        if b.elapsed <= agent_t + 1e-9:
-            idx = i
-        else:
-            break
-    beat = beats[idx]
-
-    # Animation progress: based on how far we are toward next distinct elapsed
-    anim_t = 1.0
-    if beat.kind in ("animate", "unit") and idx + 1 < len(beats):
-        # For unit chains at same elapsed, advance by counting consecutive
-        # Use fractional position within same-elapsed group via a synthetic phase
-        pass
-    # Recent log
-    log = [beats[i].caption for i in range(max(0, idx - 2), idx + 1)]
-    return beat, anim_t, log
-
-
 def _active_index(trial: TrialReplay, agent_t: float) -> int:
     if trial.finish_elapsed is not None and agent_t >= trial.finish_elapsed:
         agent_t = trial.finish_elapsed
