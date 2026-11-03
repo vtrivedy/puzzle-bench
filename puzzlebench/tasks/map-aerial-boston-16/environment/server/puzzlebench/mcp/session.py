@@ -186,9 +186,11 @@ class Session:
         return result
 
     def _check_board(self, positions):
-        cells = [pose[:2] for pose in positions.values()]
-        if len(cells) != len(set(cells)):
-            raise ValueError("Two pieces cannot occupy the same cell")
+        owners = {}
+        for pid, (row, col, _) in sorted(positions.items()):
+            other = owners.setdefault((row, col), pid)
+            if other != pid:
+                raise ValueError(f"{other} and {pid} cannot both occupy row {row}, column {col}")
 
     @staticmethod
     def _records(positions):
