@@ -1,4 +1,3 @@
-/* Keep replay boards separate from model images. Animate each batch together. */
 'use strict';
 const data = window.PUZZLE_REPLAY, rows = data.timeline, events = data.events;
 const $ = id => document.getElementById(id);
@@ -318,7 +317,6 @@ async function schedule() {
   const shots = data.presentation.shots.filter(shot => shot.timeline_index === index);
   const shotIndex = Math.min(galleryPage, shots.length-1), frames = shots[shotIndex][$('clock').value];
   const delay = 1000 * (frames[1]-frames[0]) / data.presentation.fps / Number($('speed').value);
-  // A slow image decode must not let the action clock cut a motion short.
   await motionFinished;
   if (!playing || token !== playbackToken) return;
   const hold = Math.max(100, delay - (performance.now() - started));

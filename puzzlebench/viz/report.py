@@ -1,5 +1,3 @@
-"""Build scores, replays, and videos from Harbor runs."""
-
 from collections import defaultdict
 from datetime import datetime
 import hashlib
@@ -29,7 +27,6 @@ BASELINES = Path(__file__).parents[1] / 'data/baselines.json'
 
 
 def _hashes(task_dirs, task_ids):
-    """Per task: the public puzzle files' digest, and Harbor's checksum of the whole task folder."""
     from dirhash import dirhash
     hashes = {}
     for folder in task_dirs:
@@ -41,14 +38,11 @@ def _hashes(task_dirs, task_ids):
 
 
 def _same_task(row, hashes):
-    """Whether a run was made on the current task: its public files, and its whole folder (tools,
-    grader) where Harbor recorded a checksum."""
     public, folder = hashes.get(row['task_id'], (None, None))
     return row['public_sha256'] == public and row.get('task_checksum') in (None, folder)
 
 
 def baselines(tasks_dirs=None):
-    """Load the recorded baselines, keeping only tasks with the same public inputs."""
     data = json.loads(BASELINES.read_text())
     if tasks_dirs is not None:
         dirs = [tasks_dirs] if isinstance(tasks_dirs, (str, Path)) else tasks_dirs
@@ -75,11 +69,8 @@ def _harness_failed(exception, stop):
 
 
 def _trial(trial):
-    """One Harbor trial as a baseline row."""
     result, grade = _read(trial / 'result.json'), _read(trial / 'verifier/grade.json')
     extra = _read(trial / 'agent/trajectory.json').get('extra') or {}
-    # Other harnesses (Claude Code, Codex, Antigravity) leave no runner report; the puzzle server's
-    # own run.json has the same run facts.
     episode = _read(trial / 'artifacts/episode/run.json')
     fact = lambda key: extra[key] if key in extra else episode.get(key)
     config = result.get('config') or _read(trial / 'config.json')
@@ -140,7 +131,7 @@ def compare(settings, tasks_dirs):
             if row.get('infrastructure'):
                 spoiled.append({'setting': name, 'trial': row['trial'], 'why': row['infrastructure']})
                 continue
-            harness = row.get('harness') or 'puzzlebench-native'  # Rows recorded with PuzzleBench's own loop have none.
+            harness = row.get('harness') or 'puzzlebench-native'
             cells[(row['task_id'], f"{harness}/{row['model'].split('/')[-1]}", name)].append(score(row))
     tasks = sorted({t for t, _, n in cells if n != 'baseline'})
     models = sorted({m for _, m, _ in cells})
@@ -226,7 +217,6 @@ def _public_digest(files):
 
 
 def _current(tasks, task_id, frozen):
-    """A current task's public digest and its task.json, checked against the frozen manifest."""
     if not re.fullmatch(r"[A-Za-z0-9_-]+", task_id) or not (tasks / task_id).is_dir():
         raise LookupError("Task ID is not a current task")
     files = _files(tasks / task_id)
@@ -244,7 +234,6 @@ def _current(tasks, task_id, frozen):
 
 
 def _version(recorded, digest):
-    """Whether a run was made on the current public task files, as the puzzle server recorded them."""
     if recorded is None:
         return "unverified", "The puzzle server recorded no public_sha256"
     if recorded == digest:
@@ -293,7 +282,6 @@ def _row(trial, catalog, tasks, frozen, cache):
         public, version, warning = {}, "unknown_task", str(error)
     except (OSError, ValueError) as error:
         public, version, warning = {}, "unverified", str(error)
-    # Picture puzzles take their labels from the catalog; other tasks from their public task.json.
     entry = catalog.get(task_id) or {"kind": public.get("kind"),
                                      "piece_count": len(public.get("piece_ids") or public.get("pieces") or []) or None}
     row = {"trial": str(trial), "trial_id": result.get("id"), "task_id": task_id,
@@ -366,7 +354,6 @@ def _stats(rows, field, total=False):
 
 
 def summarize(job_dirs, tasks_dir):
-    """Return separate score groups and every trial, including excluded trials."""
     tasks = Path(tasks_dir).resolve(strict=True)
     entries = _read(tasks / "catalog.json")["tasks"]
     catalog = {entry["id"]: entry for entry in entries}
@@ -443,7 +430,6 @@ def summarize(job_dirs, tasks_dir):
 
 
 def source_interval(rows, field='exact_success', seed=0, samples=10000):
-    """Resample sources, averaging repetitions within each task before sources."""
     sources = defaultdict(lambda: defaultdict(list))
     for row in rows:
         if row.get(field) is not None:
@@ -479,7 +465,6 @@ def build_report(job, tasks, output, *, video=False, fps=10):
             has_journal = any((trial / p).is_file() for p in
                               ('artifacts/episode/events.jsonl', 'agent/events.jsonl', 'events.jsonl'))
             if has_journal:
-                # A key is used only when the run was made on the current public task files.
                 key_task = tasks / row['task_id'] if row.get('version') == 'public_files' else None
                 replay = f'trial-{i+1}/index.html'
                 build_replay(trial, stage / f'trial-{i+1}', task=key_task, video=video, fps=fps)

@@ -1,4 +1,3 @@
-"""Guard Codex tools-only mode: puzzle MCP only, code-mode host off."""
 import unittest
 
 from puzzlebench.harness.installed import (

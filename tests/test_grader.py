@@ -1,5 +1,3 @@
-"""Check scores for correct, wrong, rotated, and empty boards."""
-
 from copy import deepcopy
 import unittest
 

@@ -1,4 +1,3 @@
-"""Runs from Claude Code, Codex or Antigravity are read from the puzzle server's own run record."""
 import json
 from pathlib import Path
 import tempfile

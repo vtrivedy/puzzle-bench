@@ -30,7 +30,6 @@ def _texture(path):
 
 
 def _material_source(material):
-    """(texture path or None, constant rgb 0..255) for a material."""
     tex, const = None, None
     for prim in Usd.PrimRange(material.GetPrim()):
         shader = UsdShade.Shader(prim)
@@ -101,7 +100,6 @@ def load(asset_dir):
                 face_of.append(f)
         corners, face_of = np.asarray(corners), np.asarray(face_of)
         uv = _uv(prim, corners, idx[corners], len(pts))
-        # Per-face material from GeomSubsets, else the mesh binding.
         source = np.zeros(len(face_of), dtype=int)
         materials = []
         bound, _ = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial()
@@ -164,7 +162,7 @@ def voxelize(asset_dir, res, seed=0):
     outside = np.zeros_like(surface)
     outside[0, 0, 0] = True
     frontier = [(0, 0, 0)]
-    while frontier:                                      # 6-connected flood fill of empty space
+    while frontier:
         nxt = []
         for x, y, z in frontier:
             for dx, dy, dz in DIRS.values():
@@ -184,7 +182,7 @@ def voxelize(asset_dir, res, seed=0):
             if tuple(v[i]+d[i] for i in range(3)) in cells:
                 continue
             ks = by_cell.get(v)
-            if not ks:                                   # enclosed filler cell: borrow the nearest sampled cell
+            if not ks:
                 ks = by_cell[min(by_cell, key=lambda w: sum((w[i]-v[i])**2 for i in range(3)))]
             ks = np.asarray(ks)
             w = np.clip(N[ks] @ np.asarray(d, float), 0, None)**2+1e-3

@@ -1,4 +1,3 @@
-"""Trials Harbor never graded are re-graded locally and labeled as such."""
 import json
 from pathlib import Path
 import shutil

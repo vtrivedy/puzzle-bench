@@ -1,4 +1,3 @@
-"""Local static serving with byte ranges for video playback and seeking."""
 from pathlib import Path
 
 from starlette.applications import Starlette

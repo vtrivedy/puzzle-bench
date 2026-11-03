@@ -1,5 +1,3 @@
-"""One presentation schedule for the browser and the evidence-complete video."""
-
 import json
 import math
 import textwrap
@@ -19,7 +17,6 @@ def presentation(rows, clock, fps):
         readable = 6 if row.get('assessment') else max(2, min(8, len(row.get('message') or '') / 90))
         action_frames = max(pages * 3 * fps if images else round(readable * fps), pages)
         gap = max(0, rows[i+1]['elapsed_sec'] - row['elapsed_sec']) if i+1 < len(rows) else 1
-        # Never drop an event or an image page, even when wall events are faster than one frame.
         wall_frames = max(pages, round(gap * fps))
         a, w = action_cursor, wall_cursor
         for page in range(pages):
@@ -189,7 +186,6 @@ def render_shot(folder, payload, shot, progress=1):
             tile.putalpha(tile.getchannel('A').point(lambda a:round(a*(1-.8*eased))))
             canvas.paste(tile,(round(start_x*(1-eased)+end_x*eased-size/2),round(start_y*(1-eased)+end_y*eased-size/2)),tile)
     if progress < 1:
-        # Pause at the source box, then enlarge and rotate the requested area.
         t = max(0, (progress-.18)/.82)
         eased = t*t*(3-2*t)
         for focus, source, target in focus_flights:

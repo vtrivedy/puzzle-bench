@@ -1,7 +1,5 @@
 "use strict";
 
-// Drag to rotate, scroll to zoom: an orthographic voxel renderer for the 3D tasks. Camera angles
-// follow the view tool (azimuth from +x toward +y, elevation above the xy plane, z up).
 const NORMALS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 const CORNERS = [[0, 0], [1, 0], [1, 1], [0, 1]];
 const HOME = {azimuth: 45, elevation: 30, zoom: 1};
@@ -76,7 +74,6 @@ class Explorer {
   }
 
   layout(objects) {
-    // Pieces side by side in rows, each in its own local frame.
     const side = Math.max(...objects.map((o) => Math.max(...o.voxels.flat()) + 1)) + 2;
     const columns = Math.ceil(Math.sqrt(objects.length));
     return objects.map((o, i) => ({...o, offset: [(i % columns) * side, -Math.floor(i / columns) * side, 0]}));

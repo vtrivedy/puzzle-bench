@@ -1,4 +1,3 @@
-"""Re-grade Harbor trials locally when the remote verifier never produced a grade."""
 import hashlib
 import json
 from pathlib import Path
