@@ -1,5 +1,3 @@
-"""Import recorded harness evidence without executing commands or guessing attention."""
-
 import base64
 from datetime import datetime
 import hashlib
@@ -29,7 +27,6 @@ def epoch(value):
 
 
 def receipts(value):
-    """Only explicit episode receipts link harness calls to authoritative events."""
     if isinstance(value, str):
         try:
             yield from receipts(json.loads(value))

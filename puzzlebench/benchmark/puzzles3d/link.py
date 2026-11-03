@@ -45,12 +45,6 @@ def chiral(cells):
 
 
 def aperture(cells):
-    """A simple axis projection after collapsing consecutive vertical runs.
-
-    Literal pointwise injectivity is impossible for a nonplanar axis-edge cycle.
-    Require each nonconsecutive projected vertex to be distinct, an induced
-    planar boundary, and at least two integer cells strictly inside it.
-    """
     for axis in range(3):
         projected = [tuple(v[i] for i in range(3) if i != axis) for v in cells]
         polygon = [v for i, v in enumerate(projected) if v != projected[i-1]]
@@ -87,8 +81,6 @@ def shape_catalogue():
                             cells.append((x, y, z))
                             nz = levels[(i+1) % len(polygon)]
                             if z != nz:
-                                # Change height at the outgoing vertex, then take
-                                # the horizontal edge at the next vertex's level.
                                 step = 1 if nz > z else -1
                                 cells.extend((x, y, zz) for zz in range(z+step, nz+step, step))
                         if not 10 <= len(cells) <= 16:

@@ -40,15 +40,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", required=True, type=Path, help="Output mp4 path")
     p.add_argument("--stills-dir", type=Path, default=None, help="Write intro.png mid.png end.png here")
     p.add_argument("--labels", default="", help="Comma-separated panel labels")
-    p.add_argument(
-        "--align",
-        choices=("time", "step"),
-        default="time",
-        help="Panel sync: wall-clock agent time (default) or edit-step index",
-    )
     p.add_argument("--fps", type=int, default=10)
     p.add_argument("--seconds", type=float, default=72.0, help="Target body duration (excludes intro/end cards)")
-    p.add_argument("--width", type=int, default=1920)
     args = p.parse_args(argv)
 
     labels = [s.strip() for s in args.labels.split(",") if s.strip()]
@@ -73,10 +66,8 @@ def main(argv: list[str] | None = None) -> int:
     meta = write_video(
         trials,
         args.out,
-        align=args.align,
         fps=args.fps,
         target_seconds=args.seconds,
-        width=args.width,
         stills_dir=args.stills_dir,
     )
     meta_path = Path(args.out).with_suffix(".json")

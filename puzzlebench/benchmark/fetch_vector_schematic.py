@@ -1,8 +1,3 @@
-"""Render a clean vector schematic (roads/water/buildings) for map-aerial.
-
-Uses Overpass API → WebMercator projection matching the USGS/OSM z16 mosaic
-bounds. No POI, no labels. ODbL — credit OSM.
-"""
 from __future__ import annotations
 
 import argparse
@@ -19,7 +14,6 @@ from PIL import Image, ImageDraw
 UA = "puzzle-bench-map-aerial/0.2 (+https://github.com/vtrivedy/puzzle-bench)"
 OVERPASS = "https://overpass-api.de/api/interpreter"
 
-# Boston v3 mosaic bounds (z16 origin 19826,24237, n=6)
 BOSTON = {
     "name": "boston",
     "west": -71.092529296875,
@@ -32,7 +26,6 @@ BOSTON = {
 
 def lonlat_to_pixel(lon: float, lat: float, west: float, north: float,
                     east: float, south: float, size: int) -> tuple[float, float]:
-    """Project lon/lat into image pixels matching WebMercator tile mosaic."""
     def merc_y(lat_deg: float) -> float:
         lat_r = math.radians(lat_deg)
         return math.log(math.tan(math.pi / 4 + lat_r / 2))
@@ -44,7 +37,6 @@ def lonlat_to_pixel(lon: float, lat: float, west: float, north: float,
 
 
 def overpass_query(south: float, west: float, north: float, east: float) -> dict:
-    # Pull ways/relations we need; drop names via out geom only.
     q = f"""
     [out:json][timeout:90];
     (
@@ -68,7 +60,7 @@ def overpass_query(south: float, west: float, north: float, east: float) -> dict
         try:
             with urllib.request.urlopen(req, timeout=120) as resp:
                 return json.loads(resp.read().decode())
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             last = exc
             time.sleep(1.5 * (attempt + 1))
     raise RuntimeError(f"overpass failed: {last}")
@@ -80,7 +72,6 @@ def _way_coords(el: dict) -> list[tuple[float, float]]:
 
 
 def _rings(segments: list[list[tuple[float, float]]]) -> list[list[tuple[float, float]]]:
-    """Join a multipolygon's member ways end to end into closed rings."""
     open_parts = [list(s) for s in segments if len(s) >= 2]
     rings = []
     while open_parts:
@@ -102,7 +93,6 @@ def _rings(segments: list[list[tuple[float, float]]]) -> list[list[tuple[float, 
 
 
 def water_areas(osm: dict) -> list[tuple[list, list]]:
-    """(outer rings, inner rings) for every natural=water way and multipolygon."""
     areas = []
     for el in osm.get("elements", []):
         tags = el.get("tags") or {}
@@ -136,7 +126,6 @@ def sea_mask(osm: dict, size: int, pix) -> Image.Image:
             length = math.hypot(x1 - x0, y1 - y0)
             if length < 1:
                 continue
-            # Right of travel in image coordinates (y down) is (-dy, dx).
             sx = (x0 + x1) / 2 - 5 * (y1 - y0) / length
             sy = (y0 + y1) / 2 + 5 * (x1 - x0) / length
             seed = (int(sx), int(sy))
@@ -157,8 +146,6 @@ def render(cfg: dict, osm: dict) -> Image.Image:
     def pix(lon, lat):
         return lonlat_to_pixel(lon, lat, cfg["west"], cfg["north"], cfg["east"], cfg["south"], size)
 
-    # Water first: every water area filled (islands left as land), then river and
-    # canal centre lines for channels too narrow to be mapped as areas.
     mask = Image.new("L", (size, size), 0)
     mask_draw = ImageDraw.Draw(mask)
     for outer, inner in water_areas(osm):
@@ -182,7 +169,6 @@ def render(cfg: dict, osm: dict) -> Image.Image:
     mask.paste(255, (0, 0), sea_mask(osm, size, pix))
     img.paste(water, (0, 0), mask)
 
-    # Buildings
     for el in osm.get("elements", []):
         tags = el.get("tags") or {}
         if "building" not in tags:
@@ -195,7 +181,6 @@ def render(cfg: dict, osm: dict) -> Image.Image:
             pts.append(pts[0])
         draw.polygon(pts, outline=building, fill=(235, 233, 225))
 
-    # Roads by importance (wider first underlay feel — draw major last on top)
     road_w = {
         "motorway": 7, "trunk": 6, "primary": 5, "secondary": 4,
         "tertiary": 3, "residential": 2, "unclassified": 2,
@@ -233,14 +218,12 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     raw_path = args.out / f"{cfg['name']}_overpass.json"
     raw_path.write_text(json.dumps({"count": n, "bbox": cfg}))
-    # Save slim meta only; full OSM can be large — keep geom render input transient
     img = render(cfg, osm)
     out = args.out / f"{cfg['name']}_vector_schematic_z16.png"
     img.info.clear()
     img.save(out, compress_level=9)
     arr = np.asarray(img, dtype=float)
     print("wrote", out, "std", float(arr.std()), "mean", float(arr.mean()))
-    # also dump full osm for audit (may be big)
     if not args.osm:
         (args.out / f"{cfg['name']}_overpass_full.json").write_text(json.dumps(osm))
 
