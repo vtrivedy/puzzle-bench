@@ -17,7 +17,7 @@
   ],
   "tasks": [
     {
-      "path": "puzzlebench/tasks/assembly-t06"
+      "path": "puzzlebench/examples/assembly-t06"
     }
   ]
 }
