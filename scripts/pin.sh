@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Install this checkout as the locked, non-editable package, then prove the
-# installed code is exactly HEAD. Prints the provenance fields for results.jsonl.
-# Run after code changes and before every measurement. Exit 1 = do not measure.
-# PIN_ALLOW_DIRTY=1 (install/start only) reinstalls without requiring a clean tree.
+# Install this checkout as the locked, non-editable package and confirm the installed code is
+# exactly HEAD. Prints the commit and installed digest to record with a result. Exits 1 if they
+# differ or the tree is dirty. PIN_ALLOW_DIRTY=1 skips the clean-tree check.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 export PATH="$HOME/.local/bin:$PATH"
@@ -16,7 +15,6 @@ pkg = sys.argv[1]
 git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout
 
 def digest(root, names):
-    # .py/.cpp files plus data/**; same definition as footy-bench's pin.sh.
     h = hashlib.sha256()
     for n in sorted(n for n in names if n.endswith((".py", ".cpp")) or n.startswith("data/")):
         h.update(n.encode() + b"\0" + hashlib.sha256((root / n).read_bytes()).digest())

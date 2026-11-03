@@ -1,4 +1,0 @@
-{
-  "install": "bash .cursor/install.sh",
-  "start": "PIN_ALLOW_DIRTY=1 bash .cursor/pin.sh"
-}
