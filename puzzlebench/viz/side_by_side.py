@@ -230,8 +230,6 @@ def _axis_delta(axis: str) -> tuple[int, int, int]:
 def board_voxels(task: dict, state: dict) -> dict[tuple, list[str]]:
     pieces = {p["id"]: p for p in task["pieces"]}
     occupied: dict[tuple, list[str]] = {}
-    for pose in g.poses(state.get("placements") or [], pieces).values():
-        pid = pose["id"] if "id" in pose else None
     for rec in state.get("placements") or []:
         piece = pieces[rec["id"]]
         cells = g.transform(piece["voxels"], g.orient(rec["orient"]), rec["at"])
@@ -659,8 +657,6 @@ def extract_beats(episode: Path, task: dict) -> tuple[list[Beat], int, int, floa
             caption = describe_action(event, prev_state)
             fill, overs = coverage_metrics(task, state)
             thought = ""
-            if thought_i in thought_by_i and tool == "view":
-                pass
             beats.append(
                 Beat(
                     elapsed=elapsed,
@@ -1211,10 +1207,8 @@ def write_video(
     trials: list[TrialReplay],
     out: Path,
     *,
-    align: str = "time",
     fps: int = FPS_DEFAULT,
     target_seconds: float = BODY_SEC_DEFAULT,
-    width: int = W,
     stills_dir: Path | None = None,
 ) -> dict:
     global _render_cache, _ghost_cache
@@ -1302,83 +1296,77 @@ def write_video(
     fill_history: list[list[float]] = [[] for _ in trials]
     tmp = Path(tempfile.mkdtemp(prefix="replay_viz_"))
     still_saved = {"intro": False, "mid": False, "end": False}
-    try:
-        frame_i = 0
+    frame_i = 0
 
-        def save_frame(img: Image.Image):
-            nonlocal frame_i
-            ew, eh = img.size[0] - img.size[0] % 2, img.size[1] - img.size[1] % 2
-            if (ew, eh) != img.size:
-                img = img.crop((0, 0, ew, eh))
-            if img.size != (W, H):
-                img = img.resize((W, H), Image.Resampling.LANCZOS)
-                ew, eh = W - W % 2, H - H % 2
-                img = img.crop((0, 0, ew, eh))
-            path = tmp / f"frame_{frame_i:05d}.png"
-            img.save(path)
-            frame_i += 1
-            return img
+    def save_frame(img: Image.Image):
+        nonlocal frame_i
+        ew, eh = img.size[0] - img.size[0] % 2, img.size[1] - img.size[1] % 2
+        if (ew, eh) != img.size:
+            img = img.crop((0, 0, ew, eh))
+        if img.size != (W, H):
+            img = img.resize((W, H), Image.Resampling.LANCZOS)
+        path = tmp / f"frame_{frame_i:05d}.png"
+        img.save(path)
+        frame_i += 1
+        return img
 
-        for img in intro_frames:
-            save_frame(img)
-        if stills_dir and not still_saved["intro"]:
-            intro_frames[len(intro_frames) // 2].save(stills_dir / "intro.png")
-            still_saved["intro"] = True
+    for img in intro_frames:
+        save_frame(img)
+    if stills_dir and not still_saved["intro"]:
+        intro_frames[len(intro_frames) // 2].save(stills_dir / "intro.png")
+        still_saved["intro"] = True
 
-        mid_i = len(frame_plan) // 2
-        for fi, (tval, ph) in enumerate(frame_plan):
-            for pi, trial in enumerate(trials):
-                bidx = ph[pi][0]
-                fill_history[pi].append(trial.beats[bidx].fill)
-            img = compose_play_frame(
-                trials,
-                agent_t=tval,
-                max_t=max_t,
-                speed_note=speed_note,
-                beat_phase=ph,
-                fill_history=fill_history,
-                ref_thumb=ref_thumb,
-            )
-            save_frame(img)
-            if stills_dir and fi == mid_i and not still_saved["mid"]:
-                img.save(stills_dir / "mid.png")
-                still_saved["mid"] = True
+    mid_i = len(frame_plan) // 2
+    for fi, (tval, ph) in enumerate(frame_plan):
+        for pi, trial in enumerate(trials):
+            bidx = ph[pi][0]
+            fill_history[pi].append(trial.beats[bidx].fill)
+        img = compose_play_frame(
+            trials,
+            agent_t=tval,
+            max_t=max_t,
+            speed_note=speed_note,
+            beat_phase=ph,
+            fill_history=fill_history,
+            ref_thumb=ref_thumb,
+        )
+        save_frame(img)
+        if stills_dir and fi == mid_i and not still_saved["mid"]:
+            img.save(stills_dir / "mid.png")
+            still_saved["mid"] = True
 
-        for img in end_frames:
-            save_frame(img)
-        if stills_dir and not still_saved["end"]:
-            end_frames[0].save(stills_dir / "end.png")
-            still_saved["end"] = True
+    for img in end_frames:
+        save_frame(img)
+    if stills_dir and not still_saved["end"]:
+        end_frames[0].save(stills_dir / "end.png")
+        still_saved["end"] = True
 
-        cmd = [
-            "ffmpeg",
-            "-y",
-            "-framerate",
-            str(fps),
-            "-i",
-            str(tmp / "frame_%05d.png"),
-            "-c:v",
-            "libx264",
-            "-pix_fmt",
-            "yuv420p",
-            "-crf",
-            "18",
-            "-movflags",
-            "+faststart",
-            str(out),
-        ]
-        proc = subprocess.run(cmd, capture_output=True, text=True)
-        if proc.returncode != 0:
-            raise RuntimeError(
-                f"ffmpeg failed ({proc.returncode}):\n{(proc.stderr or '')[-2500:]}\nframes kept in {tmp}"
-            )
-        shutil.rmtree(tmp, ignore_errors=True)
-    except Exception:
-        raise
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-framerate",
+        str(fps),
+        "-i",
+        str(tmp / "frame_%05d.png"),
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-crf",
+        "18",
+        "-movflags",
+        "+faststart",
+        str(out),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"ffmpeg failed ({proc.returncode}):\n{(proc.stderr or '')[-2500:]}\nframes kept in {tmp}"
+        )
+    shutil.rmtree(tmp, ignore_errors=True)
 
     return {
         "out": str(out),
-        "align": "time",
         "fps": fps,
         "frames": frame_i,
         "agent_time_sec": max_t,
