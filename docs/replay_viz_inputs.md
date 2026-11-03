@@ -1,65 +1,65 @@
-# What a run must produce for `scripts/replay_viz.py`
+# Inputs for replay videos
 
-The replay script is harness-agnostic. Point it at a job dir, a trial dir, or an
-episode folder from any harness: Claude Code, Codex, Antigravity, Deep Agents, or your own.
-It only needs the episode server's action log plus the public puzzle.
+`scripts/replay_viz.py` renders an MP4 of up to three 3D runs side by side. It reads only the
+puzzle server's action log and the public task, so it works with runs from any harness. The script
+needs `ffmpeg` on your `PATH`.
 
-## Minimum (required for a faithful board replay)
-
-Keep this tree together (names matter; parent folders can vary):
-
+```sh
+uv run --no-sync python scripts/replay_viz.py TRIAL_A TRIAL_B --labels A,B --out output/viz/replay.mp4
 ```
+
+Each input can be a job folder, a trial folder or an episode folder. All runs in one video must be
+of the same task kind, such as `vase` or `motion`. The script also writes a JSON summary next to
+the MP4, for example `output/viz/replay.json`. Run
+`uv run --no-sync python scripts/replay_viz.py --help` for the other options.
+
+## Required files
+
+Each run needs an episode folder with these two files. The parent folders can have any names.
+
+```text
 <episode>/
-  events.jsonl          # REQUIRED — authoritative action+state journal
-  puzzle/
-    task.json           # REQUIRED — pieces, workspace, fixture, kind, colors
+	events.jsonl
+	puzzle/task.json
 ```
 
-`events.jsonl` must be the episode server journal: one JSON object per line, with
-at least `type` / `tool`, `arguments`, `state` (placements after each call), and
-ideally `event_id`, `elapsed_sec`, `is_error`. Tools that matter on screen:
+`events.jsonl` is the puzzle server's action log, with one JSON object per line. Each tool call
+has `tool`, `arguments` and `state`, which holds the placements after the call. The script also
+reads `elapsed_sec` and `is_error` when they are present. These tools change the video:
 
-- `edit_board` — placements or motion `moves` (unit-step expanded for animation)
-- `view` / `status` — shown as “looking / checking” beats so time gaps make sense
-- `submit` — finish
+- `edit_board` animates placements, and it replays `moves` one cell at a time.
+- `view` and `status` show as steps where the model looks or checks, between its edits.
+- `submit` ends the run.
 
-`puzzle/task.json` must be the same public task the agent saw (kind `vase` /
-`motion` / polycube / 2D, piece voxels + colors, workspace bounds, `reference`
-goal voxels, optional fixture / fixed pieces).
+`puzzle/task.json` is the public task that the model saw. A run without `edit_board` states in
+`events.jsonl` can't be replayed.
 
-Accepted input roots (auto-resolved):
+The script looks for the episode folder in these places, in this order:
 
-- bare `<episode>/` as above
-- `<trial>/artifacts/episode/`
-- `<trial>/episode/`
-- `<job>/<trial>/artifacts/episode/` (job dir → picks best graded trial)
-- also `logs/episode/` or `output/episode/` under the given root
+1. The input folder itself
+2. `artifacts/episode/`, `episode/`, `logs/episode/` or `output/episode/` under the input
+3. The trials under the input, such as the trials in a job folder. The script picks the trial with
+   the highest reward, then the highest `occupancy_iou`.
 
-## Optional (used when present; never invented)
+## Optional files
 
-```
-<trial>/verifier/grade.json     # reward + occupancy_iou → PASS/FAIL + match %
-<trial>/agent/trajectory.json   # short quoted thoughts from the model's own text
-# or grade.json / trajectory.json sitting beside the episode
-```
+The script uses these files when they are present:
 
-## Animation fidelity
+| File | Use |
+| --- | --- |
+| `<trial>/verifier/grade.json`, or `grade.json` in the episode folder | `reward` sets PASS or FAIL, and `occupancy_iou` sets the match percentage |
+| `<trial>/agent/trajectory.json`, or `trajectory.json` in the episode folder | Short quotes from the model's own text |
 
-Every pose on screen comes from a **logged** `state` or a **deterministic
-unit-step replay** of a logged `edit_board` `moves` batch (same collision rules
-as the episode server). Smooth motion between two logged poses is **interpolation
-for animation only** — it does not invent new tool calls. Rejected batches keep
-the pre-edit board state and flash a rejection caption.
+## What the video shows
 
-## Bringing runs from another machine
+Every pose on screen comes from a logged `state`, or from a step-by-step replay of a logged
+`moves` batch that uses the puzzle server's collision rules. The video moves pieces smoothly
+between two logged poses, but it never adds a tool call. A rejected edit leaves the board as it
+was and shows a rejection caption.
 
-For each puzzle × model trial you want on the side-by-side:
+## Copy runs from another machine
 
-1. The whole `<episode>/` directory (`events.jsonl` + `puzzle/task.json` at minimum).
-2. If available, sibling `verifier/grade.json` and `agent/trajectory.json`.
-3. Prefer one tarball per trial containing
-   `artifacts/episode/{events.jsonl,puzzle/task.json}` plus optional grade/trajectory.
-
-Do **not** need: Modal sandbox blobs, raw LLM HTTP dumps, or Harbor job metadata
-beyond the paths above. Without `edit_board` states in `events.jsonl`, that trial
-cannot be replayed.
+For each trial, copy `artifacts/episode/events.jsonl` and `artifacts/episode/puzzle/task.json`,
+and `verifier/grade.json` and `agent/trajectory.json` if you want them. One archive per trial
+keeps these paths. The script needs no Modal sandbox files, raw model API logs or other Harbor job
+files.
