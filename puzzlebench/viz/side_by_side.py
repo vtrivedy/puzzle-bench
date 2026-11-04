@@ -248,62 +248,22 @@ def coverage_metrics(task: dict, state: dict) -> tuple[float, int]:
     return hit / len(ref), overlaps
 
 
-def lerp_placement(a: dict | None, b: dict | None, t: float) -> dict | None:
-    if a is None and b is None:
-        return None
-    if a is None:
-        return deepcopy(b)
-    if b is None:
-        return None if t < 1 else deepcopy(a)
-    orient = b["orient"] if t >= 0.5 else a["orient"]
-    at = [
-        a["at"][i] + (b["at"][i] - a["at"][i]) * t
-        for i in range(3)
-    ]
-    return {"id": b["id"], "orient": list(orient), "at": at}
-
-
 def interpolate_state(before: dict, after: dict, t: float, highlight: set[str]) -> dict:
+    """The board a fraction t of the way through an edit. Highlighted pieces slide from their old pose to their new one,
+    and a highlighted piece sent back to the tray stays until the edit lands. Every other piece shows its new pose."""
     old = _placement_map(before)
     new = _placement_map(after)
-    ids = set(old) | set(new)
     placements = []
-    for pid in sorted(ids):
-        if pid not in highlight:
-            src = new.get(pid) or old.get(pid)
-            if src:
-                placements.append(deepcopy(src))
-            continue
-        lerped = lerp_placement(old.get(pid), new.get(pid), t)
-        if lerped is not None:
-            lerped["at"] = [int(round(x)) if abs(x - round(x)) < 1e-6 else x for x in lerped["at"]]
-            placements.append(
-                {
-                    "id": lerped["id"],
-                    "orient": lerped["orient"],
-                    "at": [int(math.floor(x + 1e-9)) for x in lerped["at"]]
-                    if t < 1
-                    else list(new[pid]["at"]),
-                }
-            )
-    if 0 < t < 1:
-        placements = []
-        for pid in sorted(ids):
-            if pid not in highlight:
-                src = new.get(pid) or old.get(pid)
-                if src:
-                    placements.append(deepcopy(src))
-                continue
-            oa, ob = old.get(pid), new.get(pid)
-            if oa is None and ob is not None:
-                placements.append(deepcopy(ob))
-            elif ob is None:
-                pass
-            else:
-                at = [int(round(oa["at"][i] + (ob["at"][i] - oa["at"][i]) * t)) for i in range(3)]
-                placements.append(
-                    {"id": pid, "orient": ob["orient"] if t >= 0.5 else oa["orient"], "at": at}
-                )
+    for pid in sorted(set(old) | set(new)):
+        a, b = old.get(pid), new.get(pid)
+        if b is None:
+            if pid in highlight and a is not None and t < 1:
+                placements.append(deepcopy(a))
+        elif pid not in highlight or a is None or t >= 1:
+            placements.append(deepcopy(b))
+        else:
+            at = [int(round(a["at"][i] + (b["at"][i] - a["at"][i]) * t)) for i in range(3)]
+            placements.append({"id": pid, "orient": list(b["orient"] if t >= 0.5 else a["orient"]), "at": at})
     return {"placements": placements}
 
 
@@ -809,14 +769,7 @@ def build_objects(
 def render_raw(task: dict, objects: list[dict], size: int, camera: dict | None = None) -> Image.Image:
     bounds = [tuple(task["workspace"]["min"]), tuple(task["workspace"]["max"])]
     cam = camera or _camera(task)
-    key = (
-        size,
-        tuple(cam.items()),
-        tuple(
-            (o["id"], tuple(o["color"]), tuple(map(tuple, o["voxels"][:20])), len(o["voxels"]))
-            for o in objects
-        ),
-    )
+    key = (size, json.dumps(cam, sort_keys=True), json.dumps(objects, sort_keys=True, default=list))
     if len(objects) <= 20:
         cached = _render_cache.get(key)
         if cached is not None:
@@ -843,7 +796,7 @@ def render_board(
     board = render_raw(task, build_objects(task, state, highlight=highlight), size)
     if not with_ghost or not task.get("reference"):
         return board
-    gkey = (size, task.get("kind"), len((task.get("reference") or {}).get("voxels") or []), tuple(_camera(task).items()))
+    gkey = (size, json.dumps(task.get("reference"), sort_keys=True), json.dumps(_camera(task), sort_keys=True))
     ghost_img = _ghost_cache.get(gkey)
     if ghost_img is None:
         ghost_img = render_raw(
