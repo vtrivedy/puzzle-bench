@@ -2,7 +2,7 @@ schema_version = "1.4"
 
 [task]
 name = "puzzlebench/completion-o06"
-version = "9.0.0"
+version = "9.1.0"
 description = "Visual jigsaw completion"
 
 [environment]

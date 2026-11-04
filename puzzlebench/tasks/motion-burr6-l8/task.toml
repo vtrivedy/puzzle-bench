@@ -2,7 +2,7 @@ schema_version = "1.4"
 
 [task]
 name = "puzzlebench/motion-burr6-l8"
-version = "1.0.0"
+version = "1.1.0"
 description = "Legal-path polycube assembly (6 pieces)"
 
 [environment]

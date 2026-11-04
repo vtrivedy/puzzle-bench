@@ -2,7 +2,7 @@ schema_version = "1.4"
 
 [task]
 name = "puzzlebench/shadow-01"
-version = "3.0.0"
+version = "3.1.0"
 description = "Visual jigsaw shadow"
 
 [environment]
