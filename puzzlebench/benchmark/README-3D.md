@@ -28,8 +28,9 @@ uv run --no-sync python -m unittest discover -s tests -p test_3d.py -v
 uv run --no-sync puzzlebench check
 ```
 
-A build writes only to a folder that does not exist yet. A preview writes PNGs to
-`output/puzzle-3d/<task>/`, which git ignores.
+A build writes the task only to a folder that does not exist yet. The shadow rebuild matches
+`shadow-01` byte for byte. Previews, and the shadow and link builders' scratch files, go to
+`output/puzzle-3d/` under the current folder, which git ignores.
 
 ## Generator API
 
