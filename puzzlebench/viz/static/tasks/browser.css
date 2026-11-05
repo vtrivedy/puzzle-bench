@@ -28,7 +28,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.55 ui-monospa
 .board-frame { overflow: auto; background: #e9edeb; border: 1px solid #cbd3ce; width: fit-content; max-width: 100%; }
 #board { display: block; max-width: 100%; height: auto; cursor: pointer; }
 .reference-frame { min-height: 180px; padding: 16px; border: 1px solid #dce0de; border-radius: 6px; background: #fff; display: flex; justify-content: center; align-items: center; }
-#reference { display: block; max-width: 100%; height: auto; }
+#reference, #doorway-image { display: block; max-width: 100%; height: auto; }
+#doorway-figure { margin: 16px 0 0; }
 .explore-modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .explore-modes button[aria-pressed="true"] { background: #245d4c; border-color: #245d4c; color: #fff; }
 .explore-modes button[hidden] { display: none; }
