@@ -104,7 +104,8 @@ def _doorway_photo(public: Path, target: Path) -> None:
 def _headline(instruction: str) -> tuple[str, str]:
     lines = instruction.strip().splitlines()
     title = lines[0][2:].strip() if lines and lines[0].startswith("# ") else ""
-    text = " ".join(" ".join(lines[1:] if title else lines).split()).replace("**", "").replace("`", "")
+    body = [line for line in (lines[1:] if title else lines) if not line.startswith("#")]
+    text = " ".join(" ".join(body).split()).replace("**", "").replace("`", "")
     end = text.find(". ")
     return title, text if end < 0 else text[:end + 1]
 

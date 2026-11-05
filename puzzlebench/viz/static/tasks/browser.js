@@ -165,6 +165,7 @@ async function paint2d(canvas, task, poses, {solution = null, background = null,
 
 // Each look's camera: its field of view, reaching three cells, and its number and eye (f, s or l).
 function drawLooks(context, task, looks, shrink) {
+  if (!looks.length || !task.storeroom) return;
   const half = task.storeroom.hfov_deg / 2 * Math.PI / 180, reach = 3 * task.core_width;
   context.font = `bold ${Math.round(14 * shrink)}px system-ui`;
   context.textAlign = "center";
