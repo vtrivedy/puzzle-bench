@@ -16,7 +16,7 @@ git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, che
 
 def digest(root, names):
     h = hashlib.sha256()
-    for n in sorted(n for n in names if n.endswith((".py", ".cpp")) or n.startswith("data/")):
+    for n in sorted(n for n in names if n.endswith((".py", ".cpp"))):
         h.update(n.encode() + b"\0" + hashlib.sha256((root / n).read_bytes()).digest())
     return h.hexdigest()
 
