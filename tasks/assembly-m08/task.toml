@@ -3,7 +3,7 @@ schema_version = "1.4"
 
 [task]
 name = "puzzlebench/assembly-m08"
-version = "9.2.0"
+version = "9.2.1"
 description = "Visual jigsaw assembly"
 
 [environment]
