@@ -126,7 +126,7 @@ class ExportAndRenderTests(unittest.TestCase):
                              cut={'axis': 'z', 'at': .5, 'keep': 'below'})
         self.assertGreater(np.asarray(im)[80, 80, 1], np.asarray(im)[80, 80, 2])
 
-    def test_autofit_tracks_visible_geometry_and_overlap_is_red(self):
+    def test_autofit_tracks_visible_geometry_and_overlap_is_magenta(self):
         obj = {'id': 'A', 'voxels': [[37, 48, 17]], 'color': [20, 210, 40]}
         options = dict(size=160, axes=False, labels=False)
         im = renderer.render([obj], [[0, 0, 0], [64, 64, 64]], **options)
@@ -142,8 +142,8 @@ class ExportAndRenderTests(unittest.TestCase):
         away = renderer.render([obj], [[0, 0, 0], [64, 64, 64]], {'center': [0, 0, 0]}, **options)
         self.assertTrue(np.all(np.asarray(away) == np.array(renderer.BG)))
         overlap = renderer.render([obj, {**obj, 'id': 'B'}], [[0, 0, 0], [64, 64, 64]], **options)
-        red = np.asarray(overlap)[80, 80].astype(int)
-        self.assertGreater(red[0], 2*max(red[1], red[2]))
+        magenta = np.asarray(overlap)[80, 80].astype(int)
+        self.assertGreater(min(magenta[0], magenta[2]), 2*magenta[1])
         renderer.render([], [[0, 0, 0], [5, 5, 5]], size=160)
         for size in (320, 768):
             for azimuth, elevation in ((35, 25), (215, 30), (0, 90), (0, -90), (0, 0), (90, 0)):
