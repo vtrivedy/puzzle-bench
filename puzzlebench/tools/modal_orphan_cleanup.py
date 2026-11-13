@@ -9,10 +9,10 @@ given --jobs-dir roots. Active trials whose job folders still exist are never
 touched.
 
 Examples:
-  python scripts/modal_orphan_cleanup.py \\
+  python puzzlebench/tools/modal_orphan_cleanup.py \\
       --jobs-dir /workspace/puzzle-extend/jobs \\
       --jobs-dir /workspace/riyu-state/runs/kicklab/jobs
-  python scripts/modal_orphan_cleanup.py --jobs-dir ... --apply
+  python puzzlebench/tools/modal_orphan_cleanup.py --jobs-dir ... --apply
 """
 from __future__ import annotations
 
