@@ -17,8 +17,7 @@
       "override_setup_timeout_sec": 600,
       "kwargs": {
         "version": "0.1.22",
-        "reasoning_effort": "medium",
-        "mcp_only": true
+        "reasoning_effort": "medium"
       },
       "env": {
         "GEMINI_API_KEY": "${GOOGLE_API_KEY}"

@@ -1,6 +1,6 @@
 "use strict";
 
-const RUN_STATUS = {scored: "scored", crashed: "spoiled: crashed", unscored: "not a baseline run"};
+const RUN_STATUS = {graded: "graded"};
 const RUN_ENDINGS = {submitted: "submitted", time_limit: "ran out of time", budget_exhausted: "ran out of time",
   output_token_limit: "kept hitting the output limit", infrastructure_error: "crashed", model_ended_without_submission: "stopped without submitting"};
 const RUN_COLORS = ["#245d4c", "#c0562b"];
@@ -26,7 +26,7 @@ async function loadRuns(task) {
   const runs = runView.data.runs;
   const params = new URLSearchParams(location.hash.slice(1));
   const index = (trial) => runs.findIndex((run) => run.trial === trial);
-  const scored = runs.map((run, i) => run.status === "scored" ? i : -1).filter((i) => i >= 0);
+  const scored = runs.map((run, i) => run.status === "graded" ? i : -1).filter((i) => i >= 0);
   const first = index(params.get("run")), second = index(params.get("vs"));
   runView.picks = [first >= 0 ? first : scored[0] ?? 0, 0];
   runView.picks[1] = second >= 0 ? second : scored.find((i) => i !== runView.picks[0]) ?? (runView.picks[0] === 0 ? 1 : 0);
