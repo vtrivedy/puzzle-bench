@@ -3,4 +3,4 @@
 *.jpg binary
 *.jpeg binary
 # Task assets are generated data.
-tasks/** linguist-generated=true
+puzzlebench/tasks/** linguist-generated=true

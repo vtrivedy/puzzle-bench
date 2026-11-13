@@ -25,7 +25,7 @@ def digest(root, names):
 installed_root = Path(importlib.import_module(pkg).__file__).resolve().parent
 installed = digest(installed_root, [str(p.relative_to(installed_root)) for p in installed_root.rglob("*")
                                     if p.is_file() and "__pycache__" not in p.parts])
-tree = digest(Path(pkg), [n[len(pkg) + 1:] for n in git("ls-files", "-z", pkg).split("\0") if n])
+tree = digest(Path(pkg), [n[len(pkg) + 1:] for n in git("ls-files", "-z", pkg, f":!{pkg}/tasks").split("\0") if n])
 dirty = bool(git("status", "--porcelain").strip())
 print(json.dumps({"commit": git("rev-parse", "HEAD").strip(), "installed_digest": installed,
                   "matches_tree": installed == tree, "dirty": dirty, "imported_from": str(installed_root)}))
