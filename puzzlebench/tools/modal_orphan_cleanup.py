@@ -8,11 +8,8 @@ trial stem (e.g. real-pail-blind-14__DugzxVv) is not present under any of the
 given --jobs-dir roots. Active trials whose job folders still exist are never
 touched.
 
-Examples:
-  python puzzlebench/tools/modal_orphan_cleanup.py \\
-      --jobs-dir /workspace/puzzle-extend/jobs \\
-      --jobs-dir /workspace/riyu-state/runs/kicklab/jobs
-  python puzzlebench/tools/modal_orphan_cleanup.py --jobs-dir ... --apply
+Example:
+  python puzzlebench/tools/modal_orphan_cleanup.py --jobs-dir jobs --apply
 """
 from __future__ import annotations
 

@@ -17,7 +17,6 @@
       "override_setup_timeout_sec": 600,
       "kwargs": {
         "version": "2.1.292",
-        "mcp_only": true,
         "reasoning_effort": "medium",
         "thinking_display": "summarized"
       },

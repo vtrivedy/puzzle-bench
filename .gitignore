@@ -7,12 +7,9 @@ build/
 dist/
 output/
 jobs/
-.hallmark/
 .env
 .env.*
-!.env.example
 *.pem
 *.key
 *.crt
 credentials.json
-node_modules/
