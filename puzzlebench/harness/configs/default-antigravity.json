@@ -26,7 +26,7 @@
   ],
   "tasks": [
     {
-      "path": "tasks/assembly-n01"
+      "path": "puzzlebench/tasks/assembly-n01"
     }
   ]
 }

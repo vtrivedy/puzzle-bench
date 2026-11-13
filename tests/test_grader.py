@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 
-from puzzlebench.builders.grader import grade
+from puzzlebench.graders.grid import grade
 
 
 def example(fixed=True):
