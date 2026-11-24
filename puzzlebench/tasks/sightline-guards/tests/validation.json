@@ -1,0 +1,6 @@
+{
+  "oracle_reward": 1.0,
+  "local_mcp_reward": 1.0,
+  "tool_calls": 5,
+  "transport": "serve_local / vendored PuzzleClient / exported solve.sh"
+}
