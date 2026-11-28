@@ -25,9 +25,9 @@
       }
     }
   ],
-  "tasks": [
+  "datasets": [
     {
-      "path": "puzzlebench/tasks/assembly-n01"
+      "path": "puzzlebench/tasks"
     }
   ]
 }
