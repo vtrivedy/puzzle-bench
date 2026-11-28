@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+# Task assets are generated data.
+puzzlebench/tasks/** linguist-generated=true
