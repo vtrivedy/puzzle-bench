@@ -1,9 +1,13 @@
 import asyncio
-from pathlib import Path
 import json
+import os
+from pathlib import Path
 import re
 import shlex
 import uuid
+
+# Modal's legacy Image Builder fails on Harbor's Alpine docker:dind image (`python: not found`).
+os.environ.setdefault('MODAL_IMAGE_BUILDER_VERSION', '2025.06')
 
 from harbor.agents.installed.antigravity_base_url import validate_base_url
 from harbor.agents.installed.antigravity_sdk import AntigravitySDK as HarborAntigravitySDK
