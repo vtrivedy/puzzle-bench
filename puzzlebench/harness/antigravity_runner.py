@@ -1,9 +1,9 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["google-antigravity==0.1.22"]
+# dependencies = ["google-antigravity==0.1.23"]
 # [tool.uv]
-# exclude-newer = "2026-10-17T00:00:00Z"
+# exclude-newer = "2026-11-30T00:00:00Z"
 # ///
 """Run the Google Antigravity SDK agent with the puzzle MCP tools as its only tools.
 

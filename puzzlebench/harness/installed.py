@@ -249,7 +249,7 @@ class ClaudeCode(_SupervisedRun, HarborClaudeCode):
 
 
 _ANTIGRAVITY_RUNNER = '/installed-agent/antigravity_runner.py'
-_ANTIGRAVITY_SDK = '0.1.22'
+_ANTIGRAVITY_SDK = '0.1.23'
 _UV = '0.11.28'
 
 
