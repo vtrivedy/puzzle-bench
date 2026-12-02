@@ -26,7 +26,8 @@
   ],
   "datasets": [
     {
-      "path": "puzzlebench/tasks"
+      "name": "vtrivedy/puzzlebench",
+      "ref": "v0.1.0"
     }
   ]
 }
