@@ -21,10 +21,12 @@ class CodexMcpOnlyTests(unittest.TestCase):
             self.assertEqual(flags[idx - 1], '--disable')
 
     def test_catalog_turns_off_code_mode_for_the_run_model_only(self):
-        catalog = codex_direct_catalog('gpt-6.1-sol')
-        sol = next(m for m in catalog['models'] if m['slug'] == 'gpt-6.1-sol')
-        self.assertEqual((sol['tool_mode'], sol['apply_patch_tool_type']), ('direct', None))
-        self.assertNotIn('clock', sol['experimental_supported_tools'])
+        for slug in ('gpt-6.1-sol', 'gpt-6.3-astra'):
+            catalog = codex_direct_catalog(slug)
+            entry = next(m for m in catalog['models'] if m['slug'] == slug)
+            self.assertEqual((entry['tool_mode'], entry['apply_patch_tool_type']), ('direct', None))
+            self.assertEqual(entry['experimental_supported_tools'], [])
+            self.assertFalse(entry['supports_search_tool'])
         self.assertIn('model_catalog_json="/tmp/codex-model-catalog.json"', ' '.join(codex_mcp_only_flags()))
 
     def test_notes_match_what_the_mock_model_checks(self):
